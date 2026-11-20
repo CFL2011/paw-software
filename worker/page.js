@@ -86,7 +86,10 @@ th { background: #f0f2f7; color: var(--ink); }
 .phase-access-item button { min-height:34px; padding:4px 9px; }
 .data-actions { display:flex; flex-wrap:wrap; align-items:end; gap:12px; padding:14px 16px; margin-bottom:14px; }
 .data-actions label { margin:0 auto 0 0; min-width:145px; }
-.data-actions select { margin-top:4px; }
+.region-control { display:flex; align-items:center; gap:8px; margin-top:4px; }
+.region-control select { margin:0; }
+.india-flag { position:relative; display:inline-block; flex:0 0 24px; height:16px; border-radius:2px; box-shadow:0 0 0 1px #26354a25; background:linear-gradient(#ff9933 0 33.33%,#fff 33.33% 66.67%,#138808 66.67%); }
+.india-flag::after { content:""; position:absolute; inset:50% auto auto 50%; width:5px; height:5px; border:1px solid #000080; border-radius:50%; transform:translate(-50%,-50%); background:repeating-conic-gradient(#000080 0 7deg,transparent 7deg 15deg); }
 .data-actions button { margin:0; }
 @media(max-width:480px) { .data-actions label { flex-basis:100%; } .data-actions button { flex:1 1 auto; } }
 .saved-team { border-top:1px solid var(--line); }

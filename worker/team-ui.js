@@ -114,9 +114,11 @@ function selectCallingGroup(group){callingDataGroup=group;masterPage=0;query='';
 function callingUploadPanel(){
   if(!owner())return '';
   return '<section class="card data-actions" aria-label="Calling data actions"><label>'+
-    at('વિસ્તાર','क्षेत्र','Region')+'<select onchange="selectCallingGroup(this.value)">'+
-    ['india','international'].map(region=>'<option value="'+region+'" '+(callingDataGroup===region?'selected':'')+'>'+regionName(region)+'</option>').join('')+
-    '</select></label><button class="ghost" onclick="openCallingUpload()">'+at('CSV અપલોડ કરો','CSV अपलोड करें','Upload CSV')+
+    at('વિસ્તાર','क्षेत्र','Region')+'<span class="region-control">'+
+    (callingDataGroup==='india'?'<span class="india-flag" aria-hidden="true"></span>':'')+
+    '<select onchange="selectCallingGroup(this.value)">'+
+    ['india','international'].map(region=>'<option value="'+region+'" '+(callingDataGroup===region?'selected':'')+'>'+ (region==='india'?'India':'International')+'</option>').join('')+
+    '</select></span></label><button class="ghost" onclick="openCallingUpload()">'+at('CSV અપલોડ કરો','CSV अपलोड करें','Upload CSV')+
     '</button><button onclick="'+(team==='mission'?'allocateMasterForm()':'allocate()')+'">'+at('ડેટા ફાળવો','डेटा आवंटित करें','Allocate data')+'</button></section>';
 }
 function openCallingUpload(){
