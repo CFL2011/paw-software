@@ -1,0 +1,6 @@
+/dist/
+/local-data/
+/local-backups/
+/node_modules/
+.env
+.env.*

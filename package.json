@@ -1,0 +1,12 @@
+{
+  "name": "paw-team-hub",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test test*.mjs",
+    "dev": "node scripts/preview.mjs",
+    "start": "node scripts/local.mjs",
+    "backup:local": "node scripts/local-backup.mjs"
+  }
+}
