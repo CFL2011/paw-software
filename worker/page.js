@@ -3,55 +3,73 @@ export const page=String.raw`<!doctype html><html lang="gu"><meta charset="utf-8
 *{box-sizing:border-box}body{margin:0;background:#f5f6f8;color:#192e3a;font:15px system-ui,-apple-system,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:9px;padding:11px 16px;background:#17685d;color:white;font-weight:600}button:hover{filter:brightness(.94)}button.ghost{background:#edf2f1;color:#28574e}a{color:#17685d}aside{position:fixed;inset:0 auto 0 0;width:240px;background:#143f39;color:#fff;padding:30px 20px;display:flex;flex-direction:column}.brand{font-size:34px;letter-spacing:3px;font-weight:800}.tagline{font-size:12px;color:#a8c9c1;margin:5px 0 35px}.nav{display:grid;gap:8px}.nav button{text-align:left;background:transparent;color:#bcd4ce;padding:13px}.nav button.active{background:#ffffff18;color:#fff}.asidefoot{margin-top:auto;font-size:12px;color:#a8c9c1;line-height:2}main{margin-left:240px;padding:30px 40px;max-width:1600px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:25px}.eyebrow{text-transform:uppercase;font-size:11px;letter-spacing:2px;color:#72827f}h1{font-size:29px;margin:7px 0}h2{font-size:19px;margin:0 0 18px}h3{font-size:15px}p{line-height:1.7;color:#65746f}.pill{background:#e4f1eb;color:#286e54;padding:6px 10px;border-radius:20px;font-size:12px;display:inline-block}.topbar{display:flex;gap:8px;align-items:center}.teams{display:flex;gap:8px;margin-bottom:25px}.teams button{background:white;border:1px solid #dce5e1;color:#61706a}.teams button.active{background:#17685d;color:white;border-color:#17685d}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:22px 0}.card{background:white;border:1px solid #e4e9e6;border-radius:14px;padding:23px;box-shadow:0 3px 9px #193d2803}.stat strong{display:block;font-size:32px;margin:10px 0 3px}.stat span{font-size:13px;color:#73817a}.grid{display:grid;grid-template-columns:1.3fr 1fr;gap:20px}.muted{color:#7a8882;font-size:13px}.notice{border-left:3px solid #d6ae66;background:#fff9ee;padding:14px 18px;border-radius:7px;color:#785d2e;font-size:13px;line-height:1.7;margin-bottom:22px}label{display:block;font-size:13px;color:#50665d;margin-bottom:14px}input,select,textarea{display:block;width:100%;padding:11px 12px;border:1px solid #d5dfda;border-radius:8px;background:white;color:#263f33;margin-top:6px}input[type=checkbox]{display:inline;width:auto}.row{display:flex;gap:15px}.row>*{flex:1;min-width:0}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}th{color:#7b8d83;font-size:11px;font-weight:600;background:#f8faf9}td,th{padding:14px 12px;border-bottom:1px solid #edf0ee;white-space:nowrap}td.name{font-weight:600}.empty{text-align:center;padding:45px 20px;color:#798b80}.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:14px}.sectionhead h2{margin:0}.circle{width:32px;height:32px;display:inline-grid;place-items:center;border-radius:50%;background:#e7efe9;margin-right:8px;color:#32764e}.progress{height:6px;background:#edf1ee;border-radius:6px;overflow:hidden;margin:10px 0 0}.progress div{height:100%;background:#65a87e}.stack{display:grid;gap:18px}.steps{display:flex;justify-content:space-between;gap:10px;margin:20px 0}.step{border-top:2px solid #d9e6df;flex:1;padding-top:10px;font-size:12px}.step b{display:block;margin-bottom:5px}.small{font-size:12px}dialog{border:0;border-radius:16px;padding:28px;width:min(570px,95vw);max-height:90vh;box-shadow:0 20px 80px #0003}dialog::backdrop{background:#12342b66}.close{float:right;background:#eff3f0;color:#446454;padding:5px 11px}#toast{position:fixed;bottom:24px;right:24px;max-width:450px;background:#174b3e;color:white;padding:16px 23px;border-radius:10px;z-index:100;display:none}button:disabled{opacity:.5;cursor:wait}.bad{color:#b76247}.toolbar{display:flex;gap:10px;align-items:center;margin:12px 0 18px}.toolbar input,.toolbar select{margin:0}.toolbar input{flex:1}.toolbar select{width:180px}.mobilebrand{display:none}.identity{font-size:13px;text-align:right}footer{font-size:12px;color:#809087;margin:25px 0} @media(max-width:900px){aside{width:195px}main{margin-left:195px;padding:25px 20px}.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}@media(max-width:650px){aside{position:static;width:auto;padding:15px}.brand,.tagline,.asidefoot{display:none}.nav{display:flex;overflow:auto;gap:2px}.nav button{white-space:nowrap;font-size:12px;padding:10px}main{margin:0;padding:20px 15px}.mobilebrand{display:block;font-size:15px;letter-spacing:2px;color:#17685d}h1{font-size:23px}header{align-items:flex-start}.identity{font-size:11px}.card{padding:17px}.row{flex-direction:column;gap:0}.teams button{font-size:12px;padding:10px}.toolbar{flex-wrap:wrap}.toolbar select{width:100%}.stats{gap:10px}.stat strong{font-size:26px}.steps{flex-wrap:wrap}.step{min-width:40%}}
 
 .stat[class*="tone-"]{border-top-width:4px;box-shadow:0 3px 10px #223a4b08}.stat[class*="tone-"] span{color:#43586a}.stat strong{color:#183547}.tone-blue{background:#edf5ff!important;border-color:#6f9fd2!important;color:#163b62!important}.tone-purple{background:#f4efff!important;border-color:#a086c5!important;color:#493463!important}.tone-indigo{background:#eff1ff!important;border-color:#8a96d0!important;color:#303d70!important}.tone-green{background:#eaf7ef!important;border-color:#77ae8b!important;color:#205438!important}.tone-orange{background:#fff2e7!important;border-color:#dba474!important;color:#73461f!important}.tone-amber{background:#fff7dd!important;border-color:#d4b35c!important;color:#65500f!important}.tone-rose{background:#fff0f3!important;border-color:#d28b9c!important;color:#7b3047!important}.tone-slate{background:#edf2f5!important;border-color:#91a9b7!important;color:#304c5d!important}.outcome-box{display:flex;flex-direction:column;align-items:flex-start;gap:8px;border:1px solid;border-radius:12px;padding:18px;text-align:left}.outcome-box strong{font-size:30px}.outcome-box span{font-size:14px;font-weight:600}
-.hierarchy-leader{border-left:4px solid #75a89c;padding:4px 0 4px 16px;margin:20px 0}.hierarchy-leader>h3{color:#1e5449;font-size:18px}.hierarchy-member{border:1px solid #dce6e0;border-radius:10px;margin:12px 0;background:#fff}.hierarchy-member>summary{padding:14px;cursor:pointer;background:#f0f6f3;border-radius:10px;line-height:1.8}.hierarchy-member table th{white-space:normal;min-width:100px}.paw-presentation-grid{display:grid;grid-template-columns:1fr;gap:24px;margin-top:24px}.paw-slide{background:#fff;border:1px solid #c8d9e8;border-radius:12px;overflow:hidden;color:#173f63}.paw-slide-brand{text-align:center;padding:20px;font-weight:800;color:#1682b2;letter-spacing:1px}.paw-slide-brand span{display:block;font-size:10px;letter-spacing:2px;margin-top:5px}.paw-slide h3{background:#205a94;color:white;text-align:center;margin:0 4% 18px;padding:14px;font-size:24px;border-radius:8px}.paw-slide-content{padding:0 4% 24px;min-height:320px}.map-layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(160px,1fr);align-items:center;gap:20px}.paw-chart{height:360px;width:100%}.paw-chart-list{max-height:400px;overflow:auto;border:1px solid #9eb5ce}.paw-chart-list>div{display:flex;justify-content:space-between;gap:15px;padding:10px 14px;background:#dceafb;border-bottom:1px solid #9eb5ce;font-size:18px}.paw-chart-list>div:nth-child(even){background:#caddf4}.paw-chart-list p{padding:15px}.paw-slide footer{background:#11455d;color:white;text-align:center;font-weight:800;padding:10px;letter-spacing:1px}#slide-city .paw-chart-list{max-width:550px;margin:auto}#slide-occupation .paw-slide-content{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;align-items:center}@media(max-width:650px){.map-layout,#slide-occupation .paw-slide-content{display:block}.paw-slide h3{font-size:18px}.paw-chart{height:290px}.paw-chart-list>div{font-size:15px}}.calling-sheet-header{background:#ffe184;color:#293e39;text-align:center;border:1px solid #e9bd51;border-radius:9px;padding:18px;margin:14px 0 20px;line-height:1.8}.calling-sheet-header h3{margin:0 0 6px;font-size:18px}#contactTable table th{white-space:normal} :root {
+.hierarchy-leader{border-left:4px solid #75a89c;padding:4px 0 4px 16px;margin:20px 0}.hierarchy-leader>h3{color:#1e5449;font-size:18px}.hierarchy-member{border:1px solid #dce6e0;border-radius:10px;margin:12px 0;background:#fff}.hierarchy-member>summary{padding:14px;cursor:pointer;background:#f0f6f3;border-radius:10px;line-height:1.8}.hierarchy-member table th{white-space:normal;min-width:100px}.paw-presentation-grid{display:grid;grid-template-columns:1fr;gap:24px;margin-top:24px}.paw-slide{background:#fff;border:1px solid #c8d9e8;border-radius:12px;overflow:hidden;color:#173f63}.paw-slide-brand{text-align:center;padding:20px;font-weight:800;color:#1682b2;letter-spacing:1px}.paw-slide-brand span{display:block;font-size:10px;letter-spacing:2px;margin-top:5px}.paw-slide h3{background:#205a94;color:white;text-align:center;margin:0 4% 18px;padding:14px;font-size:24px;border-radius:8px}.paw-slide-content{padding:0 4% 24px;min-height:320px}.map-layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(160px,1fr);align-items:center;gap:20px}.paw-chart{height:360px;width:100%}.paw-chart-list{max-height:400px;overflow:auto;border:1px solid #9eb5ce}.paw-chart-list>div{display:flex;justify-content:space-between;gap:15px;padding:10px 14px;background:#dceafb;border-bottom:1px solid #9eb5ce;font-size:18px}.paw-chart-list>div:nth-child(even){background:#caddf4}.paw-chart-list p{padding:15px}.paw-slide footer{background:#11455d;color:white;text-align:center;font-weight:800;padding:10px;letter-spacing:1px}#slide-city .paw-chart-list{max-width:550px;margin:auto}#slide-occupation .paw-slide-content{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;align-items:center}@media(max-width:650px){.map-layout,#slide-occupation .paw-slide-content{display:block}.paw-slide h3{font-size:18px}.paw-chart{height:290px}.paw-chart-list>div{font-size:15px}}.calling-sheet-header{background:#ffe184;color:#293e39;text-align:center;border:1px solid #e9bd51;border-radius:9px;padding:18px;margin:14px 0 20px;line-height:1.8}.calling-sheet-header h3{margin:0 0 6px;font-size:18px}#contactTable table th{white-space:normal} /* Shared application surfaces and responsive layout */
+:root {
   color-scheme: light;
-  --ink:#102439;
-  --muted:#4b6176;
-  --line:#d8e2eb;
-  --surface:#ffffff;
-  --brand:#00675f;
-  --sidebar:#10283d;
+  --ink: #1e2538;
+  --muted: #596278;
+  --line: #e0e4ed;
+  --surface: #fff;
+  --background: #f6f7fb;
+  --accent: #4338a7;
+  --accent-soft: #efedfc;
 }
-body { background:#eef3f8; color:var(--ink); font-size:1rem; }
-aside { background:var(--sidebar); width:256px; padding:24px 16px; overflow-y:auto; }
-.brand { margin:0 12px 20px; color:white; font-size:1.45rem; letter-spacing:-.035em; }
-.brand strong { color:#8ee1c3; }
-.nav { gap:4px; }
-.nav button { color:#e0ebf5; min-height:44px; }
-.nav button.active { background:#20445b; box-shadow:inset 3px 0 #8ee1c3; }
-.nav button span { color:#dce9f3; }
-.nav-toggle { display:none; }
-.asidefoot { color:#c2d2e2; padding:14px 12px 0; }
-main { margin-left:256px; padding:34px clamp(20px,4vw,64px); }
-header { align-items:center; }
-header h1 { color:var(--ink); letter-spacing:-.04em; font-size:clamp(1.7rem,4vw,2.8rem); }
-.identity { color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:8px 14px; overflow-wrap:anywhere; }
-.card,.stat,#controls>div { border-color:var(--line); }
-.card,.stat { box-shadow:0 2px 9px #10243909; }
-button:not(.ghost):not(.nav-toggle) { background-color:var(--brand); }
-.nav button:not(.ghost) { background-color:transparent; }
-.nav button.active:not(.ghost) { background-color:#20445b; }
-button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible {
-  outline:3px solid #1676b3; outline-offset:3px;
-}
-button:disabled { cursor:not-allowed; }
-#teams { gap:10px; }
-#teams button { min-height:44px; }
-@media(max-width:1000px) { .stats { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+body { background: var(--background); color: var(--ink); font: 1rem/1.55 system-ui, "Nirmala UI", sans-serif; }
+h1,h2,h3 { color: var(--ink); line-height: 1.24; text-wrap: balance; }
+h1 { letter-spacing: -.035em; }
+h2 { font-size: 1.25rem; margin: 0 0 .7rem; }
+h3 { font-size: 1.05rem; }
+p { max-width: 75ch; }
+.muted,.small { color: var(--muted); }
+a { color: var(--accent); }
+aside { background: var(--surface); border-right: 1px solid var(--line); width: 248px; padding: 28px 16px; overflow-y: auto; }
+.brand { color: var(--ink); font-size: 1.16rem; letter-spacing: -.02em; margin: 0 8px 26px; }
+.brand strong { display: inline-grid; place-items: center; color: white; background: var(--accent); border-radius: 10px; padding: 7px 9px; margin-right: 5px; }
+.asidefoot { color: var(--muted); padding: 22px 8px 0; }
+.nav { gap: 5px; }
+.nav button { background: transparent; color: var(--ink); min-height: 44px; padding: 10px 12px; }
+.nav button small,.nav button span { color: var(--muted); }
+.nav button:hover { background: var(--background); }
+.nav button.active { background: var(--accent-soft); box-shadow: none; color: var(--accent); font-weight: 700; }
+.nav-toggle { display: none; }
+main { margin-left: 248px; padding: 34px clamp(20px,4vw,62px); }
+header { border-bottom: 1px solid var(--line); padding-bottom: 20px; margin-bottom: 24px; }
+header h1 { font-size: clamp(1.8rem,4vw,2.75rem); margin: 0; }
+.identity { color: var(--muted); overflow-wrap: anywhere; font-size: .875rem; }
+.card,.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: none; }
+.card { padding: clamp(16px,2.5vw,26px); }
+button { min-height: 42px; background: var(--accent); border-radius: 9px; }
+button.ghost { background: var(--surface); border: 1px solid var(--line); color: var(--ink); }
+button:disabled { cursor: not-allowed; }
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible { outline: 3px solid #6659d1; outline-offset: 3px; }
+input,select,textarea { color: var(--ink); background: var(--surface); border-color: var(--line); max-width: 100%; }
+.teams { gap: 10px; margin-bottom: 24px; }
+.teams button { background: var(--surface); border: 1px solid var(--line); color: var(--muted); }
+.teams button.active { background: var(--accent-soft); border-color: #cfc8f8; color: var(--accent); }
+.stats { gap: 12px; }
+.stat[class*="tone-"] { background: var(--surface) !important; border: 1px solid var(--line) !important; color: var(--ink) !important; box-shadow: none; }
+.stat strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+.card.tone-blue { background: var(--surface) !important; border-color: var(--line) !important; }
+.tablewrap { max-width: 100%; overflow: auto; }
+th { background: #f0f2f7; color: var(--ink); }
+.overview-disclosure { margin: 16px 0; }
+.overview-disclosure > summary { cursor: pointer; font-weight: 650; color: var(--ink); }
+.overview-disclosure[open] > summary { margin-bottom: 16px; }
+@media(max-width:1000px) { .stats { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media(max-width:720px) {
-  aside { position:static; width:auto; padding:10px 16px; }
-  .app-navigation { display:flex; align-items:center; justify-content:space-between; gap:12px; }
-  .brand { display:block; margin:0; }
-  .nav-toggle { display:block; min-height:44px; background:#20445b; color:white; }
-  .nav { display:grid; margin-top:8px; grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .nav.is-collapsed { display:none; }
-  .nav button { white-space:normal; font-size:.875rem; min-width:0; }
-  .asidefoot,.mobilebrand { display:none; }
-  main { margin:0; padding:20px 16px; min-width:0; }
-  header { flex-wrap:wrap; margin-bottom:18px; }
-  #teams button { flex:1 1 145px; }
-  input,select,textarea { min-width:0; max-width:100%; }
-  .stat { min-width:0; overflow-wrap:anywhere; }
+  aside { position: static; width: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 10px 16px; }
+  .app-navigation { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .brand { display: block; margin: 0; }
+  .nav-toggle { display: block; background: var(--accent-soft); color: var(--accent); }
+  .nav { display: grid; margin-top: 12px; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .nav.is-collapsed { display: none; }
+  .nav button { white-space: normal; font-size: .875rem; min-width: 0; }
+  .asidefoot,.mobilebrand { display: none; }
+  main { margin: 0; padding: 20px 16px; min-width: 0; }
+  header { flex-wrap: wrap; gap: 10px; }
+  .teams button { flex: 1 1 145px; }
+  input,select,textarea,.stat { min-width: 0; }
+  .stat { overflow-wrap: anywhere; }
 }
 </style><aside aria-label="PAW Team Hub Pro"><div class="app-navigation"><div class="brand"><strong>PAW</strong> Team Hub Pro</div><button type="button" class="nav-toggle" id="navToggle" aria-controls="nav" aria-expanded="false">Menu</button></div><nav class="nav is-collapsed" id="nav" aria-label="Main navigation"></nav><div class="asidefoot">Coach For Life</div></aside><main><header><div><div class="mobilebrand">PAW · TEAM HUB</div><h1 id="title">કામનો સારાંશ</h1></div><div class="identity" id="identity">જોડાઈ રહ્યું છે…</div></header><div id="controls"></div><div id="teams" class="teams"></div><div id="app"><div class="card">ડેટા લોડ થઈ રહ્યો છે…</div></div><footer>PAW Team Hub · બધા સમય Asia/Kolkata પ્રમાણે · ફક્ત સોંપાયેલું કામ જ દેખાશે</footer></main><dialog id="modal"></dialog><div id="toast" role="status"></div><script src="/charts.js"></script><script>const navToggle = document.getElementById('navToggle');
 if (navToggle?.addEventListener) {
@@ -108,12 +126,15 @@ function pendingName(r){const labels={unassigned:['Member ફાળવવાન�
 function overview(){
  const allowed=accessTeams();if(!allowed.includes(overviewScope))overviewScope=allowed[0]||'mission';
  $('teams').innerHTML=allowed.map(t=>'<button class="'+(overviewScope===t?'active':'')+'" onclick="setOverviewScope(\''+t+'\')">'+tn(t)+((D.teamLocks?.[t])?' 🔒':'')+'</button>').join('');
- const selection=overviewSelection(D.contacts,D.users,allowed,overviewScope,overviewLeader,overviewMember);overviewLeader=selection.leader;overviewMember=selection.member;const {selected,groups,metrics:m,effectiveScope}=selection,ls=selection.leaders,ms=selection.members,during=selected.filter(c=>c.team==='during'),mission=selected.filter(c=>c.team==='mission');
+ const selection=overviewSelection(D.contacts,D.users,allowed,overviewScope,overviewLeader,overviewMember);overviewLeader=selection.leader;overviewMember=selection.member;const reports=batchReports();const {selected,groups,metrics:m,effectiveScope}=selection,ls=selection.leaders,ms=selection.members,during=selected.filter(c=>c.team==='during'),mission=selected.filter(c=>c.team==='mission');
  $('app').innerHTML='<div class="sectionhead"><div><h2>'+at('બધા કામની એક જગ્યાએ સ્થિતિ','सारे काम की स्थिति एक जगह','All work at a glance')+'</h2><span class="muted">'+tn(overviewScope)+'</span></div><button class="ghost" onclick="load()">↻ Refresh</button></div>'+
  '<div class="card" style="padding:16px"><div class="row"><label style="margin:0">ICL Leader<select aria-label="Overview leader" onchange="setOverviewFilter(\'leader\',this.value)"><option value="">'+at('બધા Leaders','सभी Leaders','All leaders')+'</option>'+ls.map(l=>'<option value="'+esc(l.id)+'" '+(overviewLeader===l.id?'selected':'')+'>'+esc(l.name)+' · '+(l.team==='mission'?'Mission':'During')+'</option>').join('')+'</select></label><label style="margin:0">ICL Member<select aria-label="Overview member" onchange="setOverviewFilter(\'member\',this.value)"><option value="">'+at('બધા Members','सभी Members','All members')+'</option>'+ms.map(u=>'<option value="'+esc(u.id)+'" '+(overviewMember===u.id?'selected':'')+'>'+esc(u.name)+'</option>').join('')+'</select></label></div></div>'+
  overviewScopeNote()+overviewCards(m,groups)+overviewCallBreakdown(m)+
- memberOverviewTable(groups.members)+overviewPhaseSummary(selected,effectiveScope)+overviewCallResultsSection()+'<section class="card" id="overviewPendingTable" style="margin-top:20px"><h2>'+at('કોનું શું બાકી છે?','किसका क्या बाकी है?','Who needs follow-up?')+'</h2><div class="toolbar"><input aria-label="Overview participant search" placeholder="'+at('Participantનું નામ અથવા ફોન શોધો…','Participant का नाम या फोन खोजें…','Search participant name or phone…')+'" value="'+esc(overviewSearch)+'" oninput="overviewSearch=this.value;overviewPage=1;renderOverviewPending()"><select aria-label="Overview pending type" onchange="setOverviewFilter(\'pending\',this.value)"><option value="all">'+at('બધું બાકી કામ','सारा बाकी काम','All pending work')+'</option>'+['unassigned','uncalled','callback','noanswer','overdue','remark',...(effectiveScope!=='mission'?['welcome','a1','a2','a3','a4']:[])].map(r=>'<option value="'+r+'" '+(overviewPending===r?'selected':'')+'>'+pendingName(r)+'</option>').join('')+'</select></div><div id="overviewPendingRows"></div></section>'+batchReports();
- renderOverviewPending();renderOverviewCallResults();setTimeout(renderPresentationCharts,0);
+ '<details class="card overview-disclosure"><summary>'+at('ટીમની વિગત','टीम का विवरण','Team details')+'</summary>'+memberOverviewTable(groups.members)+'</details>'+
+ overviewPhaseSummary(selected,effectiveScope)+overviewCallResultsSection()+'<section class="card" id="overviewPendingTable" style="margin-top:20px"><h2>'+at('કોનું શું બાકી છે?','किसका क्या बाकी है?','Who needs follow-up?')+'</h2><div class="toolbar"><input aria-label="Overview participant search" placeholder="'+at('Participantનું નામ અથવા ફોન શોધો…','Participant का नाम या फोन खोजें…','Search participant name or phone…')+'" value="'+esc(overviewSearch)+'" oninput="overviewSearch=this.value;overviewPage=1;renderOverviewPending()"><select aria-label="Overview pending type" onchange="setOverviewFilter(\'pending\',this.value)"><option value="all">'+at('બધું બાકી કામ','सारा बाकी काम','All pending work')+'</option>'+['unassigned','uncalled','callback','noanswer','overdue','remark',...(effectiveScope!=='mission'?['welcome','a1','a2','a3','a4']:[])].map(r=>'<option value="'+r+'" '+(overviewPending===r?'selected':'')+'>'+pendingName(r)+'</option>').join('')+'</select></div><div id="overviewPendingRows"></div></section>'+(reports?'<details id="overviewReports" class="card overview-disclosure"><summary>'+at('બૅચ રિપોર્ટ','बैच रिपोर्ट','Batch reports')+'</summary>'+reports+'</details>':'');
+ renderOverviewPending();renderOverviewCallResults();
+ const report = $('app').querySelector?.('#overviewReports');
+ report?.addEventListener('toggle', () => { if (report.open) requestAnimationFrame(renderPresentationCharts); });
 }
 let overviewOutcome='all',overviewResultPage=1;
 function outcomeKind(c){if(c.status==='ફરી કૉલ')return 'callback';if(c.status==='જવાબ નથી')return 'noanswer';if(['વાત થઈ','રસ નથી','Registered'].includes(c.status))return 'attended';return 'missing'}
