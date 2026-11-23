@@ -97,6 +97,11 @@ th { background: #f0f2f7; color: var(--ink); }
 .saved-team .tablewrap { overflow:auto; }
 .saved-team table button { min-height:34px; }
 @media(max-width:720px) { #navigationLanguage { margin:8px 0 0; } .batch-toolbar { align-items:start; } }
+.workshop-downloads { list-style:none; padding:0; margin:16px 0 0; }
+.workshop-downloads li { display:flex; justify-content:space-between; align-items:center; gap:12px; border-top:1px solid var(--line); padding:10px 0; }
+.workshop-downloads li span { min-width:0; overflow-wrap:anywhere; }
+.file-download { flex:none; padding:6px 10px; border:1px solid var(--line); border-radius:8px; font-weight:650; text-decoration:none; }
+.file-download:hover { background:var(--accent-soft); }
 </style><aside aria-label="PAW Team Hub Pro"><div class="app-navigation"><div class="brand"><strong>PAW</strong> Team Hub Pro</div><button type="button" class="nav-toggle" id="navToggle" aria-controls="nav" aria-expanded="false">Menu</button></div><div id="navigationLanguage"></div><nav class="nav is-collapsed" id="nav" aria-label="Main navigation"></nav><div class="asidefoot">Coach For Life</div></aside><main><header><div><div class="mobilebrand">PAW · TEAM HUB</div><h1 id="title">કામનો સારાંશ</h1></div><div class="identity" id="identity">જોડાઈ રહ્યું છે…</div></header><div id="controls"></div><div id="teams" class="teams"></div><div id="app"><div class="card">ડેટા લોડ થઈ રહ્યો છે…</div></div><footer>PAW Team Hub · બધા સમય Asia/Kolkata પ્રમાણે · ફક્ત સોંપાયેલું કામ જ દેખાશે</footer></main><dialog id="modal"></dialog><div id="toast" role="status"></div><script src="/charts.js"></script><script>const navToggle = document.getElementById('navToggle');
 if (navToggle?.addEventListener) {
   const setNavigation = open => {
