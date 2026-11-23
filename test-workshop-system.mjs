@@ -22,3 +22,62 @@ assert.equal((await call('/api/certificate-setup',{uid:'owner',body:{...config,s
 assert.equal((await call('/api/certificate-setup',{uid:'owner',body:{...config,facilitators:Array(6).fill(config.facilitators[0])}})).status,400);
 assert.equal((await call('/api/certificate-setup',{uid:'owner',body:{...config,setup:{...config.setup,templates:{participant:mid}}}})).status,400);
 console.log('Passed: certificate setup persistence, five-facilitator limit, signatory validation and owner-only image upload/download.');
+
+const multipartObjects = new Map();
+const multipartUploads = new Map();
+env.FILES.createMultipartUpload = async (key, metadata) => {
+  const uploadId = crypto.randomUUID();
+  multipartUploads.set(key, {uploadId, metadata, parts: []});
+  return {uploadId};
+};
+env.FILES.resumeMultipartUpload = (key, uploadId) => {
+  const getUpload = () => {
+    const upload = multipartUploads.get(key);
+    assert.equal(upload?.uploadId, uploadId);
+    return upload;
+  };
+  return {
+    uploadPart: async (partNumber, data) => {
+      const etag = 'part-' + partNumber;
+      getUpload().parts[partNumber - 1] = {partNumber, etag, size:data.byteLength};
+      return {partNumber,etag};
+    },
+    complete: async parts => {
+      const upload = getUpload();
+      assert.deepEqual(parts, upload.parts.map(({partNumber,etag})=>({partNumber,etag})));
+      const object = {...upload.metadata,size:upload.parts.reduce((sum,part)=>sum+part.size,0)};
+      multipartObjects.set(key,object);
+      multipartUploads.delete(key);
+      return object;
+    },
+    abort: async () => { getUpload(); multipartUploads.delete(key); },
+  };
+};
+env.FILES.head = async key => multipartObjects.get(key);
+const postUpload = (query,body,uid='owner') => worker.fetch(new Request('https://paw.test/api/workshop-upload?'+new URLSearchParams(query), {
+  method:'POST',
+  headers:{Origin:'https://paw.test','oai-authenticated-user-id':uid,
+    ...(body instanceof Uint8Array?{'Content-Length':String(body.byteLength)}:{'Content-Type':'application/json'})},
+  body:body instanceof Uint8Array?body:JSON.stringify(body),
+}),env);
+const bigFile = {name:'Workshop.pptx',mime:'application/vnd.openxmlformats-officedocument.presentationml.presentation',size:32*1024*1024+1};
+assert.equal((await postUpload({action:'start'},bigFile,'head')).status,403);
+assert.equal((await postUpload({action:'start'},{...bigFile,size:4*1024**3+1})).status,400);
+const started = await postUpload({action:'start'},bigFile);
+assert.equal(started.status,200);
+const {id:bigId,uploadId,chunkSize} = await started.json();
+const parts = [];
+for (let offset=0;offset<bigFile.size;offset+=chunkSize) {
+  const result = await postUpload({action:'part',id:bigId,uploadId,part:parts.length+1},
+    new Uint8Array(Math.min(chunkSize,bigFile.size-offset)));
+  assert.equal(result.status,200);
+  parts.push(await result.json());
+}
+for (let attempt=0;attempt<2;attempt++) {
+  const complete = await postUpload({action:'complete',id:bigId,uploadId},{parts});
+  assert.equal(complete.status,200);
+  assert.deepEqual(await complete.json(),{id:bigId,name:bigFile.name,size:bigFile.size});
+}
+assert.deepEqual({...db.prepare('SELECT name,size FROM workshop_files WHERE id=?').get(bigId)},
+  {name:bigFile.name,size:bigFile.size});
+console.log('Passed: 32 MB multipart Workshop file, owner-only entry, size limit and idempotent completion.');

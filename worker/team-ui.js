@@ -92,7 +92,7 @@ function callingDataLockPanel(){if(!owner())return '';return '<section class="ca
 function participantAssignmentLanding(){$('app').innerHTML='<section class="card"><h2>'+at('Participants માટે Assignments','Participants के लिए Assignments','Assignments for participants')+'</h2><p>'+at('દરેક Participantને પોતાની Assignment Link આપવાની છે. તે Linkથી ફક્ત પોતાનાં Assignments ખૂલશે.','हर Participant को अपनी Assignment Link दें। उससे सिर्फ उनके Assignments खुलेंगे।','Give each participant their own assignment link. It opens only their assignments.')+'</p><p>'+at('સામગ્રી, Edit, Starting / Ending Date અને Files Workshopમાં છે.','सामग्री, Edit, Starting / Ending Date और Files Workshop में हैं।','Content, editing, start/end dates and private files are managed in Workshop.')+'</p></section>'}
 let workshopSettings=[],participantKey='',participantData=null,participantAssignment=0,participantLanguage='en',participantAnswers={},participantPhotos=[],participantCacheKey='';
 function localIst(ts){return ts?new Date(ts+19800000).toISOString().slice(0,16):''}
-async function workshopManager(){if(!owner()){lockedScreen();return}const w=D.workshop||{name:D.batchName,dates:[]};$('app').innerHTML='<section class="card"><h2>'+at('Workshop · ફક્ત Owner','Workshop · सिर्फ Owner','Workshop · Owner only')+'</h2><form id="workshopManage"><label>Workshop name<input name="name" required value="'+esc(w.name||D.batchName||'PAW')+'"></label><label>Workshop starts (IST)<input name="startsAt" type="datetime-local" value="'+esc(w.startsAt||'')+'"></label>'+[0,1,2,3].map(i=>'<div class="row"><label>Session '+(i+1)+' date<input type="date" name="date'+i+'" value="'+esc(w.dates?.[i]||'')+'"></label><label>Session '+(i+1)+' ends (IST)<input type="datetime-local" name="end'+i+'" value="'+esc(w.sessionEnds?.[i]||'')+'"></label></div>').join('')+'<button>'+at('તારીખો સાચવો','तारीखें सेव करें','Save dates')+'</button></form></section><section class="card"><h2>'+at('ખાનગી PPT / Workshop Files','निजी PPT / Workshop Files','Private PPT / workshop files')+'</h2><p>'+at('ફક્ત Owner જોઈ અને Download કરી શકે છે.','सिर्फ Owner देख और Download कर सकता है।','Only the Owner can view and download these files.')+'</p><input id="workshopMaterial" type="file" accept=".pdf,.ppt,.pptx,.jpg,.jpeg,.png,.webp"><button onclick="uploadWorkshopMaterial()">Upload</button><div id="workshopFiles"></div></section><section class="card"><h2>'+at('Assignment સામગ્રી અને સમય','Assignment सामग्री और समय','Assignment content and dates')+'</h2><p>'+at('અહીંથી પ્રશ્નો Edit અને Start/End dates નક્કી કરો. Workshop પછી ૩–૪ દિવસ ખુલ્લું રાખવા End date પસંદ કરો.','यहीं प्रश्न Edit और Start/End dates चुनें। Workshop के बाद ३–४ दिन खुले रखने के लिए End date चुनें।','Edit questions and set start/end dates here. Choose an end date 3–4 days after the workshop.')+'</p><div id="workshopAssignments"></div></section>';$('workshopManage').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);save('workshop',{name:f.get('name'),startsAt:f.get('startsAt'),dates:[0,1,2,3].map(i=>f.get('date'+i)),sessionEnds:[0,1,2,3].map(i=>f.get('end'+i))})};await loadWorkshopConfiguration();await loadCertificateSetup()}
+async function workshopManager(){if(!owner()){lockedScreen();return}const w=D.workshop||{name:D.batchName,dates:[]};$('app').innerHTML='<section class="card"><h2>'+at('Workshop · ફક્ત Owner','Workshop · सिर्फ Owner','Workshop · Owner only')+'</h2><form id="workshopManage"><label>Workshop name<input name="name" required value="'+esc(w.name||D.batchName||'PAW')+'"></label><label>Workshop starts (IST)<input name="startsAt" type="datetime-local" value="'+esc(w.startsAt||'')+'"></label>'+[0,1,2,3].map(i=>'<div class="row"><label>Session '+(i+1)+' date<input type="date" name="date'+i+'" value="'+esc(w.dates?.[i]||'')+'"></label><label>Session '+(i+1)+' ends (IST)<input type="datetime-local" name="end'+i+'" value="'+esc(w.sessionEnds?.[i]||'')+'"></label></div>').join('')+'<button>'+at('તારીખો સાચવો','तारीखें सेव करें','Save dates')+'</button></form></section><section class="card"><h2>'+at('ખાનગી PPT / Workshop Files','निजी PPT / Workshop Files','Private PPT / workshop files')+'</h2><p>'+at('ફક્ત Owner જોઈ અને Download કરી શકે છે.','सिर्फ Owner देख और Download कर सकता है।','Only the Owner can view and download these files.')+'</p><input id="workshopMaterial" type="file" accept=".pdf,.ppt,.pptx,.jpg,.jpeg,.png,.webp"><button id="workshopUploadButton" onclick="uploadWorkshopMaterial()">Upload</button><p class="small">Up to 4 GB per file.</p><p id="workshopUploadProgress" role="status"></p><div id="workshopFiles"></div></section><section class="card"><h2>'+at('Assignment સામગ્રી અને સમય','Assignment सामग्री और समय','Assignment content and dates')+'</h2><p>'+at('અહીંથી પ્રશ્નો Edit અને Start/End dates નક્કી કરો. Workshop પછી ૩–૪ દિવસ ખુલ્લું રાખવા End date પસંદ કરો.','यहीं प्रश्न Edit और Start/End dates चुनें। Workshop के बाद ३–४ दिन खुले रखने के लिए End date चुनें।','Edit questions and set start/end dates here. Choose an end date 3–4 days after the workshop.')+'</p><div id="workshopAssignments"></div></section>';$('workshopManage').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);save('workshop',{name:f.get('name'),startsAt:f.get('startsAt'),dates:[0,1,2,3].map(i=>f.get('date'+i)),sessionEnds:[0,1,2,3].map(i=>f.get('end'+i))})};await loadWorkshopConfiguration();await loadCertificateSetup()}
 async function loadWorkshopConfiguration(){
   if(previewRole){workshopSettings=[];renderWorkshopAssignments();return}
   const batch=activeBatch,host=$('workshopFiles');
@@ -101,13 +101,66 @@ async function loadWorkshopConfiguration(){
   if(!r.ok){toast(x.error);return}
   workshopSettings=x.settings||[];
   host.innerHTML=x.files.length?'<ul class="workshop-downloads">'+x.files.map(file=>
-    '<li><span>'+esc(file.name)+'</span><a class="file-download" href="/api/workshop-file?id='+encodeURIComponent(file.id)+
-    '" onclick="downloadStaffFile(event,this.href)">'+at('ડાઉનલોડ કરો','डाउनलोड करें','Download')+'</a></li>'
+    '<li><span>'+esc(file.name)+'</span><a class="file-download" href="/api/workshop-file?id='+encodeURIComponent(file.id)+'&amp;batch='+encodeURIComponent(batch)+
+    '">'+at('ડાઉનલોડ કરો','डाउनलोड करें','Download')+'</a></li>'
   ).join('')+'</ul>':'<p class="muted">'+at('હજુ કોઈ ફાઇલ અપલોડ થઈ નથી.','अभी कोई फ़ाइल अपलोड नहीं हुई।','No files uploaded yet.')+'</p>';
   renderWorkshopAssignments();
 }
 function renderWorkshopAssignments(){const host=$('workshopAssignments');if(!host)return;host.innerHTML=[1,2,3,4].map(id=>{const cfg=workshopSettings.find(x=>x.assignment===id)||{},content=templates().find(x=>x.id===id).content;return '<article style="padding:16px;border:1px solid #d8e5dc;border-radius:8px;margin:12px 0"><h3>Assignment '+id+' · '+(id===1?'Personality Profile':'Written answers / notebook photos')+'</h3><p>'+Object.values(content).reduce((n,c)=>Math.max(n,c.questions?.length||0),0)+' '+at('પ્રશ્નો ઉમેર્યા','प्रश्न जोड़े','questions added')+'</p><button class="ghost" onclick="openAssignment('+id+')">'+at('પ્રશ્નો ઉમેરો / Edit','प्रश्न जोड़ें / Edit','Add / edit questions')+'</button> <button class="ghost" onclick="previewAssignment('+id+')">Preview</button><form id="assignmentSchedule'+id+'"><label>Starting date / time (IST)<input type="datetime-local" name="open" required value="'+localIst(cfg.opens_at)+'"></label><label>Ending date / time (IST)<input type="datetime-local" name="close" required value="'+localIst(cfg.closes_at||(Date.parse((D.workshop?.sessionEnds?.[3]||(D.workshop?.dates?.[3]?D.workshop.dates[3]+'T23:59':''))+'+05:30')+4*86400000))+'"></label><label>'+at('કયા Session પછી ખોલવું?','किस Session के बाद खोलें?','Open after which session?')+'<select name="after">'+[0,1,2,3,4].map(n=>'<option value="'+n+'" '+(n===(cfg.after_session??(id-1))?'selected':'')+'>'+(n?'Session '+n+' completed':at('Sessionની મર્યાદા વગર','Session की सीमा नहीं','No session gate'))+'</option>').join('')+'</select></label><label><input type="checkbox" name="published" '+(cfg.published?'checked':'')+'> '+at('Participants માટે Publish કરો','Participants के लिए Publish करें','Publish for participants')+'</label><button>'+at('Assignmentનો સમય સાચવો','Assignment का समय सेव करें','Save assignment schedule')+'</button></form></article>'}).join('');[1,2,3,4].forEach(id=>$('assignmentSchedule'+id).onsubmit=async e=>{e.preventDefault();if(previewRole){toast('Preview does not save changes.');return}const f=new FormData(e.target),r=await fetch('/api/workshop-admin',{method:'POST',headers:{'Content-Type':'application/json','X-Paw-Batch':activeBatch},body:JSON.stringify({assignment:id,opensAt:Date.parse(f.get('open')+'+05:30'),closesAt:Date.parse(f.get('close')+'+05:30'),afterSession:Number(f.get('after')),published:f.get('published')==='on'})}),x=await r.json();toast(r.ok?at('સમય સાચવ્યો','समय सेव किया','Schedule saved'):x.error);if(r.ok)loadWorkshopConfiguration()})}
-async function uploadWorkshopMaterial(){if(!owner()||previewRole)return;const file=$('workshopMaterial').files[0];if(!file){toast('Choose a file.');return}const f=new FormData();f.append('file',file);try{const r=await fetch('/api/workshop-upload',{method:'POST',headers:{'X-Paw-Batch':activeBatch},body:f}),x=await r.json();if(!r.ok){toast(x.error);return}await loadWorkshopConfiguration();toast('Uploaded privately.')}catch{toast('Upload failed. Keep the file and retry.')}}
+async function uploadWorkshopMaterial(){
+  if(!owner()||previewRole)return;
+  const input=$('workshopMaterial'),button=$('workshopUploadButton'),progress=$('workshopUploadProgress');
+  const file=input.files[0],batch=activeBatch;
+  if(!file||!file.size||file.size>4*1024*1024*1024){toast('Choose a file up to 4 GB.');return}
+  if(button.disabled)return;
+  button.disabled=input.disabled=true;
+  let upload;
+  async function send(action,body,part,retry=false){
+    const query=new URLSearchParams({action});
+    if(upload){query.set('id',upload.id);query.set('uploadId',upload.uploadId)}
+    if(part)query.set('part',String(part));
+    const headers={'X-Paw-Batch':batch};
+    if(body&&!(body instanceof Blob))headers['Content-Type']='application/json';
+    for(let attempt=1;;attempt++){
+      let response;
+      try{response=await fetch('/api/workshop-upload?'+query,{method:'POST',headers,
+        body:body instanceof Blob?body:body?JSON.stringify(body):undefined})}
+      catch(error){if(!retry||attempt===3)throw error}
+      if(response?.ok)return response.json();
+      if(response&&(!retry||attempt===3||response.status<500)){
+        const error=await response.json().catch(()=>({}));
+        throw Error(error.error||'Upload failed (HTTP '+response.status+').');
+      }
+      await new Promise(resolve=>setTimeout(resolve,attempt*750));
+    }
+  }
+  try{
+    progress.textContent='Starting upload…';
+    if(file.size<=25*1024*1024){
+      const form=new FormData();form.append('file',file);
+      const response=await fetch('/api/workshop-upload',{method:'POST',headers:{'X-Paw-Batch':batch},body:form});
+      if(!response.ok){const error=await response.json();throw Error(error.error||'Upload failed.')}
+    }else{
+      upload=await send('start',{name:file.name,mime:file.type,size:file.size});
+      const parts=[];
+      for(let offset=0;offset<file.size;offset+=upload.chunkSize){
+        const end=Math.min(offset+upload.chunkSize,file.size);
+        parts.push(await send('part',file.slice(offset,end),parts.length+1,true));
+        progress.textContent='Uploaded '+Math.floor(end/file.size*100)+'%';
+      }
+      progress.textContent='Saving file…';
+      await send('complete',{parts},null,true);
+    }
+    progress.textContent='Upload complete.';
+    input.value='';
+    if(batch===activeBatch&&view==='workshop'&&input.isConnected)await loadWorkshopConfiguration();
+    toast('Upload complete.');
+  }catch(error){
+    if(upload)await send('abort').catch(()=>{});
+    progress.textContent='Upload failed.';
+    toast(error.message||'Upload failed. Keep the file and retry.');
+  }finally{button.disabled=input.disabled=false}
+}
 async function downloadStaffFile(event,url){
   event.preventDefault();
   try{
