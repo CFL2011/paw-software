@@ -117,7 +117,8 @@ async function storeFile(env,file,{batch,cid=null,assignment=null,kind}){if(!env
 async function downloadFile(env,file){if(!file)wFail('File not found',404);const object=await env.FILES?.get(file.object_key);if(!object)wFail('File unavailable',404);return new Response(object.body,{headers:{'Content-Type':file.mime,'Content-Disposition':"attachment; filename*=UTF-8''"+encodeURIComponent(file.name),'X-Content-Type-Options':'nosniff','Cache-Control':'private, no-store'}})}
 export async function participantApi(req,env){try{const url=new URL(req.url);if(req.method!=='GET'&&req.headers.get('Origin')!==url.origin)wFail('Invalid origin',403);const ctx=await participantAuth(req,env),{root,row,s,contact,grant}=ctx,settings=await readSettings(env,grant.batch_id);if(url.pathname==='/api/participant-file'){const file=await env.DB.prepare('SELECT * FROM workshop_files WHERE id=? AND batch_id=? AND contact_id=? AND kind=?').bind(url.searchParams.get('id'),grant.batch_id,contact.id,'submission').first();return await downloadFile(env,file)}
 if(req.method==='GET'){const submissions=(await env.DB.prepare('SELECT assignment,language,answers_json,files_json,submitted_at FROM assignment_submissions WHERE batch_id=? AND contact_id=?').bind(grant.batch_id,contact.id).all()).results;return wJson({participant:{name:contact.name},batchName:s.batchName||'PAW 29',assignments:[1,2,3,4].map(id=>{const setting=settings.find(x=>x.assignment===id),template=assignmentTemplates(s)[id-1],submission=submissions.find(x=>x.assignment===id);return{id,type:id===1?'profile':'written',window:participantAssignmentWindow(s,setting,contact,id),opensAt:setting?.opens_at,closesAt:Math.max(setting?.closes_at||0,contact.assignmentReopenedUntil?.[id]||0),templateVersion:template?.updatedAt||null,content:setting?.published?Object.fromEntries(Object.entries(template?.content||{}).filter(([language,content])=>completeAssignmentContent(id,content))):{},photoReview:contact.assignmentPhotoReviews?.[id]||null,done:!contact.assignmentReopenedUntil?.[id]&&(!!submission||!!contact.assignments?.[id-1]),submission:submission?{language:submission.language,answers:JSON.parse(submission.answers_json),files:JSON.parse(submission.files_json),at:submission.submitted_at}:null}})})}
-if(req.method!=='POST')wFail('Method not allowed',405);if(url.pathname==='/api/participant-upload'){const f=await req.formData(),id=Number(f.get('assignment')),setting=settings.find(x=>x.assignment===id);if(![2,3,4].includes(id)||!participantAssignmentWindow(s,setting,contact,id).open)wFail('Assignment is not open.',403);const count=await env.DB.prepare('SELECT COUNT(*) AS n FROM workshop_files WHERE batch_id=? AND contact_id=? AND assignment=?').bind(grant.batch_id,contact.id,id).first();if(count.n>=40)wFail('Photo limit reached. Contact your ICL member.');return wJson(await storeFile(env,f.get('file'),{batch:grant.batch_id,cid:contact.id,assignment:id,kind:'submission'}))}
+if(req.method!=='POST')wFail('Method not allowed',405);if(url.pathname==='/api/participant-upload'){const action=url.searchParams.get('action');
+const f=action?null:await req.formData(),id=Number(action?url.searchParams.get('assignment'):f.get('assignment')),setting=settings.find(x=>x.assignment===id);if(![2,3,4].includes(id)||!participantAssignmentWindow(s,setting,contact,id).open)wFail('Assignment is not open.',403);const count=await env.DB.prepare('SELECT COUNT(*) AS n FROM workshop_files WHERE batch_id=? AND contact_id=? AND assignment=?').bind(grant.batch_id,contact.id,id).first();if(count.n>=40&&(!action||action==='start'))wFail('Photo limit reached. Contact your ICL member.');if(action)return await workshopMultipart(req,env,grant.batch_id,url,action,{contactId:contact.id,assignment:id});return wJson(await storeFile(env,f.get('file'),{batch:grant.batch_id,cid:contact.id,assignment:id,kind:'submission'}))}
 const b=await req.json(),id=Number(b.assignment),setting=settings.find(x=>x.assignment===id),window=participantAssignmentWindow(s,setting,contact,id);if(![1,2,3,4].includes(id)||!window.open)wFail(window.reason||'Assignment is closed.',403);if(!['gu','hi','en'].includes(b.language))wFail('Choose a language.');const template=assignmentTemplates(s)[id-1];if(b.templateVersion!==undefined&&b.templateVersion!==(template?.updatedAt||null))wFail('Assignment questions changed. Reopen the assignment before submitting.',409);const content=template?.content?.[b.language];if(!completeAssignmentContent(id,content))wFail('Assignment content is not ready in this language.');const answers=b.answers&&typeof b.answers==='object'&&!Array.isArray(b.answers)?b.answers:{},files=Array.isArray(b.files)?[...new Set(b.files)]:[];if(files.length>8)wFail('Upload up to 8 photos per submission.');if(id===1&&files.length)wFail('Assignment 1 requires selecting the options.');for(const q of content.questions){if(id===1){if(!Number.isInteger(answers[q.id])||answers[q.id]<0||answers[q.id]>3)wFail('Choose one option for every question.')}else if((!String(answers[q.id]||'').trim()&&!files.length)||String(answers[q.id]||'').length>10000)wFail('Answer every question, or attach your notebook photos.')}const savedFiles=[];for(const fid of files){const f=await env.DB.prepare('SELECT id,name,size FROM workshop_files WHERE id=? AND batch_id=? AND contact_id=? AND assignment=? AND kind=?').bind(fid,grant.batch_id,contact.id,id,'submission').first();if(!f)wFail('A photo does not belong to this assignment.');savedFiles.push(f)}const review=contact.assignmentPhotoReviews?.[id];
 if(files.length){
   if(b.requestReview===true){
@@ -135,16 +136,21 @@ const normalized=Object.fromEntries(content.questions.map(q=>[q.id,id===1?answer
 }catch(e){return wJson({error:e.status?e.message:'Could not complete the assignment request.'},e.status||500)}}
 const workshopPartBytes = 8 * 1024 * 1024;
 const workshopMaxBytes = 4 * 1024 * 1024 * 1024;
-async function workshopMultipart(req, env, batch, url, action) {
+const assignmentPhotoMaxBytes = 500 * 1024 * 1024;
+async function workshopMultipart(req, env, batch, url, action, submission) {
+  const maxBytes=submission?assignmentPhotoMaxBytes:workshopMaxBytes;
+  const maxParts=Math.ceil(maxBytes/workshopPartBytes);
+  const prefix=submission?'submission/'+batch+'/'+submission.contactId+'/'+submission.assignment:'material/'+batch;
   if (!env.FILES?.createMultipartUpload) wFail('Large-file storage is unavailable.', 503);
   if (action === 'start') {
     const {name, mime, size} = await req.json();
-    if (!Number.isSafeInteger(size) || size < 1 || size > workshopMaxBytes) wFail('Choose a file up to 4 GB.');
+    if (!Number.isSafeInteger(size) || size < 1 || size > maxBytes) wFail(submission?'Choose a file up to 500 MB.':'Choose a file up to 4 GB.');
+    if(submission&&!['image/png','image/jpeg','image/webp','application/pdf'].includes(mime))wFail('Use JPG, PNG, WebP or PDF.');
     const originalName = fileName(name);
     const contentType = typeof mime === 'string' && /^[a-z0-9!#$&^_.+-]+\/[a-z0-9!#$&^_.+-]+$/i.test(mime)
       ? mime : 'application/octet-stream';
     const id = crypto.randomUUID();
-    const upload = await env.FILES.createMultipartUpload('material/'+batch+'/'+id, {
+    const upload = await env.FILES.createMultipartUpload(prefix+'/'+id, {
       httpMetadata: {contentType},
       customMetadata: {name: originalName, size: String(size)},
     });
@@ -154,12 +160,12 @@ async function workshopMultipart(req, env, batch, url, action) {
   const id = url.searchParams.get('id') || '';
   const uploadId = url.searchParams.get('uploadId') || '';
   if (!/^[a-f0-9-]{36}$/.test(id) || !uploadId || uploadId.length > 1024) wFail('Invalid upload.');
-  const key = 'material/'+batch+'/'+id;
+  const key = prefix+'/'+id;
   const upload = env.FILES.resumeMultipartUpload(key, uploadId);
   if (action === 'part') {
     const number = Number(url.searchParams.get('part'));
     const bytes = Number(req.headers.get('Content-Length'));
-    if (!Number.isInteger(number) || number < 1 || number > workshopMaxBytes / workshopPartBytes ||
+    if (!Number.isInteger(number) || number < 1 || number > maxParts ||
         !Number.isInteger(bytes) || bytes < 1 || bytes > workshopPartBytes) wFail('Invalid upload part.');
     const data = await req.arrayBuffer();
     if (data.byteLength !== bytes) wFail('Upload part is incomplete.');
@@ -171,20 +177,28 @@ async function workshopMultipart(req, env, batch, url, action) {
   }
   if (action !== 'complete') wFail('Unknown upload action.');
   const {parts} = await req.json();
-  if (!Array.isArray(parts) || !parts.length || parts.length > workshopMaxBytes / workshopPartBytes ||
+  if (!Array.isArray(parts) || !parts.length || parts.length > maxParts ||
       parts.some((part, i) => part?.partNumber !== i+1 || typeof part.etag !== 'string' || !part.etag || part.etag.length > 128)) {
     wFail('Upload parts are incomplete.');
   }
   const object = await env.FILES.head(key) || await upload.complete(parts);
   const expected = Number(object.customMetadata?.size);
-  if (object.size !== expected || expected < 1 || expected > workshopMaxBytes) {
+  if (object.size !== expected || expected < 1 || expected > maxBytes) {
     await env.FILES.delete(key);
     wFail('The upload is incomplete. Select the file and try again.');
   }
   const name = fileName(object.customMetadata?.name);
   const mime = object.httpMetadata?.contentType || 'application/octet-stream';
+  if(submission){
+    const firstBytes=await env.FILES.get(key,{range:{offset:0,length:16}});
+    if(!firstBytes)wFail('Uploaded file is unavailable.',409);
+    if(!await validPhoto(new Blob([await firstBytes.arrayBuffer()],{type:mime}))){
+      await env.FILES.delete(key);
+      wFail('The file contents do not match JPG, PNG, WebP or PDF.');
+    }
+  }
   await env.DB.prepare('INSERT OR IGNORE INTO workshop_files VALUES(?,?,?,?,?,?,?,?,?,?)')
-    .bind(id,batch,null,null,'material',name,mime,key,expected,new Date().toISOString()).run();
+    .bind(id,batch,submission?.contactId??null,submission?.assignment??null,submission?'submission':'material',name,mime,key,expected,new Date().toISOString()).run();
   return wJson({id,name,size:expected});
 }
 export async function workshopStaffApi(req,env,ctx){try{const{root,s,u,uid,batchId}=ctx,url=new URL(req.url);if(url.pathname==='/api/participant-link'){if(req.method!=='POST')wFail('Method not allowed',405);const b=await req.json(),c=ctx.visible.find(c=>c.id===b.contactId&&c.team==='during');if(!c)wFail('Participant not found',404);const token=wRandom(),hash=await wHash(token);await env.DB.prepare('INSERT INTO participant_links(token_hash,batch_id,contact_id,created_at) VALUES(?,?,?,?) ON CONFLICT(batch_id,contact_id) DO UPDATE SET token_hash=excluded.token_hash,created_at=excluded.created_at').bind(hash,batchId,c.id,new Date().toISOString()).run();return wJson({url:url.origin+'/assignments#key='+token,name:c.name})}

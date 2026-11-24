@@ -146,23 +146,17 @@ async function loadWorkshopConfiguration(){
   renderWorkshopAssignments();
 }
 function renderWorkshopAssignments(){const host=$('workshopAssignments');if(!host)return;host.innerHTML=[1,2,3,4].map(id=>{const cfg=workshopSettings.find(x=>x.assignment===id)||{},content=templates().find(x=>x.id===id).content;return '<article style="padding:16px;border:1px solid #d8e5dc;border-radius:8px;margin:12px 0"><h3>Assignment '+id+' · '+(id===1?'Personality Profile':'Written answers / notebook photos')+'</h3><p>'+Object.values(content).reduce((n,c)=>Math.max(n,c.questions?.length||0),0)+' '+at('પ્રશ્નો ઉમેર્યા','प्रश्न जोड़े','questions added')+'</p><button class="ghost" onclick="openAssignment('+id+')">'+at('પ્રશ્નો ઉમેરો / Edit','प्रश्न जोड़ें / Edit','Add / edit questions')+'</button> <button class="ghost" onclick="previewAssignment('+id+')">Preview</button><form id="assignmentSchedule'+id+'"><label>Starting date / time (IST)<input type="datetime-local" name="open" required value="'+localIst(cfg.opens_at)+'"></label><label>Ending date / time (IST)<input type="datetime-local" name="close" required value="'+localIst(cfg.closes_at||(Date.parse((D.workshop?.sessionEnds?.[3]||(D.workshop?.dates?.[3]?D.workshop.dates[3]+'T23:59':''))+'+05:30')+4*86400000))+'"></label><label>'+at('કયા Session પછી ખોલવું?','किस Session के बाद खोलें?','Open after which session?')+'<select name="after">'+[0,1,2,3,4].map(n=>'<option value="'+n+'" '+(n===(cfg.after_session??(id-1))?'selected':'')+'>'+(n?'Session '+n+' completed':at('Sessionની મર્યાદા વગર','Session की सीमा नहीं','No session gate'))+'</option>').join('')+'</select></label><label><input type="checkbox" name="published" '+(cfg.published?'checked':'')+'> '+at('Participants માટે Publish કરો','Participants के लिए Publish करें','Publish for participants')+'</label><button>'+at('Assignmentનો સમય સાચવો','Assignment का समय सेव करें','Save assignment schedule')+'</button></form></article>'}).join('');[1,2,3,4].forEach(id=>$('assignmentSchedule'+id).onsubmit=async e=>{e.preventDefault();if(previewRole){toast('Preview does not save changes.');return}const f=new FormData(e.target),r=await fetch('/api/workshop-admin',{method:'POST',headers:{'Content-Type':'application/json','X-Paw-Batch':activeBatch},body:JSON.stringify({assignment:id,opensAt:Date.parse(f.get('open')+'+05:30'),closesAt:Date.parse(f.get('close')+'+05:30'),afterSession:Number(f.get('after')),published:f.get('published')==='on'})}),x=await r.json();toast(r.ok?at('સમય સાચવ્યો','समय सेव किया','Schedule saved'):x.error);if(r.ok)loadWorkshopConfiguration()})}
-async function uploadWorkshopMaterial(){
-  if(!owner()||previewRole)return;
-  const input=$('workshopMaterial'),button=$('workshopUploadButton'),progress=$('workshopUploadProgress');
-  const file=input.files[0],batch=activeBatch;
-  if(!file||!file.size||file.size>4*1024*1024*1024){toast('Choose a file up to 4 GB.');return}
-  if(button.disabled)return;
-  button.disabled=input.disabled=true;
+async function uploadFileInParts(file,endpoint,requestHeaders,scope,onProgress){
   let upload;
   async function send(action,body,part,retry=false){
-    const query=new URLSearchParams({action});
+    const query=new URLSearchParams({...scope,action});
     if(upload){query.set('id',upload.id);query.set('uploadId',upload.uploadId)}
     if(part)query.set('part',String(part));
-    const headers={'X-Paw-Batch':batch};
+    const headers={...requestHeaders};
     if(body&&!(body instanceof Blob))headers['Content-Type']='application/json';
     for(let attempt=1;;attempt++){
       let response;
-      try{response=await fetch('/api/workshop-upload?'+query,{method:'POST',headers,
+      try{response=await fetch(endpoint+'?'+query,{method:'POST',headers,
         body:body instanceof Blob?body:body?JSON.stringify(body):undefined})}
       catch(error){if(!retry||attempt===3)throw error}
       if(response?.ok)return response.json();
@@ -174,28 +168,40 @@ async function uploadWorkshopMaterial(){
     }
   }
   try{
+      upload=await send('start',{name:file.name,mime:file.type,size:file.size});
+      const parts=[];
+      for(let offset=0;offset<file.size;offset+=upload.chunkSize){
+        const end=Math.min(offset+upload.chunkSize,file.size);
+        parts.push(await send('part',file.slice(offset,end),parts.length+1,true));
+        onProgress(Math.floor(end/file.size*100));
+      }
+      return await send('complete',{parts},null,true);
+  }catch(error){
+    if(upload)await send('abort').catch(()=>{});
+    throw error;
+  }
+}
+async function uploadWorkshopMaterial(){
+  if(!owner()||previewRole)return;
+  const input=$('workshopMaterial'),button=$('workshopUploadButton'),progress=$('workshopUploadProgress');
+  const file=input.files[0],batch=activeBatch;
+  if(!file||!file.size||file.size>4*1024*1024*1024){toast('Choose a file up to 4 GB.');return}
+  if(button.disabled)return;
+  button.disabled=input.disabled=true;
+  try{
     progress.textContent='Starting upload…';
     if(file.size<=25*1024*1024){
       const form=new FormData();form.append('file',file);
       const response=await fetch('/api/workshop-upload',{method:'POST',headers:{'X-Paw-Batch':batch},body:form});
       if(!response.ok){const error=await response.json();throw Error(error.error||'Upload failed.')}
     }else{
-      upload=await send('start',{name:file.name,mime:file.type,size:file.size});
-      const parts=[];
-      for(let offset=0;offset<file.size;offset+=upload.chunkSize){
-        const end=Math.min(offset+upload.chunkSize,file.size);
-        parts.push(await send('part',file.slice(offset,end),parts.length+1,true));
-        progress.textContent='Uploaded '+Math.floor(end/file.size*100)+'%';
-      }
-      progress.textContent='Saving file…';
-      await send('complete',{parts},null,true);
+      await uploadFileInParts(file,'/api/workshop-upload',{'X-Paw-Batch':batch},{},percent=>{progress.textContent='Uploaded '+percent+'%'});
     }
     progress.textContent='Upload complete.';
     input.value='';
     if(batch===activeBatch&&view==='workshop'&&input.isConnected)await loadWorkshopConfiguration();
     toast('Upload complete.');
   }catch(error){
-    if(upload)await send('abort').catch(()=>{});
     progress.textContent='Upload failed.';
     toast(error.message||'Upload failed. Keep the file and retry.');
   }finally{button.disabled=input.disabled=false}
@@ -295,12 +301,24 @@ async function reopenParticipantAssignment(id,assignment){
 }
 async function draftDb(op,key,value){return new Promise(resolve=>{if(!globalThis.indexedDB){resolve(null);return}const open=indexedDB.open('paw-participant-drafts',1);open.onupgradeneeded=()=>open.result.createObjectStore('drafts');open.onerror=()=>resolve(null);open.onsuccess=()=>{const db=open.result,tx=db.transaction('drafts',op==='get'?'readonly':'readwrite'),store=tx.objectStore('drafts'),r=op==='get'?store.get(key):op==='delete'?store.delete(key):store.put(value,key);r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>resolve(null);tx.oncomplete=()=>db.close()}})}
 async function participantPortal(){participantKey=new URLSearchParams((location.hash||'').replace(/^#/, '')).get('key')||'';authShell(at('તમારા PAW Assignments','आपके PAW Assignments','Your PAW assignments'),'<p id="participantMessage"></p>');if(!participantKey){$('participantMessage').textContent=at('તમારા ICL Member પાસેથી પોતાની Assignment Link લો.','अपने ICL Member से अपनी Assignment Link लें।','Ask your ICL member for your personal assignment link.');return}participantCacheKey=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(participantKey)))).map(x=>x.toString(16).padStart(2,'0')).join('');try{const r=await fetch('/api/participant-state',{headers:{Authorization:'Bearer '+participantKey}}),x=await r.json();if(!r.ok){$('participantMessage').textContent=x.error;return}participantData=x;await draftDb('put',participantCacheKey+':state',x);renderParticipantPortal()}catch{participantData=await draftDb('get',participantCacheKey+':state');if(participantData){renderParticipantPortal();toast(at('Network નથી. સાચવેલો Draft જોઈ શકો છો; Submit માટે જોડાણ જોઈએ.','Network नहीं है। Draft देख सकते हैं; Submit के लिए कनेक्शन चाहिए।','Offline: your draft is available. Reconnect before submitting.'))}else $('participantMessage').textContent='Connection failed. Please retry when online.'}}
-function renderParticipantPortal(){authShell(at('તમારા PAW Assignments','आपके PAW Assignments','Your PAW assignments'),(assignmentDemo?'<p>Demo · Sample data only</p><button class="ghost" onclick="exitAssignmentDemo()">Exit demo</button> <button class="ghost" onclick="showAssignmentDemoResult()">See staff views</button>':'')+'<p><b>'+esc(participantData.participant.name)+'</b> · '+esc(participantData.batchName)+'</p>'+participantData.assignments.map(a=>'<section class="card" style="margin:14px 0"><h3>Assignment '+a.id+' · '+(a.done?'Done':'Not done')+'</h3><p>'+esc(assignmentWindowLabel(a.window.reason))+'</p>'+(a.closesAt?'<p class="small">End: '+esc(new Date(a.closesAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}))+' IST</p>':'')+'<button '+(!a.window.open?'disabled':'')+' onclick="openParticipantAssignment('+a.id+')">'+at('Assignment ખોલો','Assignment खोलें','Open assignment')+'</button></section>').join(''))}
-async function openParticipantAssignment(id){const a=participantData.assignments.find(x=>x.id===id);if(!a?.window.open)return;participantAssignment=id;const draft=assignmentDemo?null:await draftDb('get',participantCacheKey+':'+id);participantLanguage=([draft?.language,a.photoReview?.language,lang].find(l=>a.content[l]?.questions?.length))||['en','gu','hi'].find(l=>a.content[l]?.questions?.length)||'en';participantAnswers=draft?.answers||a.submission?.answers||{};participantPhotos=draft?.photos||(a.photoReview?.files||a.submission?.files)?.map(x=>({remote:x}))||[];renderParticipantForm()}
-function renderParticipantForm(){const a=participantData.assignments.find(x=>x.id===participantAssignment),c=a.content[participantLanguage];authShell('Assignment '+a.id,'<button class="ghost" onclick="renderParticipantPortal()">'+at('પાછળ','पीछे','Back')+'</button><label>Language<select onchange="changeParticipantLanguage(this.value)">'+['en','gu','hi'].filter(l=>a.content[l]?.questions?.length).map(l=>'<option value="'+l+'" '+(l===participantLanguage?'selected':'')+'>'+({en:'English',gu:'ગુજરાતી',hi:'हिन्दी'}[l])+'</option>').join('')+'</select></label><h3>'+esc(c.title)+'</h3><p style="white-space:pre-wrap">'+esc(c.instructions||'')+'</p><form id="participantAnswerForm">'+c.questions.map((q,i)=>'<fieldset style="margin:16px 0;padding:14px;border:1px solid #d5e4dd;border-radius:8px"><legend>'+(i+1)+'. '+esc(q.prompt)+'</legend>'+(a.id===1?q.options.map((o,n)=>'<label style="padding:8px"><input type="radio" name="'+esc(q.id)+'" value="'+n+'" required '+(participantAnswers[q.id]===n?'checked':'')+' onchange="participantAnswers[\''+q.id+'\']='+n+';saveParticipantDraft()"> '+esc(o.text)+(o.description?'<span class="small"> · '+esc(o.description)+'</span>':'')+'</label>').join(''):'<textarea rows="5" maxlength="10000" aria-label="Answer '+(i+1)+'" oninput="participantAnswers[\''+q.id+'\']=this.value;saveParticipantDraft();renderParticipantSubmitState()">'+esc(participantAnswers[q.id]||'')+'</textarea>')+'</fieldset>').join('')+(a.id>1?'<label>'+at('Notebookના ફોટા અથવા જવાબોની PDF','Notebook के फोटो या उत्तरों की PDF','Notebook photos or a PDF of typed answers')+'<input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" multiple onchange="addParticipantPhotos(this.files)"></label><div id="participantPhotos"></div>':'')+'<p id="participantSaveMessage" role="status">'+at('Draft આ Deviceમાં સાચવાય છે. Submit પછી જ Done થશે.','Draft इस Device में सेव होता है। Submit के बाद ही Done होगा।','Drafts are saved on this device. Done appears only after Submit succeeds.')+'</p><p id="participantReviewStatus" role="status"></p><button type="button" id="participantReviewButton" hidden onclick="submitParticipantAssignment(true)">Send photos for review</button> <button id="participantSubmitButton">'+at('Assignment Submit કરો','Assignment Submit करें','Submit assignment')+'</button></form>');renderParticipantPhotos();$('participantAnswerForm').onsubmit=e=>{e.preventDefault();submitParticipantAssignment()}}
-async function changeParticipantLanguage(l){if(assignmentDemo){participantLanguage=l;participantAnswers={};participantPhotos=[];renderParticipantForm();return}await draftDb('put',participantCacheKey+':'+participantAssignment+':lang:'+participantLanguage,{answers:participantAnswers,photos:participantPhotos});const prior=await draftDb('get',participantCacheKey+':'+participantAssignment+':lang:'+l);participantLanguage=l;participantAnswers=prior?.answers||{};participantPhotos=prior?.photos||[];renderParticipantForm();await saveParticipantDraft()}
-async function saveParticipantDraft(){if(assignmentDemo)return;await draftDb('put',participantCacheKey+':'+participantAssignment,{language:participantLanguage,answers:participantAnswers,photos:participantPhotos})}
-async function addParticipantPhotos(files){for(const file of Array.from(files)){if(participantPhotos.length>=8||file.size>8*1024*1024||!['image/jpeg','image/png','image/webp','application/pdf'].includes(file.type)){toast('Up to 8 JPG/PNG/WebP/PDF files, each up to 8 MB.');break}participantPhotos.push({file})}await saveParticipantDraft();renderParticipantPhotos()}
+function renderParticipantPortal(){if(participantSending)return;authShell(at('તમારા PAW Assignments','आपके PAW Assignments','Your PAW assignments'),(assignmentDemo?'<p>Demo · Sample data only</p><button class="ghost" onclick="exitAssignmentDemo()">Exit demo</button> <button class="ghost" onclick="showAssignmentDemoResult()">See staff views</button>':'')+'<p><b>'+esc(participantData.participant.name)+'</b> · '+esc(participantData.batchName)+'</p>'+participantData.assignments.map(a=>'<section class="card" style="margin:14px 0"><h3>Assignment '+a.id+' · '+(a.done?'Done':'Not done')+'</h3><p>'+esc(assignmentWindowLabel(a.window.reason))+'</p>'+(a.closesAt?'<p class="small">End: '+esc(new Date(a.closesAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}))+' IST</p>':'')+'<button '+(!a.window.open?'disabled':'')+' onclick="openParticipantAssignment('+a.id+')">'+at('Assignment ખોલો','Assignment खोलें','Open assignment')+'</button></section>').join(''))}
+let participantAnswerMode='type',participantSending=false;
+async function openParticipantAssignment(id){const a=participantData.assignments.find(x=>x.id===id);if(!a?.window.open)return;participantAssignment=id;const draft=assignmentDemo?null:await draftDb('get',participantCacheKey+':'+id);participantLanguage=([draft?.language,a.photoReview?.language,lang].find(l=>a.content[l]?.questions?.length))||['en','gu','hi'].find(l=>a.content[l]?.questions?.length)||'en';participantAnswers=draft?.answers||a.submission?.answers||{};participantPhotos=draft?.photos||(a.photoReview?.files||a.submission?.files)?.map(x=>({remote:x}))||[];participantAnswerMode=draft?.mode||(participantPhotos.length?'photo':'type');renderParticipantForm()}
+function renderParticipantForm(){const a=participantData.assignments.find(x=>x.id===participantAssignment),c=a.content[participantLanguage];authShell('Assignment '+a.id,'<button class="ghost" onclick="renderParticipantPortal()">'+at('પાછળ','पीछे','Back')+'</button><label>Language<select onchange="changeParticipantLanguage(this.value)">'+['en','gu','hi'].filter(l=>a.content[l]?.questions?.length).map(l=>'<option value="'+l+'" '+(l===participantLanguage?'selected':'')+'>'+({en:'English',gu:'ગુજરાતી',hi:'हिन्दी'}[l])+'</option>').join('')+'</select></label><h3>'+esc(c.title)+'</h3><p style="white-space:pre-wrap">'+esc(c.instructions||'')+'</p><form id="participantAnswerForm">'+(a.id>1?'<div class="row" aria-label="Answer method">'+
+    '<button type="button" class="'+(participantAnswerMode==='type'?'':'ghost')+'" aria-pressed="'+(participantAnswerMode==='type')+'" onclick="setParticipantAnswerMode(\'type\')">'+at('જવાબ ટાઇપ કરો','जवाब टाइप करें','Type answers')+'</button>'+
+    '<button type="button" class="'+(participantAnswerMode==='photo'?'':'ghost')+'" aria-pressed="'+(participantAnswerMode==='photo')+'" onclick="setParticipantAnswerMode(\'photo\')">'+at('નોટબુકના ફોટા અપલોડ કરો','नोटबुक के फोटो अपलोड करें','Upload notebook photos')+'</button></div>':'')+
+    (a.id>1&&participantAnswerMode==='photo'?'<p class="small">JPG, PNG, WebP or PDF · up to 500 MB per file, up to 8 files. Keep this page open while large files upload.</p>'+
+    '<label>'+at('ફોટા કે PDF પસંદ કરો','फोटो या PDF चुनें','Choose photos or PDF')+'<input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" multiple onchange="addParticipantPhotos(this.files)"></label><div id="participantPhotos"></div>'+
+    '<details><summary>'+at('બધા પ્રશ્નો જુઓ','सभी प्रश्न देखें','View all questions')+'</summary><ol>'+c.questions.map(q=>'<li>'+esc(q.prompt)+'</li>').join('')+'</ol></details>':c.questions.map((q,i)=>'<fieldset style="margin:16px 0;padding:14px;border:1px solid #d5e4dd;border-radius:8px"><legend>'+(i+1)+'. '+esc(q.prompt)+'</legend>'+(a.id===1?q.options.map((o,n)=>'<label style="padding:8px"><input type="radio" name="'+esc(q.id)+'" value="'+n+'" required '+(participantAnswers[q.id]===n?'checked':'')+' onchange="participantAnswers[\''+q.id+'\']='+n+';saveParticipantDraft()"> '+esc(o.text)+(o.description?'<span class="small"> · '+esc(o.description)+'</span>':'')+'</label>').join(''):'<textarea rows="5" maxlength="10000" aria-label="Answer '+(i+1)+'" oninput="participantAnswers[\''+q.id+'\']=this.value;saveParticipantDraft();renderParticipantSubmitState()">'+esc(participantAnswers[q.id]||'')+'</textarea>')+'</fieldset>').join(''))+'<p id="participantSaveMessage" role="status">'+at('Draft આ Deviceમાં સાચવાય છે. Submit પછી જ Done થશે.','Draft इस Device में सेव होता है। Submit के बाद ही Done होगा।','Drafts are saved on this device. Done appears only after Submit succeeds.')+'</p><p id="participantReviewStatus" role="status"></p><button type="button" id="participantReviewButton" hidden onclick="submitParticipantAssignment(true)">Send photos for review</button> <button id="participantSubmitButton">'+at('Assignment Submit કરો','Assignment Submit करें','Submit assignment')+'</button></form>');renderParticipantPhotos();$('participantAnswerForm').onsubmit=e=>{e.preventDefault();submitParticipantAssignment()}}
+function setParticipantAnswerMode(mode){
+  if(participantSending||!['type','photo'].includes(mode))return;
+  participantAnswerMode=mode;
+  renderParticipantForm();
+  saveParticipantDraft();
+}
+async function changeParticipantLanguage(l){if(participantSending)return;if(assignmentDemo){participantLanguage=l;participantAnswers={};participantPhotos=[];renderParticipantForm();return}await draftDb('put',participantCacheKey+':'+participantAssignment+':lang:'+participantLanguage,{answers:participantAnswers,photos:participantPhotos});const prior=await draftDb('get',participantCacheKey+':'+participantAssignment+':lang:'+l);participantLanguage=l;participantAnswers=prior?.answers||{};participantPhotos=prior?.photos||[];renderParticipantForm();await saveParticipantDraft()}
+async function saveParticipantDraft(){if(assignmentDemo)return;await draftDb('put',participantCacheKey+':'+participantAssignment,{language:participantLanguage,mode:participantAnswerMode,answers:participantAnswers,photos:participantPhotos.filter(photo=>photo.remote||photo.file.size<=8*1024*1024)})}
+async function addParticipantPhotos(files){if(participantSending)return;for(const file of Array.from(files)){if(participantPhotos.length>=8||file.size>500*1024*1024||!['image/jpeg','image/png','image/webp','application/pdf'].includes(file.type)){toast('Up to 8 JPG/PNG/WebP/PDF files, each up to 500 MB.');break}participantPhotos.push({file})}await saveParticipantDraft();renderParticipantPhotos()}
 function participantPhotoMatch(assignment){
   const review=assignment.photoReview;
   return !!review&&review.language===participantLanguage&&review.version===(assignment.templateVersion||null)&&
@@ -311,15 +329,15 @@ function renderParticipantSubmitState(){
   const assignment=participantData.assignments.find(a=>a.id===participantAssignment);
   const questions=assignment.content[participantLanguage].questions;
   const complete=questions.every(q=>String(participantAnswers[q.id]||'').trim());
-  const hasPhotos=participantPhotos.length>0,match=participantPhotoMatch(assignment);
+  const photoMode=participantAnswerMode==='photo',hasPhotos=photoMode&&participantPhotos.length>0,match=hasPhotos&&participantPhotoMatch(assignment);
   const status=match?assignment.photoReview.status:null;
-  $('participantSubmitButton').hidden=hasPhotos&&status!=='approved';
-  $('participantSubmitButton').disabled=hasPhotos?status!=='approved':!complete;
+  $('participantSubmitButton') .hidden=photoMode&&status!=='approved';
+  $('participantSubmitButton').disabled=photoMode?status!=='approved':!complete;
   $('participantReviewButton').hidden=!hasPhotos||status==='approved'||status==='pending';
   $('participantReviewStatus').textContent=status==='approved'?'Photos approved. You can now submit.':
     status==='pending'?'Photos are awaiting Owner review. Reopen your link to check.':
     status==='changes'?'Some answers could not be verified. Replace or add clear photos and send them again.':
-    hasPhotos?'Send your photos for review before submitting.':'Answer all '+questions.length+' questions to submit.';
+    photoMode?(hasPhotos?'Send your photos for review before submitting.':'Choose photos or a PDF with all answers.'):'Answer all '+questions.length+' questions to submit.';
 }
 function renderParticipantPhotos(){const host=$('participantPhotos');if(host)host.innerHTML=participantPhotos.map((p,i)=>'<p>'+esc(p.file?.name||p.remote?.name)+' <button type="button" class="ghost" onclick="participantPhotos.splice('+i+',1);saveParticipantDraft();renderParticipantPhotos()">×</button></p>').join('');renderParticipantSubmitState()}
 async function submitParticipantAssignment(requestReview=false){
@@ -332,7 +350,7 @@ async function submitParticipantAssignment(requestReview=false){
       showAssignmentDemoResult();
       return;
     }
-    if(participantPhotos.length?
+    if(participantAnswerMode==='photo'?
       !(participantPhotoMatch(assignment)&&assignment.photoReview.status==='approved'):
       !assignment.content[participantLanguage].questions.every(q=>String(participantAnswers[q.id]||'').trim())){
       $('participantSaveMessage').textContent='Answer every question or get the photos approved.';
@@ -343,7 +361,17 @@ async function submitParticipantAssignment(requestReview=false){
     showAssignmentDemoResult();
     return;
   }
-  const button=$(requestReview?'participantReviewButton':'participantSubmitButton');if(button.disabled)return;button.disabled=true;await saveParticipantDraft();try{for(const p of participantPhotos){if(p.remote)continue;$('participantSaveMessage').textContent=at('ફાઇલ Upload થઈ રહી છે: ','फाइल Upload हो रही है: ','Uploading file: ')+(participantPhotos.indexOf(p)+1)+' / '+participantPhotos.length;const f=new FormData();f.append('file',p.file);f.append('assignment',String(participantAssignment));const r=await fetch('/api/participant-upload',{method:'POST',headers:{Authorization:'Bearer '+participantKey},body:f}),x=await r.json();if(!r.ok)throw Error(x.error);p.remote=x;delete p.file;await saveParticipantDraft()}const r=await fetch('/api/participant-submit',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+participantKey},body:JSON.stringify({assignment:participantAssignment,language:participantLanguage,requestReview,answers:participantAnswers,files:participantPhotos.map(p=>p.remote.id),templateVersion:participantData.assignments.find(a=>a.id===participantAssignment).templateVersion})}),x=await r.json();if(!r.ok)throw Error(x.error);await draftDb('delete',participantCacheKey+':'+participantAssignment);await participantPortal();if(x.reviewPending){toast('Photos sent for Owner review.');return}toast(at('Assignment Submit થયું · Done','Assignment Submit हुआ · Done','Assignment submitted · Done'))}catch(e){$('participantSaveMessage').textContent=(e.message||'Connection failed.')+' '+at('Draft સચવાયેલો છે. ફરી Submit કરો.','Draft सुरक्षित है। फिर Submit करें।','Your draft is retained. Please retry Submit.')}finally{button.disabled=false}}
+  const button=$(requestReview?'participantReviewButton':'participantSubmitButton');if(button.disabled||participantSending)return;button.disabled=true;participantSending=true;$('participantAnswerForm').inert=true;try{await saveParticipantDraft();const files=participantAnswerMode==='photo'?participantPhotos:[];for(const p of files){if(p.remote)continue;$('participantSaveMessage').textContent=at('ફાઇલ Upload થઈ રહી છે: ','फाइल Upload हो रही है: ','Uploading file: ')+(participantPhotos.indexOf(p)+1)+' / '+participantPhotos.length;const authorization={Authorization:'Bearer '+participantKey};
+if(p.file.size>8*1024*1024){
+  p.remote=await uploadFileInParts(p.file,'/api/participant-upload',authorization,{assignment:String(participantAssignment)},percent=>{
+    $('participantSaveMessage').textContent='Uploading '+p.file.name+' · '+percent+'%';
+  });
+}else{
+  const f=new FormData();f.append('file',p.file);f.append('assignment',String(participantAssignment));
+  const response=await fetch('/api/participant-upload',{method:'POST',headers:authorization,body:f}),data=await response.json();
+  if(!response.ok)throw Error(data.error);
+  p.remote=data;
+}delete p.file;await saveParticipantDraft()}const r=await fetch('/api/participant-submit',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+participantKey},body:JSON.stringify({assignment:participantAssignment,language:participantLanguage,requestReview,answers:participantAnswers,files:files.map(p=>p.remote.id),templateVersion:participantData.assignments.find(a=>a.id===participantAssignment).templateVersion})}),x=await r.json();if(!r.ok)throw Error(x.error);await draftDb('delete',participantCacheKey+':'+participantAssignment);participantSending=false;await participantPortal();if(x.reviewPending){toast('Photos sent for Owner review.');return}toast(at('Assignment Submit થયું · Done','Assignment Submit हुआ · Done','Assignment submitted · Done'))}catch(e){$('participantSaveMessage').textContent=(e.message||'Connection failed.')+' '+at('Draft સચવાયેલો છે. ફરી Submit કરો.','Draft सुरक्षित है। फिर Submit करें।','Your draft is retained. Please retry Submit.')}finally{participantSending=false;const form=$('participantAnswerForm');if(form){form.inert=false;renderParticipantSubmitState()}if(participantAssignment===1)button.disabled=false}}
 let callingDataGroup='india';
 function selectCallingGroup(group){callingDataGroup=group;masterPage=0;query='';statusFilter='';if(view==='masterData')masterData();else contacts()}
 function callingDataActions(upload){

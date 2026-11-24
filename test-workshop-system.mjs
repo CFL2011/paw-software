@@ -76,13 +76,14 @@ env.FILES.resumeMultipartUpload = (key, uploadId) => {
   return {
     uploadPart: async (partNumber, data) => {
       const etag = 'part-' + partNumber;
+      if(partNumber===1)getUpload().prefix=data.slice(0,16);
       getUpload().parts[partNumber - 1] = {partNumber, etag, size:data.byteLength};
       return {partNumber,etag};
     },
     complete: async parts => {
       const upload = getUpload();
       assert.deepEqual(parts, upload.parts.map(({partNumber,etag})=>({partNumber,etag})));
-      const object = {...upload.metadata,size:upload.parts.reduce((sum,part)=>sum+part.size,0)};
+      const object = {...upload.metadata,prefix:upload.prefix,size:upload.parts.reduce((sum,part)=>sum+part.size,0)};
       multipartObjects.set(key,object);
       multipartUploads.delete(key);
       return object;
@@ -118,3 +119,36 @@ for (let attempt=0;attempt<2;attempt++) {
 assert.deepEqual({...db.prepare('SELECT name,size FROM workshop_files WHERE id=?').get(bigId)},
   {name:bigFile.name,size:bigFile.size});
 console.log('Passed: 32 MB multipart Workshop file, owner-only entry, size limit and idempotent completion.');
+
+const smallObjectGet=env.FILES.get;
+env.FILES.get=async (key,...args)=>{
+  const object=multipartObjects.get(key);
+  return object?{arrayBuffer:async()=>object.prefix}:smallObjectGet(key,...args);
+};
+const participantFile=(params,body)=>worker.fetch(new Request('https://paw.test/api/participant-upload?'+new URLSearchParams({assignment:3,...params}),{
+  method:'POST',headers:{Origin:'https://paw.test',Authorization:'Bearer '+qtoken,
+    ...(body instanceof Uint8Array?{'Content-Length':String(body.byteLength)}:{'Content-Type':'application/json'})},
+  body:body instanceof Uint8Array?body:JSON.stringify(body),
+}),env);
+const notebook={name:'notebook.pdf',mime:'application/pdf',size:9*1024*1024};
+assert.equal((await participantFile({action:'start'},{...notebook,size:500*1024**2+1})).status,400);
+const maximum=await participantFile({action:'start'},{...notebook,size:500*1024**2});
+assert.equal(maximum.status,200);
+const maxUpload=await maximum.json();
+assert.equal((await participantFile({action:'abort',id:maxUpload.id,uploadId:maxUpload.uploadId},{})).status,200);
+const notebookStart=await participantFile({action:'start'},notebook);
+assert.equal(notebookStart.status,200);
+const grant=await notebookStart.json();
+const notebookParts=[];
+for(let offset=0;offset<notebook.size;offset+=grant.chunkSize){
+  const bytes=new Uint8Array(Math.min(grant.chunkSize,notebook.size-offset));
+  if(!offset)bytes.set(new TextEncoder().encode('%PDF-'));
+  const result=await participantFile({action:'part',id:grant.id,uploadId:grant.uploadId,part:notebookParts.length+1},bytes);
+  assert.equal(result.status,200);
+  notebookParts.push(await result.json());
+}
+assert.equal((await participantFile({action:'complete',id:grant.id,uploadId:grant.uploadId},{parts:notebookParts})).status,200);
+const storedNotebook=db.prepare('SELECT contact_id,assignment,size,kind FROM workshop_files WHERE id=?').get(grant.id);
+assert.deepEqual({...storedNotebook},{contact_id:'q',assignment:3,size:notebook.size,kind:'submission'});
+assert.equal((await call('/api/participant-submit',{token:qtoken,body:{assignment:3,language:'hi',files:[grant.id]}})).status,409);
+console.log('Passed: 9 MB notebook multipart upload, 500 MB boundary, participant scoping and photo review requirement.');
