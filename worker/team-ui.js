@@ -145,7 +145,7 @@ function maybeOpenAssignmentDemo(){
     const phone=normalizePhone(fields.get('phone'));
     const email=fields.get('email').trim().toLowerCase();
     if(name!==sample.name.toLowerCase()||phone!==sample.phone||email!==sample.email){
-      $('assignmentDemoError').textContent=at('રજિસ્ટ્રેશન વખતે આપેલું નામ, ફોન નંબર અને ઈમેલ જ દાખલ કરો.','रजिस्ट्रेशन के समय दिया गया नाम, फ़ोन नंबर और ईमेल ही दर्ज करें।','Enter the same name, phone, and email you used at registration.');
+      $('assignmentDemoError').textContent=at('રજિસ્ટ્રેશન વખતે આપેલું નામ, ફોન નંબર અને ઈમેલ જ દાખલ કરો.','रजिस्ट्रेशन में जो नाम, फोन नंबर और ईमेल दिया था, वही भरें।','Enter the same name, phone, and email you used at registration.');
       return;
     }
     startAssignmentDemo();
