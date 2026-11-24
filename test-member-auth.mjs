@@ -63,3 +63,18 @@ assert.equal(directSheet.status,200);
 assert.equal(directSheet.data.me.id,setupMember.id);
 assert.equal((await req('/api/master/list',null,{cookie:directLogin.cookie})).status,403);
 assert.equal((await req('/api/state')).status,401);
+
+const changedAddress='updated-member@example.test';
+const ownerSnapshot=(await req('/api/state',null,{uid:'owner',batch:nextBatch})).data;
+assert.equal((await req('/api/action',{action:'user',revision:ownerSnapshot.revision,user:{...setupMember,email:changedAddress}},{uid:'owner',batch:nextBatch})).status,200);
+assert.equal((await req('/api/state',null,{cookie:directLogin.cookie})).status,401);
+assert.equal((await req('/api/member-auth/login',{username:'setup@example.test',password:directReset.data.temporaryPassword})).status,401);
+const updatedLogin=await req('/api/member-auth/login',{username:changedAddress,password:directReset.data.temporaryPassword});
+assert.equal(updatedLogin.status,200);
+assert.equal((await req('/api/state',null,{cookie:updatedLogin.cookie})).data.me.id,setupMember.id);
+
+assert.equal((await req('/api/member-auth/password',{currentPassword:directReset.data.temporaryPassword,newPassword:'Member-cannot-change-98'},{cookie:updatedLogin.cookie})).status,403);
+const ownerSelectedPassword='Owner-selected-private-489';
+const ownerReset=await req('/api/member-accounts',{action:'reset',memberId:setupMember.id,username:'setup.paw30',email:changedAddress,ownerPassword:ownerSelectedPassword},{uid:'owner',batch:nextBatch});
+assert.equal(ownerReset.status,200);
+assert.equal((await req('/api/member-auth/login',{username:changedAddress,password:ownerSelectedPassword})).status,200);
