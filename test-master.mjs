@@ -20,3 +20,21 @@ console.log('Passed: leader move updates master rows and old/new leader permissi
 const latestMember=await request(moving.id,'calling-context');assert.equal(latestMember.status,200);assert.equal(latestMember.callingContext.leader.name,'Second Leader');assert.equal(latestMember.callingContext.member.id,moving.id);assert.equal(latestMember.callingContext.batchName,'PAW 29');assert(!JSON.stringify(latestMember).includes('7000099999'));assert.equal((await request('owner','calling-context')).status,403);assert.equal((await request(moving.id)).callingContext.leader.id,secondLeader.id);
 const trial=await request('owner','member-trial?member='+moving.id+'&batch=main');assert.equal(trial.status,200);assert.equal(trial.trial,true);assert(trial.state.contacts.length>0);assert(trial.state.contacts.every(c=>c.member===moving.id));assert.equal(trial.state.me.id,moving.id);assert.equal(trial.state.callingContext.leader.name,'Second Leader');assert.equal(trial.state.masterSummary,null);assert.equal(trial.state.history.length,0);assert.equal((await request(moving.id,'member-trial?member='+moving.id+'&batch=main')).status,403);assert.equal((await request('owner','member-trial?member='+idle.id+'&batch=main')).status,404);
 const importId='owner-international-test';assert.equal((await request('owner','master/action',{action:'upload',uploadAction:'init',importId,expectedRows:1})).status,200);assert.equal((await request('owner','master/action',{action:'upload',uploadAction:'chunk',importId,chunkIndex:0,rows:[{sourceRow:2,nameEn:'Canada Person',originalName:'Canada Person',phone:'14165551234',country:'Canada',region:'international'}]})).status,200);assert.equal((await request('owner','master/action',{action:'upload',uploadAction:'complete',importId})).status,200);assert.equal((await request('owner','master/list?region=international')).total,1);assert.equal((await request('owner','master/action',{action:'allocate',member:'intl',count:1})).status,200);assert.equal((await request('intl')).contacts[0].country,'Canada');
+
+const mixedImport='owner-mixed-names';
+const uploadMixed=(uploadAction,options={})=>request('owner','master/action',{action:'upload',uploadAction,importId:mixedImport,...options});
+assert.equal((await uploadMixed('init',{expectedRows:2})).status,200);
+assert.equal((await uploadMixed('chunk',{chunkIndex:0,rows:[
+  {sourceRow:2,sourceSr:'41',nameEn:'Sample English Name',originalName:'Sample English Name',phone:'8987654301'},
+  {sourceRow:4,sourceSr:'43',nameEn:'નમૂના વ્યક્તિ',originalName:'નમૂના વ્યક્તિ',phone:'8987654302'},
+]})).status,200);
+const mixedReceipt=await uploadMixed('complete');
+assert.equal(mixedReceipt.status,200);
+assert.equal(mixedReceipt.import.stored,2);
+assert.equal(mixedReceipt.import.nameReview,1);
+const mixedHeld=(await request('owner','master/list?filter=name_review&q=8987654302')).rows[0];
+assert.equal(mixedHeld.original_name,'નમૂના વ્યક્તિ');
+assert.equal(mixedHeld.source_sr,'43');
+assert.equal(mixedHeld.name_en,'');
+assert.equal((await request('owner','master/list?filter=ready&q=8987654302')).total,0);
+assert.equal((await request('owner','master/list?filter=ready&q=8987654301')).total,1);
