@@ -105,7 +105,34 @@ function renderAssignmentParticipants(query){
       '<td><button class="ghost" onclick="participantTools(decodeURIComponent(\''+encodeURIComponent(c.id).replace(/'/g,'%27')+'\'))">Open record</button></td></tr>').join('')+
     '</tbody></table></div>'+(matches.length>30?'<p class="small">Showing 30 results. Search for a specific participant.</p>':''):'<p class="muted">No During PAW participants found.</p>';
 }
-let assignmentDemo=false;
+let assignmentDemo=false, assignmentDemoLinkOpened=false;
+function maybeOpenAssignmentDemo(){
+  if(assignmentDemoLinkOpened||!owner()||previewRole||
+     new URLSearchParams(window.location.search).get('assignmentDemo')!=='1')return false;
+  assignmentDemoLinkOpened=true;
+  view='assignmentSetup';
+  const sample={name:'Sample Participant',phone:'9000000000',email:'participant@example.com'};
+  authShell('Assignment 2 · Test link',
+    '<p>Use the sample registration details below to try the participant flow.</p>'+
+    '<p>Sample Participant · 9000000000 · participant@example.com</p>'+
+    '<form id="assignmentDemoIdentity"><label>Name<input name="name" required></label>'+
+    '<label>Registered phone<input type="tel" name="phone" required></label>'+
+    '<label>Registered email<input type="email" name="email" required></label>'+
+    '<p id="assignmentDemoError" role="alert"></p><button>Continue</button></form>');
+  $('assignmentDemoIdentity').onsubmit=e=>{
+    e.preventDefault();
+    const fields=new FormData(e.currentTarget);
+    const name=fields.get('name').trim().replace(/\s+/g,' ').toLowerCase();
+    const phone=fields.get('phone').replace(/[\s()-]/g,'').replace(/^\+91(?=\d{10}$)/,'');
+    const email=fields.get('email').trim().toLowerCase();
+    if(name!==sample.name.toLowerCase()||phone!==sample.phone||email!==sample.email){
+      $('assignmentDemoError').textContent='Enter the same name, phone, and email you used at registration.';
+      return;
+    }
+    startAssignmentDemo();
+  };
+  return true;
+}
 function startAssignmentDemo(){
   if(!owner()||previewRole)return;
   assignmentDemo=true;
