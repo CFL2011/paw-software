@@ -23,6 +23,8 @@ let server = readWorker('index').replace("import {page} from './page.js';", () =
 for (const [imports, name] of modules) {
   const source = readWorker(name)
     .replace("import {provisionMemberAccount} from './member-auth.js';", '')
+    .replace("import {transliterateNameText} from './name-transliteration.js';",
+      () => readWorker('name-transliteration').replace(/^export /gm, ''))
     .replace(/^export /gm, '');
   // Return literal source so JavaScript replacement tokens in embedded code stay intact.
   server = server.replace("import {" + imports + "} from './" + name + ".js';", () => source);

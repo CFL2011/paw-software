@@ -35,6 +35,21 @@ assert.equal(mixedReceipt.import.nameReview,1);
 const mixedHeld=(await request('owner','master/list?filter=name_review&q=8987654302')).rows[0];
 assert.equal(mixedHeld.original_name,'નમૂના વ્યક્તિ');
 assert.equal(mixedHeld.source_sr,'43');
-assert.equal(mixedHeld.name_en,'');
-assert.equal((await request('owner','master/list?filter=ready&q=8987654302')).total,0);
+assert.match(mixedHeld.name_en,/^[A-Za-z ]+$/);
+assert.equal((await request('owner','master/list?filter=ready&q=8987654302')).total,1);
 assert.equal((await request('owner','master/list?filter=ready&q=8987654301')).total,1);
+
+db.prepare("UPDATE master_people SET name_en='' WHERE id=?").run(mixedHeld.id);
+assert.equal((await request('owner','master/action',{action:'completeMissingNames'})).updated,1);
+assert.equal((await request('owner','master/action',{action:'completeMissingNames'})).updated,0);
+const uploadDuplicate=(uploadAction,options={})=>request('owner','master/action',{action:'upload',uploadAction,importId:'owner-duplicate-mixed',...options});
+assert.equal((await uploadDuplicate('init',{expectedRows:2})).status,200);
+assert.equal((await uploadDuplicate('chunk',{chunkIndex:0,rows:[
+ {sourceRow:2,nameEn:'Repeat Number',originalName:'Repeat Number',phone:'+91 8987654301'},
+ {sourceRow:3,nameEn:'New Number',originalName:'New Number',phone:'8987654303'},
+]})).status,200);
+const duplicateReceipt=await uploadDuplicate('complete');
+assert.equal(duplicateReceipt.status,200);
+assert.equal(duplicateReceipt.import.received,2);
+assert.equal(duplicateReceipt.import.stored,1);
+assert.equal((await request('owner','master/list?q=8987654301')).total,1);
