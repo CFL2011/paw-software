@@ -15,8 +15,13 @@ assert.equal((await req('owner','import',{team:'during',rows:[
 ]})).status,200);
 assert.equal((await req('owner','allocate',{member:'dx',count:1})).status,200);
 assert.equal((await req('owner','allocate',{member:'dx',count:1})).status,400);
-assert.equal((await req('owner','allocate',{member:'dx',count:1,repeaters:true})).status,200);
+const repeaterReport=await req('owner','allocate',{member:'dx',count:1,kind:'repeater'});
+assert.equal(repeaterReport.status,200);
+assert.deepEqual(repeaterReport.allocationReport,{
+  region:'international',allocated:{first:0,repeater:1,unknown:0},remaining:{first:0,repeater:0,unknown:0},
+});
 out=await req('owner');
+assert.deepEqual(out.allocationLedger.find(entry=>entry.report?.allocated.repeater===1).report,repeaterReport.allocationReport);
 assert.equal(out.contacts.find(c=>c.name==='International first').member,'dx');
 assert.equal(out.contacts.find(c=>c.name==='International repeater').member,'dx');
 assert.equal(out.contacts.find(c=>c.name==='India first').member,'');
@@ -33,3 +38,19 @@ assert.equal((await req('owner','import',{team:'during',rows:[
 // A legacy mismatch cannot be used to start a call through the app.
 s=JSON.parse(db.prepare('SELECT value FROM app_state WHERE id=?').get('main').value);s.contacts.find(c=>c.id===canada.id).member='i1';db.prepare('UPDATE app_state SET value=?,revision=revision+1 WHERE id=?').run(JSON.stringify(s),'main');assert.equal((await req('i1','callStart',{id:canada.id})).status,403);
 console.log('Passed: international-only allocation and transfers, unknown countries held, country/group consistency, no phone-number guessing, phase isolation and preserved international roles after leader transfer.');
+
+assert.equal((await req('owner','import',{team:'during',rows:[
+  {name:'Mixed repeater',phone:'9990000061',country:'Canada',kind:'repeater'},
+  {name:'Mixed first',phone:'9990000062',country:'Canada',kind:'first'},
+  {name:'Unclassified',phone:'9990000063',country:'Canada'},
+]})).status,200);
+assert.equal((await req('owner','allocate',{member:'dx',count:3,kind:'both'})).status,400);
+const mixed=await req('owner','allocate',{member:'dx',count:1,kind:'both'});
+assert.equal(mixed.status,200);
+assert.deepEqual(mixed.allocationReport,{
+  region:'international',allocated:{first:1,repeater:0,unknown:0},remaining:{first:0,repeater:1,unknown:1},
+});
+const desk=await req('dx');
+assert.equal(desk.contacts.find(contact=>contact.name==='Mixed first').kind,'first');
+assert.equal(desk.contacts.find(contact=>contact.name==='International repeater').kind,'repeater');
+assert.ok(!desk.contacts.some(contact=>contact.name==='Mixed repeater'||contact.name==='Unclassified'));
