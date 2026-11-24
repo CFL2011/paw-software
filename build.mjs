@@ -1,1 +1,42 @@
-import{mkdirSync,copyFileSync,readFileSync,writeFileSync}from'node:fs';mkdirSync('dist/server',{recursive:true});mkdirSync('dist/.openai',{recursive:true});const page=readFileSync('worker/page.js','utf8').replace('export const page=','const page=').replace("import {teamUI} from './team-ui.js';",readFileSync('worker/team-ui.js','utf8').replace('export const','const'));const server=readFileSync('worker/index.js','utf8').replace("import {page} from './page.js';",page).replace("import {backupExport} from './backup.js';",readFileSync('worker/backup.js','utf8').replace(/export /g,'')).replace("import {staffRosterService} from './staff-roster-import.js';",readFileSync('worker/staff-roster-import.js','utf8').replace("import {provisionMemberAccount} from './member-auth.js';",'').replace(/export /g,'')).replace("import {participantApi,workshopStaffApi,assignmentTemplates} from './workshop-system.js';",readFileSync('worker/workshop-system.js','utf8').replace(/export /g,'')).replace("import {resolveMemberSession,memberAuthPublic,memberAccountsOwner,memberAuthBootstrap,memberLogoutResponse,createBatchPassword} from './member-auth.js';",readFileSync('worker/member-auth.js','utf8').replace(/export /g,'')).replace("import {ocrAssets} from './ocr-assets.js';",readFileSync('worker/ocr-assets.js','utf8').replace('export const','const')).replace("import {addTeamRoster} from './team-roster.js';",readFileSync('worker/team-roster.js','utf8').replace('export function','function')).replace("import {masterIngest,masterOwnerApi,masterSummary,masterManagedContacts,masterLedger,persistMasterChanges} from './master.js';",readFileSync('worker/master.js','utf8').replace(/export /g,'')).replace("import {CFL_SOURCES,readCflCache,refreshCflCache,cflEventBoard} from './events.js';",readFileSync('worker/events.js','utf8').replace(/export /g,'')).replace("import {spreadsheetAssets} from './spreadsheet-assets.js';",readFileSync('worker/spreadsheet-assets.js','utf8').replace('export const','const')).replace("import {chartAssets} from './chart-assets.js';",readFileSync('worker/chart-assets.js','utf8').replace('export const','const'));writeFileSync('dist/server/index.js',server);copyFileSync('.openai/hosting.json','dist/.openai/hosting.json');
+import { strict as assert } from 'node:assert';
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { spreadsheetAssets } from './worker/spreadsheet-assets.js';
+
+const readWorker = name => readFileSync('worker/' + name + '.js', 'utf8');
+const page = readWorker('page').replace('export const page=', 'const page=')
+  .replace("import {teamUI} from './team-ui.js';", () => readWorker('team-ui').replace('export const', 'const'));
+
+const modules = [
+  ['backupExport', 'backup'],
+  ['staffRosterService', 'staff-roster-import'],
+  ['participantApi,workshopStaffApi,assignmentTemplates', 'workshop-system'],
+  ['resolveMemberSession,memberAuthPublic,memberAccountsOwner,memberAuthBootstrap,memberLogoutResponse,createBatchPassword', 'member-auth'],
+  ['ocrAssets', 'ocr-assets'],
+  ['addTeamRoster', 'team-roster'],
+  ['masterIngest,masterOwnerApi,masterSummary,masterManagedContacts,masterLedger,persistMasterChanges', 'master'],
+  ['CFL_SOURCES,readCflCache,refreshCflCache,cflEventBoard', 'events'],
+  ['spreadsheetAssets', 'spreadsheet-assets'],
+  ['chartAssets', 'chart-assets'],
+];
+
+let server = readWorker('index').replace("import {page} from './page.js';", () => page);
+for (const [imports, name] of modules) {
+  const source = readWorker(name)
+    .replace("import {provisionMemberAccount} from './member-auth.js';", '')
+    .replace(/^export /gm, '');
+  // Return literal source so JavaScript replacement tokens in embedded code stay intact.
+  server = server.replace("import {" + imports + "} from './" + name + ".js';", () => source);
+}
+
+mkdirSync('dist/server', { recursive: true });
+mkdirSync('dist/.openai', { recursive: true });
+writeFileSync('dist/server/index.js', server);
+
+const { default: worker } = await import('./dist/server/index.js');
+const response = await worker.fetch(new Request('https://paw.test/spreadsheet-reader.js'), {});
+assert.equal(response.status, 200);
+const servedReader = await response.text();
+assert.ok(servedReader === spreadsheetAssets, 'The deployed Excel reader must match the source asset.');
+const reader = await import('data:application/javascript;base64,' + Buffer.from(servedReader).toString('base64'));
+assert.equal(typeof reader.readCallingWorkbook, 'function');
+copyFileSync('.openai/hosting.json', 'dist/.openai/hosting.json');
