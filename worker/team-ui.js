@@ -114,13 +114,13 @@ function maybeOpenAssignmentDemo(){
   const sample={name:'Sample Participant',phone:'9000000000',email:'participant@example.com'};
   const normalizePhone=value=>value.replace(/[\s()-]/g,'').replace(/^\+91(?=\d{10}$)/,'');
   authShell('Assignment 2 · Test link',
-    '<p>Use the sample registration details below to try the participant flow.</p>'+
+    '<p>'+at('પરીક્ષણ માટે નીચેની નમૂનાની વિગતો વાપરો.','परीक्षण के लिए नीचे दिए गए नमूने के विवरण इस्तेमाल करें।','Use the sample registration details below to try the participant flow.')+'</p>'+
     '<p>Sample Participant · 9000000000</p>'+
-    '<form id="assignmentDemoIdentity"><label>Name<input name="name" required></label>'+
-    '<label>Registered phone<input type="tel" name="phone" required></label>'+
-    '<label>Registered email<input type="email" name="email" required></label>'+
+    '<form id="assignmentDemoIdentity"><label>'+at('નામ','नाम','Name')+'<input name="name" required></label>'+
+    '<label>'+at('રજિસ્ટર્ડ ફોન નંબર','पंजीकृत फ़ोन नंबर','Registered phone')+'<input type="tel" name="phone" required></label>'+
+    '<label>'+at('રજિસ્ટર્ડ ઈમેલ','पंजीकृत ईमेल','Registered email')+'<input type="email" name="email" required></label>'+
     '<div aria-live="polite"><button type="button" class="ghost" id="assignmentDemoEmail" style="display:none"></button></div>'+
-    '<p id="assignmentDemoError" role="alert"></p><button>Continue</button></form>');
+    '<p id="assignmentDemoError" role="alert"></p><button>'+at('આગળ વધો','आगे बढ़ें','Continue')+'</button></form>');
   const form=$('assignmentDemoIdentity');
   const phoneInput=form.elements.namedItem('phone');
   const emailInput=form.elements.namedItem('email');
@@ -128,7 +128,7 @@ function maybeOpenAssignmentDemo(){
   const updateSuggestion=()=>{
     const available=normalizePhone(phoneInput.value)===sample.phone&&emailInput.value!==sample.email;
     suggestion.style.display=available?'':'none';
-    suggestion.textContent=available?'Use '+sample.email:'';
+    suggestion.textContent=available?at('આ ઈમેલ વાપરો · ','यह ईमेल इस्तेमाल करें · ','Use ')+sample.email:'';
   };
   phoneInput.addEventListener('input',updateSuggestion);
   emailInput.addEventListener('input',updateSuggestion);
@@ -145,7 +145,7 @@ function maybeOpenAssignmentDemo(){
     const phone=normalizePhone(fields.get('phone'));
     const email=fields.get('email').trim().toLowerCase();
     if(name!==sample.name.toLowerCase()||phone!==sample.phone||email!==sample.email){
-      $('assignmentDemoError').textContent='Enter the same name, phone, and email you used at registration.';
+      $('assignmentDemoError').textContent=at('રજિસ્ટ્રેશન વખતે આપેલું નામ, ફોન નંબર અને ઈમેલ જ દાખલ કરો.','रजिस्ट्रेशन के समय दिया गया नाम, फ़ोन नंबर और ईमेल ही दर्ज करें।','Enter the same name, phone, and email you used at registration.');
       return;
     }
     startAssignmentDemo();
@@ -349,8 +349,9 @@ async function draftDb(op,key,value){return new Promise(resolve=>{if(!globalThis
 async function participantPortal(){participantKey=new URLSearchParams((location.hash||'').replace(/^#/, '')).get('key')||'';authShell(at('તમારા PAW Assignments','आपके PAW Assignments','Your PAW assignments'),'<p id="participantMessage"></p>');if(!participantKey){$('participantMessage').textContent=at('તમારા ICL Member પાસેથી પોતાની Assignment Link લો.','अपने ICL Member से अपनी Assignment Link लें।','Ask your ICL member for your personal assignment link.');return}participantCacheKey=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(participantKey)))).map(x=>x.toString(16).padStart(2,'0')).join('');try{const r=await fetch('/api/participant-state',{headers:{Authorization:'Bearer '+participantKey}}),x=await r.json();if(!r.ok){$('participantMessage').textContent=x.error;return}participantData=x;await draftDb('put',participantCacheKey+':state',x);renderParticipantPortal()}catch{participantData=await draftDb('get',participantCacheKey+':state');if(participantData){renderParticipantPortal();toast(at('Network નથી. સાચવેલો Draft જોઈ શકો છો; Submit માટે જોડાણ જોઈએ.','Network नहीं है। Draft देख सकते हैं; Submit के लिए कनेक्शन चाहिए।','Offline: your draft is available. Reconnect before submitting.'))}else $('participantMessage').textContent='Connection failed. Please retry when online.'}}
 function renderParticipantPortal(){if(participantSending)return;authShell(at('તમારા PAW Assignments','आपके PAW Assignments','Your PAW assignments'),(assignmentDemo?'<p>Demo · Sample data only</p><button class="ghost" onclick="exitAssignmentDemo()">Exit demo</button> <button class="ghost" onclick="showAssignmentDemoResult()">See staff views</button>':'')+'<p><b>'+esc(participantData.participant.name)+'</b> · '+esc(participantData.batchName)+'</p>'+participantData.assignments.map(a=>'<section class="card" style="margin:14px 0"><h3>Assignment '+a.id+' · '+(a.done?'Done':'Not done')+'</h3><p>'+esc(assignmentWindowLabel(a.window.reason))+'</p>'+(a.closesAt?'<p class="small">End: '+esc(new Date(a.closesAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}))+' IST</p>':'')+'<button '+(!a.window.open?'disabled':'')+' onclick="openParticipantAssignment('+a.id+')">'+at('Assignment ખોલો','Assignment खोलें','Open assignment')+'</button></section>').join(''))}
 let participantAnswerMode='type',participantSending=false;
-async function openParticipantAssignment(id){const a=participantData.assignments.find(x=>x.id===id);if(!a?.window.open)return;participantAssignment=id;const draft=assignmentDemo?null:await draftDb('get',participantCacheKey+':'+id);participantLanguage=([draft?.language,a.photoReview?.language,lang].find(l=>a.content[l]?.questions?.length))||['en','gu','hi'].find(l=>a.content[l]?.questions?.length)||'en';participantAnswers=draft?.answers||a.submission?.answers||{};participantPhotos=draft?.photos||(a.photoReview?.files||a.submission?.files)?.map(x=>({remote:x}))||[];participantAnswerMode=draft?.mode||(participantPhotos.length?'photo':'type');renderParticipantForm()}
-function renderParticipantForm(){const a=participantData.assignments.find(x=>x.id===participantAssignment),c=a.content[participantLanguage];authShell('Assignment '+a.id,'<button class="ghost" onclick="renderParticipantPortal()">'+at('પાછળ','पीछे','Back')+'</button><label>Language<select onchange="changeParticipantLanguage(this.value)">'+['en','gu','hi'].filter(l=>a.content[l]?.questions?.length).map(l=>'<option value="'+l+'" '+(l===participantLanguage?'selected':'')+'>'+({en:'English',gu:'ગુજરાતી',hi:'हिन्दी'}[l])+'</option>').join('')+'</select></label><h3>'+esc(c.title)+'</h3><p style="white-space:pre-wrap">'+esc(c.instructions||'')+'</p><form id="participantAnswerForm">'+(a.id>1?'<div class="row" aria-label="Answer method">'+
+function participantLanguages(assignment){return assignmentLanguages(assignment.id).filter(language=>assignment.content[language]?.questions?.length)}
+async function openParticipantAssignment(id){const a=participantData.assignments.find(x=>x.id===id);if(!a?.window.open)return;participantAssignment=id;const draft=assignmentDemo?null:await draftDb('get',participantCacheKey+':'+id);const languages=participantLanguages(a);participantLanguage=[draft?.language,a.photoReview?.language,lang].find(l=>languages.includes(l))||languages[0]||'en';participantAnswers=draft?.answers||a.submission?.answers||{};participantPhotos=draft?.photos||(a.photoReview?.files||a.submission?.files)?.map(x=>({remote:x}))||[];participantAnswerMode=draft?.mode||(participantPhotos.length?'photo':'type');renderParticipantForm()}
+function renderParticipantForm(){const a=participantData.assignments.find(x=>x.id===participantAssignment),c=a.content[participantLanguage];authShell('Assignment '+a.id,'<button class="ghost" onclick="renderParticipantPortal()">'+at('પાછળ','पीछे','Back')+'</button><label>Language<select onchange="changeParticipantLanguage(this.value)">'+participantLanguages(a).map(l=>'<option value="'+l+'" '+(l===participantLanguage?'selected':'')+'>'+({en:'English',gu:'ગુજરાતી',hi:'हिन्दी'}[l])+'</option>').join('')+'</select></label><h3>'+esc(c.title)+'</h3><p style="white-space:pre-wrap">'+esc(c.instructions||'')+'</p><form id="participantAnswerForm">'+(a.id>1?'<div class="row" aria-label="Answer method">'+
     '<button type="button" class="'+(participantAnswerMode==='type'?'':'ghost')+'" aria-pressed="'+(participantAnswerMode==='type')+'" onclick="setParticipantAnswerMode(\'type\')">'+at('જવાબ ટાઇપ કરો','जवाब टाइप करें','Type answers')+'</button>'+
     '<button type="button" class="'+(participantAnswerMode==='photo'?'':'ghost')+'" aria-pressed="'+(participantAnswerMode==='photo')+'" onclick="setParticipantAnswerMode(\'photo\')">'+at('નોટબુકના ફોટા અપલોડ કરો','नोटबुक के फोटो अपलोड करें','Upload notebook photos')+'</button></div>':'')+
     (a.id>1&&participantAnswerMode==='photo'?'<p class="small">JPG, PNG, WebP or PDF · up to 500 MB per file, up to 8 files. Keep this page open while large files upload.</p>'+
