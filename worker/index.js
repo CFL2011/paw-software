@@ -102,6 +102,28 @@ if(existing.length){
   continue;
 }if(b.team==='mission'&&allMissionContacts(root).some(c=>callingPhoneKey(c)===callingPhoneKey({phone,country:r.country,region:checkedRegion(r.region,r.country)})))continue;s.contacts.push({id:crypto.randomUUID(),name,phone,...(registrationEmail?{registrationEmail}:{}),gender:str(r.gender||r.sex,40),country:str(r.country,100),state:str(r.state,100),city:str(r.city,100),occupation:str(r.occupation,100),region:checkedRegion(r.region,r.country),team:b.team,kind:b.team==='during'?(['first','repeater'].includes(r.kind)?r.kind:'unknown'):'unknown',member:'',status:'બાકી',welcome:false,assignments:[false,false,false,false],notes:'',next:'',calls:0});count++}note=count+' નવા Participants ઉમેર્યા'+(updatedEmails?' · '+updatedEmails+' registration emails added':'');if(!count&&!updatedEmails&&!(b.team==='during'&&b.allowNoChanges===true))fail('નવી માન્ય Rows મળી નથી. નામ/ફોન તપાસો અથવા Duplicate છે.')}
 else if(b.action==='participantRegion'){admin();const c=s.contacts.find(c=>c.id===b.id);if(!c)fail('Participant મળ્યો નથી.',404);const region=checkedRegion(b.region,b.country);if(region==='unknown')fail('દેશ અથવા Calling group પસંદ કરો.');const member=s.users.find(x=>x.id===c.member);if(member&&region!==memberCallingRegion(s,member)){if(Object.values(s.activeCalls||{}).some(a=>a.contactId===c.id))fail('પહેલાં ચાલતા Callની Remark સાચવો.');c.member=''}c.country=str(b.country,100);for(const k of ['state','city','occupation'])if(b[k]!==undefined)c[k]=str(b[k],100);c.region=region;note=c.name+' : દેશ / Calling group સાચવ્યો'}
+else if(b.action==='unassign'){
+  admin();
+  const member=s.users.find(person=>person.active&&person.role==='member'&&person.id===b.member&&person.team===b.phase);
+  if(!member)fail('Select a member from this calling team.',400);
+  if(b.all!==true&&(!Array.isArray(b.ids)||!b.ids.length||b.ids.some(id=>typeof id!=='string')))fail('Select participants to unassign.',400);
+  const ids=new Set(b.all===true?[]:b.ids);
+  const selected=s.contacts.filter(contact=>contact.team===member.team&&contact.member===member.id&&(b.all===true||ids.has(contact.id)));
+  if(!selected.length||(b.all!==true&&selected.length!==ids.size))fail('The selected allocation changed. Refresh and try again.',409);
+  if(selected.some(contact=>s.activeCalls?.[member.id]?.contactId===contact.id))fail('Save or cancel the active call before unassigning that participant.',409);
+  const at=new Date().toISOString();
+  for(const contact of selected){
+    contact.member='';
+    delete contact.assignedAt;
+    delete contact.assignedBy;
+  }
+  root.allocationHistory=[...(root.allocationHistory||[]),{
+    id:crypto.randomUUID(),action:'unassigned',at,team:member.team,batchId,batchName:s.batchName||'PAW 29',
+    memberId:member.id,memberName:member.name,leaderName:s.users.find(person=>person.id===member.leader)?.name||'',
+    count:selected.length,by:u.name,
+  }];
+  note=selected.length+' participants returned to unassigned data.';
+}
 else if(b.action==='allocate'){
   admin();
   const member=s.users.find(person=>person.id===b.member&&person.active&&person.role==='member');
