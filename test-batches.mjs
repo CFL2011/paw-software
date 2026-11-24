@@ -63,3 +63,14 @@ assert.equal((await req('coowner','main','teamLock',{team:'mission',locked:true}
 env.PAW_OWNER_EMAILS='configured@test.in';
 assert.equal((await req('configured')).me.role,'owner');
 assert.equal((await req('owner')).ownerEmails.find(x=>x.email==='configured@test.in').name,'PAW Owner');
+
+const rolePasswords={member:'Member setup 401',leader:'Leader setup 402',head:'Head setup 403'};
+assert.equal((await req('owner','main','batchCreate',{name:'PAW 98',rolePasswords:{...rolePasswords,head:rolePasswords.leader},schedule})).status,400);
+const roleBatch=await req('owner','main','batchCreate',{name:'PAW 98',rolePasswords,schedule});
+assert.equal(roleBatch.status,200);
+const roleBatchState=JSON.parse(db.prepare('SELECT value FROM app_state WHERE id=?').get('main').value).batches[roleBatch.createdBatchId];
+for(const role of ['member','leader','head']){
+  assert.ok(roleBatchState.roleSetupPasswords[role].hash);
+  assert.ok(!JSON.stringify(roleBatchState).includes(rolePasswords[role]));
+}
+assert.equal((await req('owner',roleBatch.createdBatchId)).roleSetupPasswords,undefined);
