@@ -207,7 +207,7 @@ async function workshopMultipart(req, env, batch, url, action, submission) {
     .bind(id,batch,submission?.contactId??null,submission?.assignment??null,submission?'submission':'material',name,mime,key,expected,new Date().toISOString()).run();
   return wJson({id,name,size:expected});
 }
-export async function workshopStaffApi(req,env,ctx){try{const{root,s,u,uid,batchId}=ctx,url=new URL(req.url);if(url.pathname==='/api/participant-link'){if(req.method!=='POST')wFail('Method not allowed',405);const b=await req.json(),c=ctx.visible.find(c=>c.id===b.contactId&&c.team==='during');if(!c)wFail('Participant not found',404);requireWorkshopRegistration(c);const token=wRandom(),hash=await wHash(token);await env.DB.prepare('INSERT INTO participant_links(token_hash,batch_id,contact_id,created_at) VALUES(?,?,?,?) ON CONFLICT(batch_id,contact_id) DO UPDATE SET token_hash=excluded.token_hash,created_at=excluded.created_at').bind(hash,batchId,c.id,new Date().toISOString()).run();return wJson({url:url.origin+'/assignments#key='+token,name:c.name})}
+export async function workshopStaffApi(req,env,ctx){try{const{root,s,u,batchId,ownerAuthorized}=ctx,url=new URL(req.url);if(url.pathname==='/api/participant-link'){if(req.method!=='POST')wFail('Method not allowed',405);const b=await req.json(),c=ctx.visible.find(c=>c.id===b.contactId&&c.team==='during');if(!c)wFail('Participant not found',404);requireWorkshopRegistration(c);const token=wRandom(),hash=await wHash(token);await env.DB.prepare('INSERT INTO participant_links(token_hash,batch_id,contact_id,created_at) VALUES(?,?,?,?) ON CONFLICT(batch_id,contact_id) DO UPDATE SET token_hash=excluded.token_hash,created_at=excluded.created_at').bind(hash,batchId,c.id,new Date().toISOString()).run();return wJson({url:url.origin+'/assignments#key='+token,name:c.name})}
 if(url.pathname==='/api/submissions'){
   const cid=url.searchParams.get('contact');
   const contact=ctx.visible.find(c=>c.id===cid&&c.team==='during');
@@ -215,7 +215,7 @@ if(url.pathname==='/api/submissions'){
   const fields='assignment,language,answers_json,files_json,submitted_at,revision';
   const rows=(await env.DB.prepare('SELECT '+fields+' FROM assignment_submissions WHERE batch_id=? AND contact_id=? ORDER BY assignment').bind(batchId,cid).all()).results;
   const link=await env.DB.prepare('SELECT created_at FROM participant_links WHERE batch_id=? AND contact_id=?').bind(batchId,cid).first();
-  const owner=u.role==='owner'&&uid===root.owner;
+  const owner=ownerAuthorized;
   const history=owner?(await env.DB.prepare('SELECT '+fields+' FROM assignment_submission_history WHERE batch_id=? AND contact_id=? ORDER BY assignment, revision DESC').bind(batchId,cid).all()).results:[];
   const unpack=({answers_json,files_json,...row})=>({...row,answers:JSON.parse(answers_json),files:JSON.parse(files_json)});
   const photoReviews=owner?Object.entries(contact.assignmentPhotoReviews||{}).map(([assignment,review])=>({...review,assignment:Number(assignment),
@@ -224,7 +224,7 @@ if(url.pathname==='/api/submissions'){
 }
 if(url.pathname==='/api/assignment-photo-review'){
   if(req.method!=='POST')wFail('Method not allowed',405);
-  if(u.role!=='owner'||uid!==root.owner)wFail('Owner only',403);
+  if(!ownerAuthorized)wFail('Owner only',403);
   const {contactId,assignment,decision,checked,fileIds,language,version}=await req.json();
   if(![2,3,4].includes(assignment)||!['approved','changes'].includes(decision))wFail('Invalid review.');
   const fresh=await wRoot(env),batch=batchId==='main'?fresh.root:fresh.root.batches?.[batchId];
@@ -241,7 +241,7 @@ if(url.pathname==='/api/assignment-photo-review'){
 }
 if(url.pathname==='/api/assignment-reopen'){
   if(req.method!=='POST')wFail('Method not allowed',405);
-  if(u.role!=='owner'||uid!==root.owner)wFail('Owner only',403);
+  if(!ownerAuthorized)wFail('Owner only',403);
   const {contactId,assignment}=await req.json();
   if(![1,2,3,4].includes(assignment))wFail('Invalid assignment.');
   const fresh=await wRoot(env),batch=batchId==='main'?fresh.root:fresh.root.batches?.[batchId];
@@ -263,7 +263,7 @@ if(url.pathname==='/api/assignment-reopen'){
   return wJson({until});
 }
 if(url.pathname==='/api/submission-file'){const f=await env.DB.prepare('SELECT * FROM workshop_files WHERE id=? AND batch_id=? AND kind=?').bind(url.searchParams.get('id'),batchId,'submission').first();if(!f||!ctx.visible.some(c=>c.id===f.contact_id))wFail('File not found',404);return await downloadFile(env,f)}
-if(u.role!=='owner'||uid!==root.owner)wFail('Owner only',403);if(url.pathname==='/api/workshop-file')return await downloadFile(env,await env.DB.prepare('SELECT * FROM workshop_files WHERE id=? AND batch_id=? AND kind=?').bind(url.searchParams.get('id'),batchId,'material').first());if(url.pathname==='/api/workshop-upload'){if(req.method!=='POST')wFail('Method not allowed',405);const action=url.searchParams.get('action');if(action)return await workshopMultipart(req,env,batchId,url,action);const f=await req.formData();return wJson(await storeFile(env,f.get('file'),{batch:batchId,kind:'material'}))}
+if(!ownerAuthorized)wFail('Owner only',403);if(url.pathname==='/api/workshop-file')return await downloadFile(env,await env.DB.prepare('SELECT * FROM workshop_files WHERE id=? AND batch_id=? AND kind=?').bind(url.searchParams.get('id'),batchId,'material').first());if(url.pathname==='/api/workshop-upload'){if(req.method!=='POST')wFail('Method not allowed',405);const action=url.searchParams.get('action');if(action)return await workshopMultipart(req,env,batchId,url,action);const f=await req.formData();return wJson(await storeFile(env,f.get('file'),{batch:batchId,kind:'material'}))}
 if(url.pathname==='/api/certificate-file')return await downloadFile(env,await env.DB.prepare('SELECT * FROM workshop_files WHERE id=? AND kind=?').bind(url.searchParams.get('id'),'certificate').first());
 if(url.pathname==='/api/certificate-upload'){if(req.method!=='POST')wFail('Method not allowed',405);const f=await req.formData(),file=f.get('file');if(!file||!['image/png','image/jpeg','image/webp'].includes(file.type)||!await validPhoto(file))wFail('Use a PNG, JPG or WebP image.');return wJson(await storeFile(env,file,{batch:batchId,kind:'certificate'}))}
 if(url.pathname==='/api/certificate-setup'){

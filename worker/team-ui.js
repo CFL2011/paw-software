@@ -650,4 +650,18 @@ async function teamAuthFetch(url,body){for(let attempt=0;attempt<2;attempt++){tr
 function showSheetNotAllotted(){D=null;authShell(at('હજી Sheet ફાળવાઈ નથી','अभी Sheet आवंटित नहीं हुई है','Sheet not allotted yet'),'<p>'+at('તમારું Account બની ગયું છે. Owner Sheet ફાળવે પછી અહીં તમારી પોતાની Sheet ખુલશે. ફરી Account બનાવવાની જરૂર નથી.','आपका Account बन गया है। Owner के Sheet देने के बाद आपकी अपनी Sheet यहां खुलेगी। दोबारा Account बनाने की जरूरत नहीं है।','Your account details are saved. Your own sheet will appear here once the Owner assigns it. You do not need to create your account again.')+'</p><button onclick="checkAssignedSheet()">'+at('Sheet ફરી તપાસો','Sheet फिर जांचें','Check for my sheet')+'</button> <button class="ghost" onclick="showMemberLogin()">Back to login</button>')}
 async function resumeTeamJoin(){try{const r=await fetch('/api/member-auth/join-status'),x=await r.json();if(!r.ok)return false;if(x.linked){location.replace('/');return true}if(x.pending)showSheetNotAllotted();else showTeamJoinProfile(x.email);return true}catch{return false}}
 async function checkAssignedSheet(){if(!await resumeTeamJoin())showMemberLogin()}
+
+function ownerAccessSettings(){
+ if(!owner()||previewRole)return;
+ const owners=D.ownerEmails||[];
+ $('app').innerHTML='<section class="card"><h2>'+at('Owner ઈમેલ','Owner ईमेल','Owner emails')+'</h2><ul>'+
+  owners.map(account=>'<li><b>'+esc(account.name)+'</b> · '+esc(account.email)+(account.primary?' · '+at('મુખ્ય Owner','मुख्य Owner','Primary owner'):'')+'</li>').join('')+
+  '</ul>'+(D.canManageOwners?'<p class="small">'+at('નવા Ownerને સાઇટની ઍક્સેસ પણ આપવી પડે. તેઓ આ જ ઈમેલથી સાઇન ઇન કરશે.','नए Owner को साइट का एक्सेस भी दें। वे इसी ईमेल से साइन इन करेंगे।','The new owner also needs site access and signs in with this email.')+'</p><form id="addOwnerForm"><label>'+at('નામ','नाम','Name')+'<input required name="name" maxlength="100"></label><label>'+at('Owner ઈમેલ','Owner ईमेल','Owner email')+'<input type="email" required name="email" maxlength="254"></label><button>'+at('Owner ઉમેરો','Owner जोड़ें','Add owner')+'</button></form>':'')+'</section>';
+ if(D.canManageOwners)$('addOwnerForm').onsubmit=async event=>{
+  event.preventDefault();
+  const form=event.currentTarget,fields=new FormData(form),button=form.querySelector('button');
+  button.disabled=true;
+  try{await save('addOwner',{name:fields.get('name'),email:fields.get('email')})}finally{button.disabled=false}
+ };
+}
 `;

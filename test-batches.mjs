@@ -35,3 +35,17 @@ vm.runInContext(page.split('\n').find(l=>l.startsWith('function batchReportText(
  assert(!JSON.parse(db.prepare('SELECT value FROM app_state WHERE id=?').get('main').value).batches[id].archivedAt);
  console.log('Passed: owner-only archive/restore, retained team/data, hidden active list and denied archived access.');
 }
+
+assert.equal((await req('coowner')).status,403);
+assert.equal((await req('member','main','addOwner',{name:'Another owner',email:'coowner@test.in'})).status,403);
+assert.equal((await req('owner','main','addOwner',{name:'Another owner',email:' COOWNER@test.in '})).status,200);
+const coowner=await req('coowner');
+assert.equal(coowner.me.role,'owner');
+assert.equal(coowner.canManageLocks,true);
+assert.equal(coowner.canManageOwners,false);
+assert.equal(coowner.batches.length,(await req('owner')).batches.length);
+assert.equal((await req('coowner','main','addOwner',{name:'Third owner',email:'third@test.in'})).status,403);
+assert.equal((await req('coowner','main','teamLock',{team:'mission',locked:true})).status,200);
+env.PAW_OWNER_EMAILS='configured@test.in';
+assert.equal((await req('configured')).me.role,'owner');
+assert.equal((await req('owner')).ownerEmails.find(x=>x.email==='configured@test.in').name,'PAW Owner');
