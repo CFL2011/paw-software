@@ -112,18 +112,37 @@ function maybeOpenAssignmentDemo(){
   assignmentDemoLinkOpened=true;
   view='assignmentSetup';
   const sample={name:'Sample Participant',phone:'9000000000',email:'participant@example.com'};
+  const normalizePhone=value=>value.replace(/[\s()-]/g,'').replace(/^\+91(?=\d{10}$)/,'');
   authShell('Assignment 2 · Test link',
     '<p>Use the sample registration details below to try the participant flow.</p>'+
-    '<p>Sample Participant · 9000000000 · participant@example.com</p>'+
+    '<p>Sample Participant · 9000000000</p>'+
     '<form id="assignmentDemoIdentity"><label>Name<input name="name" required></label>'+
     '<label>Registered phone<input type="tel" name="phone" required></label>'+
     '<label>Registered email<input type="email" name="email" required></label>'+
+    '<div aria-live="polite"><button type="button" class="ghost" id="assignmentDemoEmail" style="display:none"></button></div>'+
     '<p id="assignmentDemoError" role="alert"></p><button>Continue</button></form>');
-  $('assignmentDemoIdentity').onsubmit=e=>{
+  const form=$('assignmentDemoIdentity');
+  const phoneInput=form.elements.namedItem('phone');
+  const emailInput=form.elements.namedItem('email');
+  const suggestion=$('assignmentDemoEmail');
+  const updateSuggestion=()=>{
+    const available=normalizePhone(phoneInput.value)===sample.phone&&emailInput.value!==sample.email;
+    suggestion.style.display=available?'':'none';
+    suggestion.textContent=available?'Use '+sample.email:'';
+  };
+  phoneInput.addEventListener('input',updateSuggestion);
+  emailInput.addEventListener('input',updateSuggestion);
+  suggestion.onclick=()=>{
+    if(normalizePhone(phoneInput.value)!==sample.phone)return;
+    emailInput.value=sample.email;
+    emailInput.focus();
+    updateSuggestion();
+  };
+  form.onsubmit=e=>{
     e.preventDefault();
     const fields=new FormData(e.currentTarget);
     const name=fields.get('name').trim().replace(/\s+/g,' ').toLowerCase();
-    const phone=fields.get('phone').replace(/[\s()-]/g,'').replace(/^\+91(?=\d{10}$)/,'');
+    const phone=normalizePhone(fields.get('phone'));
     const email=fields.get('email').trim().toLowerCase();
     if(name!==sample.name.toLowerCase()||phone!==sample.phone||email!==sample.email){
       $('assignmentDemoError').textContent='Enter the same name, phone, and email you used at registration.';
