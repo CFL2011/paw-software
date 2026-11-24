@@ -27,8 +27,12 @@ export async function accountForMember(env,batch,member){return await env.DB.pre
 async function chooseAccountMembership(env,root,account){const links=(await env.DB.prepare('SELECT batch_id,member_id,linked_at FROM staff_account_memberships WHERE account_id=? ORDER BY linked_at DESC').bind(account.id).all()).results;links.push({batch_id:account.batch_id,member_id:account.member_id,linked_at:account.created_at});const valid=links.map(l=>{const found=sessionMember(root,l);if(!found)return null;const b=found.s,role=found.member.role,phase=found.member.team;return{...l,...found,current:Number(b.createdAt?Date.parse(b.createdAt):0),open:role==='head'||!(b.teamLocks?.[phase]??true)}}).filter(Boolean);valid.sort((a,b)=>Number(b.open)-Number(a.open)||b.current-a.current||Number(b.member.role==='head')-Number(a.member.role==='head')||String(b.linked_at).localeCompare(String(a.linked_at)));return valid[0]||null}
 async function makeSession(env,account){const token=randomToken(),now=Math.floor(Date.now()/1000);await env.DB.prepare('INSERT INTO member_sessions(token_hash,account_id,account_version,expires_at,created_at,batch_id,member_id) VALUES(?,?,?,?,?,?,?)').bind(await sessionDigest(token,env),account.id,account.version,now+TTL,now,account.batch_id,account.member_id).run();return cookie(token)}
 async function rateKey(req,username){const ip=req.headers.get('CF-Connecting-IP')||'unknown';return['ip:'+await digest(ip),'user:'+await digest(username)]}
-async function checkRate(env,keys){const now=Date.now();for(const key of keys){const r=await env.DB.prepare('SELECT * FROM member_auth_limits WHERE key=?').bind(key).first();if(r&&now-r.window_start<900000&&r.attempts>=(key.startsWith('ip:')?30:8))authFail('Too many attempts. Please try again in 15 minutes.',429)}}
-async function failedRate(env,keys){const now=Date.now();await env.DB.batch(keys.map(key=>env.DB.prepare('INSERT INTO member_auth_limits(key,attempts,window_start) VALUES(?,1,?) ON CONFLICT(key) DO UPDATE SET attempts=CASE WHEN window_start<? THEN 1 ELSE attempts+1 END,window_start=CASE WHEN window_start<? THEN ? ELSE window_start END').bind(key,now,now-900000,now-900000,now)))}
+const DIRECT_LOGIN_WINDOW=120000;
+async function checkRate(env,keys,windowMs=900000){const now=Date.now();for(const key of keys){const r=await env.DB.prepare('SELECT * FROM member_auth_limits WHERE key=?').bind(key).first();if(r&&now-r.window_start<windowMs&&r.attempts>=(key.startsWith('ip:')?30:8)){
+ const seconds=Math.ceil((r.window_start+windowMs-now)/1000);
+ authFail(windowMs===900000?'Too many attempts. Please try again in 15 minutes.':'Too many attempts. Try again in '+seconds+' seconds.',429);
+}}}
+async function failedRate(env,keys,windowMs=900000){const now=Date.now();await env.DB.batch(keys.map(key=>env.DB.prepare('INSERT INTO member_auth_limits(key,attempts,window_start) VALUES(?,1,?) ON CONFLICT(key) DO UPDATE SET attempts=CASE WHEN window_start<? THEN 1 ELSE attempts+1 END,window_start=CASE WHEN window_start<? THEN ? ELSE window_start END').bind(key,now,now-windowMs,now-windowMs,now)))}
 async function generateStaffPassword(batch,role){
  const setup=batch.roleSetupPasswords?.[role];
  if(!setup)return randomToken(15);
@@ -52,8 +56,8 @@ if(env.SHARED_LOGIN_PUBLIC==='true'){
   const body=await req.json(),email=String(body.username||'').trim().toLowerCase(),password=String(body.password||'');
   const invalid='Invalid email or password. Contact your Owner if you need a reset.';
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)||email.length>254||!password||password.length>128)authFail(invalid,401);
-  const keys=await rateKey(req,email);
-  await checkRate(env,keys);
+  const keys=(await rateKey(req,email)).map(key=>key.replace(':',':direct:'));
+  await checkRate(env,keys,DIRECT_LOGIN_WINDOW);
   const {root}=await readRoot(env),liveId=liveMemberBatch(root);
   const live=liveId==='main'?root:root.batches?.[liveId];
   const stored=await env.DB.prepare('SELECT * FROM member_accounts WHERE email=?').bind(email).first();
@@ -71,7 +75,7 @@ if(env.SHARED_LOGIN_PUBLIC==='true'){
   const {account,membership}=matched.length===1?matched[0]:{};
   const candidate=await hashPassword(password,account?.salt||'invalid-account-placeholder');
   if(!account||!equal(candidate,account.password_hash)){
-   await failedRate(env,keys);
+   await failedRate(env,keys,DIRECT_LOGIN_WINDOW);
    authFail(invalid,401);
   }
   if(equal(password,memberBatchSetupCode(membership.s))||await batchPasswordMatches(env,membership.batch_id,password))authFail(invalid,401);
