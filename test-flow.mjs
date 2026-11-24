@@ -6,7 +6,7 @@ async function post(a,b){let r=await req(a,b);assert.equal(r.status,200,JSON.str
 let s=await req();assert.equal(s.me.role,'owner');
 await post('user',{user:{name:'Leader',email:'leader@test.in',role:'leader',team:'during',leader:''}});s=await req();const l=s.users.find(x=>x.name==='Leader').id;
 for(let i=1;i<=2;i++)await post('user',{user:{name:'Member '+i,email:'m'+i+'@test.in',role:'member',team:'during',leader:l}});s=await req();let [a,b]=s.users.filter(x=>x.role==='member');
-await post('import',{team:'during',rows:[{name:'First',phone:'9999999901',kind:'first',region:'india'},{name:'Repeat',phone:'9999999902',kind:'repeater',region:'india'}]});await post('allocate',{member:a.id,count:1,repeaters:false});s=await req();assert.equal(s.contacts.find(x=>x.kind==='repeater').member,'');
+await post('import',{team:'during',rows:[{name:'First',phone:'9999999901',kind:'first',region:'india'},{name:'Repeat',phone:'9999999902',kind:'repeater',region:'india'}]});assert.equal((await req('allocate',{member:a.id,count:1,repeaters:false})).status,403);s=await req();assert.equal(s.contacts.find(x=>x.kind==='repeater').member,'');
 // Locked data is withheld server-side, not just hidden in the interface.
 let locked=await req(null,{},'m1','m1@test.in');assert.deepEqual(locked.contacts,[]);assert.deepEqual(locked.accessibleTeams,[]);assert.equal(locked.workshop,null);assert.equal(locked.users.length,1);assert.equal(locked.canManageLocks,false);
 let lockedLeader=await req(null,{},'leader','leader@test.in');assert.equal(lockedLeader.contacts.length,0);assert.equal(lockedLeader.users.length,1);
@@ -16,6 +16,11 @@ await post('user',{user:{id:'ankur',name:'Head',email:'head@test.in',role:'head'
 let head=await req(null,{},'head','head@test.in');assert.equal(head.contacts.length,2);assert.equal(head.canManageLocks,false);assert.deepEqual(head.accessibleTeams,['mission','during']);assert.equal((await req('teamLock',{team:'during',locked:false},'head','head@test.in')).status,403);
 assert.equal((await req('teamLock',{team:'during',locked:false},'different-id','owner@test.in')).status,403);
 await post('teamLock',{team:'during',locked:false});assert.equal((await req()).teamLocks.mission,true);
+await post('allocate',{member:a.id,count:1,repeaters:false});
+await post('teamLock',{team:'during',locked:true});
+assert.deepEqual((await req(null,{},'m1','m1@test.in')).contacts,[]);
+assert.equal((await req('allocate',{member:a.id,count:1,kind:'repeater'})).status,403);
+await post('teamLock',{team:'during',locked:false});
 let m=await req(null,{},'m1','m1@test.in');assert.equal(m.contacts.length,1);assert.equal((await req('call',{id:m.contacts[0].id,status:'વાત થઈ',welcome:true,notes:'done',next:''},'owner','owner@test.in')).status,403);
 let started=await req('callStart',{id:m.contacts[0].id},'m1','m1@test.in');assert.equal(started.status,200);rev++;
 let call=await req('call',{id:m.contacts[0].id,status:'વાત થઈ',welcome:true,notes:'done',next:''},'m1','m1@test.in');assert.equal(call.status,200);rev++;
