@@ -109,7 +109,13 @@ function participantAssignmentWindow(s,setting,contact,id){
   return assignmentWindow(s,setting);
 }
 async function wRoot(env){const row=await env.DB.prepare('SELECT value,revision FROM app_state WHERE id=?').bind('main').first();if(!row)wFail('Workshop not available',404);return{row,root:JSON.parse(row.value)}}
-async function participantAuth(req,env){const token=(req.headers.get('Authorization')||'').replace(/^Bearer /,'');if(!/^[\w-]{43}$/.test(token))wFail('Your personal assignment link is required.',401);const hash=await wHash(token),grant=await env.DB.prepare('SELECT * FROM participant_links WHERE token_hash=?').bind(hash).first();if(!grant)wFail('This assignment link is invalid or was replaced.',401);const{root,row}=await wRoot(env),s=grant.batch_id==='main'?root:root.batches?.[grant.batch_id],contact=s?.contacts?.find(c=>c.id===grant.contact_id&&c.team==='during');if(!contact||s.archivedAt)wFail('Participant not found',404);return{root,row,s,contact,grant}}
+function requireWorkshopRegistration(contact){
+  const registered = contact.status === 'Registered' ||
+    contact.callLog?.some(call => call.status === 'Registered' && call.placed !== false) ||
+    /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(contact.registrationEmail || '').trim());
+  if(!registered)wFail('This assignment requires a confirmed PAW Workshop registration for this batch.',403);
+}
+async function participantAuth(req,env){const token=(req.headers.get('Authorization')||'').replace(/^Bearer /,'');if(!/^[\w-]{43}$/.test(token))wFail('Your personal assignment link is required.',401);const hash=await wHash(token),grant=await env.DB.prepare('SELECT * FROM participant_links WHERE token_hash=?').bind(hash).first();if(!grant)wFail('This assignment link is invalid or was replaced.',401);const{root,row}=await wRoot(env),s=grant.batch_id==='main'?root:root.batches?.[grant.batch_id],contact=s?.contacts?.find(c=>c.id===grant.contact_id&&c.team==='during');if(!contact||s.archivedAt)wFail('Participant not found',404);requireWorkshopRegistration(contact);return{root,row,s,contact,grant}}
 async function readSettings(env,batch){return(await env.DB.prepare('SELECT * FROM assignment_settings WHERE batch_id=? ORDER BY assignment').bind(batch).all()).results}
 async function validPhoto(file){const b=new Uint8Array(await file.slice(0,16).arrayBuffer());return(file.type==='application/pdf'&&String.fromCharCode(...b.slice(0,5))==='%PDF-')||(b[0]===255&&b[1]===216&&b[2]===255&&file.type==='image/jpeg')||(b[0]===137&&b[1]===80&&b[2]===78&&b[3]===71&&file.type==='image/png')||(String.fromCharCode(...b.slice(0,4))==='RIFF'&&String.fromCharCode(...b.slice(8,12))==='WEBP'&&file.type==='image/webp')}
 function fileName(name){return String(name||'file').replace(/[^\p{L}\p{M}\p{N}._ -]/gu,'_').slice(0,140)}
@@ -201,7 +207,7 @@ async function workshopMultipart(req, env, batch, url, action, submission) {
     .bind(id,batch,submission?.contactId??null,submission?.assignment??null,submission?'submission':'material',name,mime,key,expected,new Date().toISOString()).run();
   return wJson({id,name,size:expected});
 }
-export async function workshopStaffApi(req,env,ctx){try{const{root,s,u,uid,batchId}=ctx,url=new URL(req.url);if(url.pathname==='/api/participant-link'){if(req.method!=='POST')wFail('Method not allowed',405);const b=await req.json(),c=ctx.visible.find(c=>c.id===b.contactId&&c.team==='during');if(!c)wFail('Participant not found',404);const token=wRandom(),hash=await wHash(token);await env.DB.prepare('INSERT INTO participant_links(token_hash,batch_id,contact_id,created_at) VALUES(?,?,?,?) ON CONFLICT(batch_id,contact_id) DO UPDATE SET token_hash=excluded.token_hash,created_at=excluded.created_at').bind(hash,batchId,c.id,new Date().toISOString()).run();return wJson({url:url.origin+'/assignments#key='+token,name:c.name})}
+export async function workshopStaffApi(req,env,ctx){try{const{root,s,u,uid,batchId}=ctx,url=new URL(req.url);if(url.pathname==='/api/participant-link'){if(req.method!=='POST')wFail('Method not allowed',405);const b=await req.json(),c=ctx.visible.find(c=>c.id===b.contactId&&c.team==='during');if(!c)wFail('Participant not found',404);requireWorkshopRegistration(c);const token=wRandom(),hash=await wHash(token);await env.DB.prepare('INSERT INTO participant_links(token_hash,batch_id,contact_id,created_at) VALUES(?,?,?,?) ON CONFLICT(batch_id,contact_id) DO UPDATE SET token_hash=excluded.token_hash,created_at=excluded.created_at').bind(hash,batchId,c.id,new Date().toISOString()).run();return wJson({url:url.origin+'/assignments#key='+token,name:c.name})}
 if(url.pathname==='/api/submissions'){
   const cid=url.searchParams.get('contact');
   const contact=ctx.visible.find(c=>c.id===cid&&c.team==='during');
