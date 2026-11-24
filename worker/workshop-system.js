@@ -23,6 +23,58 @@ const hindiAssignmentPrompts = {
     'PAW Workshop के प्रति अपना Honest Feedback दें, जिससे हम Workshop को और बेहतर बना सकें। 🙏',
   ],
 };
+const writtenAssignmentTranslations = {
+  en: {
+    2: [
+      'After learning about your personality, what new things did you understand about yourself and others?',
+      'What will you now accept about yourself that you used to complain about?',
+      'List three strengths of your personality that helped you succeed in life.',
+      'List three weaknesses of your personality that caused you to struggle in life.',
+      'Share your workshop experience and this assignment with two people close to you.',
+    ],
+    3: [
+      'What is your action plan to develop one important strength and reduce one important weakness?',
+      'Whose weaknesses in your close relationships will you now accept where you previously complained?',
+      'Share your action plan with at least three important people in your life.',
+      'Using today’s session, identify two people for each personality type.',
+      'Share your experience of the learning, freedom and value from the workshop with the people who inspired you to do PAW, and thank them.',
+      'Practise Anapana meditation twice a day.',
+    ],
+    4: [
+      'List five important people in your life. Write down their personalities and what you will do to meet their emotional needs.',
+      'Which relationship will you improve by applying the four Golden Rules?',
+      'What emotional need of yours is unmet? What will you do to meet it?',
+      'How will you change your behaviour when working with people of different personality types?',
+      'Recall the emotional needs of all personality types and the four Golden Rules.',
+      'Give honest feedback about the PAW workshop so we can improve it.',
+    ],
+  },
+  gu: {
+    2: [
+      'તમારી Personality જાણ્યા પછી તમારા અને બીજાઓ વિશે કઈ નવી વાત સમજાઈ?',
+      'જ્યાં પહેલાં તમને પોતાની જાત વિશે ફરિયાદ હતી, ત્યાં હવે તમે તમારી જાતને કેવી રીતે સ્વીકારશો?',
+      'જીવનમાં સફળતા મેળવવામાં મદદ કરનાર તમારી Personalityની ત્રણ શક્તિઓ લખો.',
+      'જીવનમાં સંઘર્ષ કરવો પડ્યો હોય એવી તમારી Personalityની ત્રણ નબળાઈઓ લખો.',
+      'Workshopનો અનુભવ અને આ Assignment તમારી નજીકની બે વ્યક્તિ સાથે શેર કરો.',
+    ],
+    3: [
+      'એક મહત્વની શક્તિ વધારવા અને એક મહત્વની નબળાઈ ઘટાડવા તમારો Action Plan શું હશે?',
+      'નજીકના સંબંધોમાં પહેલાં ફરિયાદ હતી એવી કઈ વ્યક્તિની કઈ નબળાઈ હવે સ્વીકારશો?',
+      'જીવનની ઓછામાં ઓછી ત્રણ મહત્વની વ્યક્તિઓ સાથે તમારો Action Plan શેર કરો.',
+      'આજના Sessionની મદદથી દરેક Personality Typeની બે વ્યક્તિ ઓળખો.',
+      'જેમણે તમને PAW માટે પ્રેરણા આપી તેમની સાથે Workshopમાંથી મળેલા Learning, Freedom અને Valueનો અનુભવ શેર કરો અને તેમનો આભાર માનો.',
+      'દિવસમાં બે વાર Anapana Meditationનો અભ્યાસ કરો.',
+    ],
+    4: [
+      'જીવનની પાંચ મહત્વની વ્યક્તિઓની યાદી બનાવો. તેમની Personality અને Emotional Needs પૂરી કરવા તમે શું કરશો એ લખો.',
+      'કયા સંબંધને સુધારવા તમે ચાર Golden Rulesનો ઉપયોગ કરશો?',
+      'તમારી કઈ Emotional Need હજી પૂરી નથી થઈ? તેને પૂરી કરવા શું કરશો?',
+      'અલગ Personality Typesના લોકો સાથે કામ કરતી વખતે તમારા વર્તનમાં શું બદલશો?',
+      'બધા Personality Typesની Emotional Needs અને ચાર Golden Rules યાદ કરો.',
+      'Workshopને વધુ સારી બનાવવા PAW Workshop વિશે તમારો નિખાલસ પ્રતિભાવ આપો.',
+    ],
+  },
+};
 export function assignmentTemplates(state){
   return [1,2,3,4].map(id=>{
     const saved=state.assignmentTemplates?.find(template=>template.id===id);
@@ -37,6 +89,13 @@ export function assignmentTemplates(state){
         instructions:'सभी प्रश्न पढ़ें और अपने जवाब विस्तार से लिखें। आप जवाब यहाँ टाइप कर सकते हैं या अपनी डायरी में लिखे जवाबों की साफ़ तस्वीरें अपलोड कर सकते हैं। अंत में Submit दबाएँ। 📝',
         questions:hindiAssignmentPrompts[id].map((prompt,index)=>({id:'q'+(index+1),prompt})),
       };
+    }
+    for(const language of ['en','gu']){
+      const draft=content[language],prompts=writtenAssignmentTranslations[language][id];
+      if(prompts&&!draft.edited&&!draft.questions?.length&&!draft.instructions&&draft.title===title){
+        content[language]={title,instructions:language==='gu'?'બધા જવાબ લખો અથવા નોટબુકના ફોટા સમીક્ષા માટે મોકલો.':'Answer all questions or send notebook photos for review.',
+          questions:prompts.map((prompt,index)=>({id:'q'+(index+1),prompt}))};
+      }
     }
     return {id,type:id===1?'profile':'written',content,updatedAt:saved?.updatedAt||null};
   });
@@ -57,9 +116,22 @@ function fileName(name){return String(name||'file').replace(/[^\p{L}\p{M}\p{N}._
 async function storeFile(env,file,{batch,cid=null,assignment=null,kind}){if(!env.FILES)wFail('File storage is not connected.',503);if(!file||typeof file.arrayBuffer!=='function')wFail('Choose a file.');const limit=kind==='material'?25*1024*1024:8*1024*1024;if(file.size<1||file.size>limit)wFail(kind==='material'?'File limit: 25 MB.':'Photo limit: 8 MB.');if(kind==='submission'&&!await validPhoto(file))wFail('Upload JPG, PNG, WebP notebook photos or a PDF of typed answers.');if(kind==='material'&&!['application/pdf','application/vnd.ms-powerpoint','application/vnd.openxmlformats-officedocument.presentationml.presentation','image/png','image/jpeg','image/webp'].includes(file.type))wFail('Use PDF, PPT/PPTX, JPG, PNG or WebP.');const id=crypto.randomUUID(),key=kind+'/'+batch+'/'+id,name=fileName(file.name),at=new Date().toISOString();await env.FILES.put(key,await file.arrayBuffer(),{httpMetadata:{contentType:file.type}});try{await env.DB.prepare('INSERT INTO workshop_files VALUES(?,?,?,?,?,?,?,?,?,?)').bind(id,batch,cid,assignment,kind,name,file.type,key,file.size,at).run()}catch(e){await env.FILES.delete(key);throw e}return{id,name,size:file.size}}
 async function downloadFile(env,file){if(!file)wFail('File not found',404);const object=await env.FILES?.get(file.object_key);if(!object)wFail('File unavailable',404);return new Response(object.body,{headers:{'Content-Type':file.mime,'Content-Disposition':"attachment; filename*=UTF-8''"+encodeURIComponent(file.name),'X-Content-Type-Options':'nosniff','Cache-Control':'private, no-store'}})}
 export async function participantApi(req,env){try{const url=new URL(req.url);if(req.method!=='GET'&&req.headers.get('Origin')!==url.origin)wFail('Invalid origin',403);const ctx=await participantAuth(req,env),{root,row,s,contact,grant}=ctx,settings=await readSettings(env,grant.batch_id);if(url.pathname==='/api/participant-file'){const file=await env.DB.prepare('SELECT * FROM workshop_files WHERE id=? AND batch_id=? AND contact_id=? AND kind=?').bind(url.searchParams.get('id'),grant.batch_id,contact.id,'submission').first();return await downloadFile(env,file)}
-if(req.method==='GET'){const submissions=(await env.DB.prepare('SELECT assignment,language,answers_json,files_json,submitted_at FROM assignment_submissions WHERE batch_id=? AND contact_id=?').bind(grant.batch_id,contact.id).all()).results;return wJson({participant:{name:contact.name},batchName:s.batchName||'PAW 29',assignments:[1,2,3,4].map(id=>{const setting=settings.find(x=>x.assignment===id),template=assignmentTemplates(s)[id-1],submission=submissions.find(x=>x.assignment===id);return{id,type:id===1?'profile':'written',window:participantAssignmentWindow(s,setting,contact,id),opensAt:setting?.opens_at,closesAt:Math.max(setting?.closes_at||0,contact.assignmentReopenedUntil?.[id]||0),templateVersion:template?.updatedAt||null,content:setting?.published?Object.fromEntries(Object.entries(template?.content||{}).filter(([language,content])=>completeAssignmentContent(id,content))):{},done:!contact.assignmentReopenedUntil?.[id]&&(!!submission||!!contact.assignments?.[id-1]),submission:submission?{language:submission.language,answers:JSON.parse(submission.answers_json),files:JSON.parse(submission.files_json),at:submission.submitted_at}:null}})})}
+if(req.method==='GET'){const submissions=(await env.DB.prepare('SELECT assignment,language,answers_json,files_json,submitted_at FROM assignment_submissions WHERE batch_id=? AND contact_id=?').bind(grant.batch_id,contact.id).all()).results;return wJson({participant:{name:contact.name},batchName:s.batchName||'PAW 29',assignments:[1,2,3,4].map(id=>{const setting=settings.find(x=>x.assignment===id),template=assignmentTemplates(s)[id-1],submission=submissions.find(x=>x.assignment===id);return{id,type:id===1?'profile':'written',window:participantAssignmentWindow(s,setting,contact,id),opensAt:setting?.opens_at,closesAt:Math.max(setting?.closes_at||0,contact.assignmentReopenedUntil?.[id]||0),templateVersion:template?.updatedAt||null,content:setting?.published?Object.fromEntries(Object.entries(template?.content||{}).filter(([language,content])=>completeAssignmentContent(id,content))):{},photoReview:contact.assignmentPhotoReviews?.[id]||null,done:!contact.assignmentReopenedUntil?.[id]&&(!!submission||!!contact.assignments?.[id-1]),submission:submission?{language:submission.language,answers:JSON.parse(submission.answers_json),files:JSON.parse(submission.files_json),at:submission.submitted_at}:null}})})}
 if(req.method!=='POST')wFail('Method not allowed',405);if(url.pathname==='/api/participant-upload'){const f=await req.formData(),id=Number(f.get('assignment')),setting=settings.find(x=>x.assignment===id);if(![2,3,4].includes(id)||!participantAssignmentWindow(s,setting,contact,id).open)wFail('Assignment is not open.',403);const count=await env.DB.prepare('SELECT COUNT(*) AS n FROM workshop_files WHERE batch_id=? AND contact_id=? AND assignment=?').bind(grant.batch_id,contact.id,id).first();if(count.n>=40)wFail('Photo limit reached. Contact your ICL member.');return wJson(await storeFile(env,f.get('file'),{batch:grant.batch_id,cid:contact.id,assignment:id,kind:'submission'}))}
-const b=await req.json(),id=Number(b.assignment),setting=settings.find(x=>x.assignment===id),window=participantAssignmentWindow(s,setting,contact,id);if(![1,2,3,4].includes(id)||!window.open)wFail(window.reason||'Assignment is closed.',403);if(!['gu','hi','en'].includes(b.language))wFail('Choose a language.');const template=assignmentTemplates(s)[id-1];if(b.templateVersion!==undefined&&b.templateVersion!==(template?.updatedAt||null))wFail('Assignment questions changed. Reopen the assignment before submitting.',409);const content=template?.content?.[b.language];if(!completeAssignmentContent(id,content))wFail('Assignment content is not ready in this language.');const answers=b.answers&&typeof b.answers==='object'&&!Array.isArray(b.answers)?b.answers:{},files=Array.isArray(b.files)?[...new Set(b.files)]:[];if(files.length>8)wFail('Upload up to 8 photos per submission.');if(id===1&&files.length)wFail('Assignment 1 requires selecting the options.');for(const q of content.questions){if(id===1){if(!Number.isInteger(answers[q.id])||answers[q.id]<0||answers[q.id]>3)wFail('Choose one option for every question.')}else if((!String(answers[q.id]||'').trim()&&!files.length)||String(answers[q.id]||'').length>10000)wFail('Answer every question, or attach your notebook photos.')}const savedFiles=[];for(const fid of files){const f=await env.DB.prepare('SELECT id,name,size FROM workshop_files WHERE id=? AND batch_id=? AND contact_id=? AND assignment=? AND kind=?').bind(fid,grant.batch_id,contact.id,id,'submission').first();if(!f)wFail('A photo does not belong to this assignment.');savedFiles.push(f)}const normalized=Object.fromEntries(content.questions.map(q=>[q.id,id===1?answers[q.id]:String(answers[q.id]||'').trim()])),at=new Date().toISOString(),nonce=crypto.randomUUID();contact.assignments=contact.assignments||[false,false,false,false];contact.assignments[id-1]=true;if(contact.assignmentReopenedUntil)delete contact.assignmentReopenedUntil[id];contact.assignmentUpdatedAt=at;root.submissionWriteToken=nonce;const rootUpdate=env.DB.prepare('UPDATE app_state SET value=?,revision=revision+1 WHERE id=? AND revision=?').bind(JSON.stringify(root),'main',row.revision),write=env.DB.prepare("INSERT INTO assignment_submissions(batch_id,contact_id,assignment,language,answers_json,files_json,submitted_at,revision) SELECT ?,?,?,?,?,?,?,1 WHERE EXISTS(SELECT 1 FROM app_state WHERE id='main' AND revision=? AND json_extract(value,'$.submissionWriteToken')=?) ON CONFLICT(batch_id,contact_id,assignment) DO UPDATE SET language=excluded.language,answers_json=excluded.answers_json,files_json=excluded.files_json,submitted_at=excluded.submitted_at,revision=assignment_submissions.revision+1").bind(grant.batch_id,contact.id,id,b.language,JSON.stringify(normalized),JSON.stringify(savedFiles),at,row.revision+1,nonce);const result=await env.DB.batch([rootUpdate,write]);if(!result[0].meta.changes||!result[1].meta.changes)wFail('Another update arrived. Retry Submit; your answers are still here.',409);return wJson({ok:true,done:true,submittedAt:at})
+const b=await req.json(),id=Number(b.assignment),setting=settings.find(x=>x.assignment===id),window=participantAssignmentWindow(s,setting,contact,id);if(![1,2,3,4].includes(id)||!window.open)wFail(window.reason||'Assignment is closed.',403);if(!['gu','hi','en'].includes(b.language))wFail('Choose a language.');const template=assignmentTemplates(s)[id-1];if(b.templateVersion!==undefined&&b.templateVersion!==(template?.updatedAt||null))wFail('Assignment questions changed. Reopen the assignment before submitting.',409);const content=template?.content?.[b.language];if(!completeAssignmentContent(id,content))wFail('Assignment content is not ready in this language.');const answers=b.answers&&typeof b.answers==='object'&&!Array.isArray(b.answers)?b.answers:{},files=Array.isArray(b.files)?[...new Set(b.files)]:[];if(files.length>8)wFail('Upload up to 8 photos per submission.');if(id===1&&files.length)wFail('Assignment 1 requires selecting the options.');for(const q of content.questions){if(id===1){if(!Number.isInteger(answers[q.id])||answers[q.id]<0||answers[q.id]>3)wFail('Choose one option for every question.')}else if((!String(answers[q.id]||'').trim()&&!files.length)||String(answers[q.id]||'').length>10000)wFail('Answer every question, or attach your notebook photos.')}const savedFiles=[];for(const fid of files){const f=await env.DB.prepare('SELECT id,name,size FROM workshop_files WHERE id=? AND batch_id=? AND contact_id=? AND assignment=? AND kind=?').bind(fid,grant.batch_id,contact.id,id,'submission').first();if(!f)wFail('A photo does not belong to this assignment.');savedFiles.push(f)}const review=contact.assignmentPhotoReviews?.[id];
+if(files.length){
+  if(b.requestReview===true){
+    if(review?.status==='approved'&&review.version===(template?.updatedAt||null)&&review.language===b.language&&JSON.stringify(review.files.map(f=>f.id))===JSON.stringify(files))wFail('These files are approved. Submit the assignment.');
+    contact.assignmentPhotoReviews={...contact.assignmentPhotoReviews,[id]:{status:'pending',language:b.language,version:template?.updatedAt||null,files:savedFiles}};
+    const saved=await env.DB.prepare('UPDATE app_state SET value=?,revision=revision+1 WHERE id=? AND revision=?').bind(JSON.stringify(root),'main',row.revision).run();
+    if(!saved.meta.changes)wFail('Another update arrived. Retry sending for review.',409);
+    return wJson({reviewPending:true});
+  }
+  if(review?.status!=='approved'||review.language!==b.language||review.version!==(template?.updatedAt||null)||
+     JSON.stringify(review.files.map(f=>f.id))!==JSON.stringify(files))wFail('Notebook photos must be approved before submission.',409);
+}else if(b.requestReview)wFail('Attach notebook photos for review.');
+if(contact.assignmentPhotoReviews)delete contact.assignmentPhotoReviews[id];
+const normalized=Object.fromEntries(content.questions.map(q=>[q.id,id===1?answers[q.id]:String(answers[q.id]||'').trim()])),at=new Date().toISOString(),nonce=crypto.randomUUID();contact.assignments=contact.assignments||[false,false,false,false];contact.assignments[id-1]=true;if(contact.assignmentReopenedUntil)delete contact.assignmentReopenedUntil[id];contact.assignmentUpdatedAt=at;root.submissionWriteToken=nonce;const rootUpdate=env.DB.prepare('UPDATE app_state SET value=?,revision=revision+1 WHERE id=? AND revision=?').bind(JSON.stringify(root),'main',row.revision),write=env.DB.prepare("INSERT INTO assignment_submissions(batch_id,contact_id,assignment,language,answers_json,files_json,submitted_at,revision) SELECT ?,?,?,?,?,?,?,1 WHERE EXISTS(SELECT 1 FROM app_state WHERE id='main' AND revision=? AND json_extract(value,'$.submissionWriteToken')=?) ON CONFLICT(batch_id,contact_id,assignment) DO UPDATE SET language=excluded.language,answers_json=excluded.answers_json,files_json=excluded.files_json,submitted_at=excluded.submitted_at,revision=assignment_submissions.revision+1").bind(grant.batch_id,contact.id,id,b.language,JSON.stringify(normalized),JSON.stringify(savedFiles),at,row.revision+1,nonce);const result=await env.DB.batch([rootUpdate,write]);if(!result[0].meta.changes||!result[1].meta.changes)wFail('Another update arrived. Retry Submit; your answers are still here.',409);return wJson({ok:true,done:true,submittedAt:at})
 }catch(e){return wJson({error:e.status?e.message:'Could not complete the assignment request.'},e.status||500)}}
 const workshopPartBytes = 8 * 1024 * 1024;
 const workshopMaxBytes = 4 * 1024 * 1024 * 1024;
@@ -126,7 +198,26 @@ if(url.pathname==='/api/submissions'){
   const owner=u.role==='owner'&&uid===root.owner;
   const history=owner?(await env.DB.prepare('SELECT '+fields+' FROM assignment_submission_history WHERE batch_id=? AND contact_id=? ORDER BY assignment, revision DESC').bind(batchId,cid).all()).results:[];
   const unpack=({answers_json,files_json,...row})=>({...row,answers:JSON.parse(answers_json),files:JSON.parse(files_json)});
-  return wJson({submissions:rows.map(unpack),history:history.map(unpack),linkActive:!!link,reopenedUntil:contact.assignmentReopenedUntil||{}});
+  const photoReviews=owner?Object.entries(contact.assignmentPhotoReviews||{}).map(([assignment,review])=>({...review,assignment:Number(assignment),
+    questions:assignmentTemplates(s)[Number(assignment)-1]?.content[review.language]?.questions||[]})):[];
+  return wJson({submissions:rows.map(unpack),history:history.map(unpack),linkActive:!!link,reopenedUntil:contact.assignmentReopenedUntil||{},photoReviews});
+}
+if(url.pathname==='/api/assignment-photo-review'){
+  if(req.method!=='POST')wFail('Method not allowed',405);
+  if(u.role!=='owner'||uid!==root.owner)wFail('Owner only',403);
+  const {contactId,assignment,decision,checked,fileIds,language,version}=await req.json();
+  if(![2,3,4].includes(assignment)||!['approved','changes'].includes(decision))wFail('Invalid review.');
+  const fresh=await wRoot(env),batch=batchId==='main'?fresh.root:fresh.root.batches?.[batchId];
+  const contact=batch?.contacts.find(c=>c.id===contactId&&c.team==='during'),review=contact?.assignmentPhotoReviews?.[assignment];
+  if(!review||review.status!=='pending'||review.language!==language||review.version!==version||
+     JSON.stringify(review.files.map(f=>f.id))!==JSON.stringify(fileIds))wFail('The review changed. Open the record again.',409);
+  const template=assignmentTemplates(batch)[assignment-1],questions=template.content[review.language]?.questions||[];
+  if(decision==='approved'&&((template.updatedAt||null)!==review.version||!questions.length||
+      !Array.isArray(checked)||!questions.every(q=>checked.includes(q.id))))wFail('Check every current question before approving.');
+  review.status=decision;
+  const saved=await env.DB.prepare('UPDATE app_state SET value=?,revision=revision+1 WHERE id=? AND revision=?').bind(JSON.stringify(fresh.root),'main',fresh.row.revision).run();
+  if(!saved.meta.changes)wFail('Another update arrived. Open the record and retry.',409);
+  return wJson({ok:true});
 }
 if(url.pathname==='/api/assignment-reopen'){
   if(req.method!=='POST')wFail('Method not allowed',405);
