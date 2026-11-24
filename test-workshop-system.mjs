@@ -18,7 +18,22 @@ assert.deepEqual((await call('/api/state',{uid:'other'})).data.contacts[0].assig
 const editedHindi={...hindi.data.assignments[1].content.hi,title:'संपादित Assignment 2'};
 assert.equal((await call('/api/action',{uid:'owner',body:{action:'assignmentTemplate',id:2,language:'hi',content:editedHindi}})).status,200);
 assert.equal((await call('/api/participant-state',{token})).data.assignments[1].content.hi.title,editedHindi.title);
-await set(4,{closesAt:Date.now()-1000,opensAt:Date.now()-3600000});assert.equal((await call('/api/participant-submit',{token,body:{assignment:4,language:'en',answers:{q1:'Late'}}})).status,403);assert.equal(assignmentWindow({workshop:{sessionEnds:[]}}, {published:1,opens_at:1,closes_at:Date.now()+10000,after_session:1}).open,false);await call('/api/participant-link',{uid:'member',body:{contactId:'p'}});assert.equal((await call('/api/participant-state',{token})).status,401);
+await set(4,{closesAt:Date.now()-1000,opensAt:Date.now()-3600000});assert.equal((await call('/api/participant-submit',{token,body:{assignment:4,language:'en',answers:{q1:'Late'}}})).status,403);assert.equal(assignmentWindow({workshop:{sessionEnds:[]}}, {published:1,opens_at:1,closes_at:Date.now()+10000,after_session:1}).open,false);const participantRecord=await call('/api/submissions?contact=p',{uid:'owner'});
+assert.equal(participantRecord.data.linkActive,true);
+assert.equal(participantRecord.data.submissions.find(a=>a.assignment===4).answers.q1,'मेरा जवाब');
+assert.equal((await call('/api/assignment-reopen',{uid:'member',body:{contactId:'p',assignment:4}})).status,403);
+assert.equal((await call('/api/assignment-reopen',{uid:'owner',body:{contactId:'p',assignment:4}})).status,200);
+const reopened=(await call('/api/participant-state',{token})).data.assignments[3];
+assert.equal(reopened.window.open,true);
+assert.equal(reopened.done,false);
+assert.equal((await call('/api/state',{uid:'member'})).data.contacts[0].assignments[3],false);
+const revisedAnswers=Object.fromEntries(reopened.content.hi.questions.map(q=>[q.id,'नया जवाब']));
+assert.equal((await call('/api/participant-submit',{token,body:{assignment:4,language:'hi',answers:revisedAnswers}})).status,200);
+assert.equal((await call('/api/state',{uid:'member'})).data.contacts[0].assignments[3],true);
+const revisedRecord=(await call('/api/submissions?contact=p',{uid:'owner'})).data;
+assert.equal(revisedRecord.submissions.find(a=>a.assignment===4).answers.q1,'नया जवाब');
+assert.equal(revisedRecord.history.find(a=>a.assignment===4).answers.q1,'मेरा जवाब');
+await call('/api/participant-link',{uid:'member',body:{contactId:'p'}});assert.equal((await call('/api/participant-state',{token})).status,401);
 console.log('Passed: private Workshop files, participant-only links, four assignment schedules/session gates, complete profile choices, typed/photo answers, wrong-participant denial and automatic Done in the assigned member sheet.');
 // Certificate setup is owner-only; templates/signatures are private persisted files.
 assert.equal((await call('/api/certificate-setup',{uid:'member'})).status,403);
