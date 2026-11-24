@@ -46,3 +46,20 @@ const changedSetup=await req('/api/member-auth/password',{currentPassword:shared
 assert.equal(changedSetup.status,200);
 assert.equal((await req('/api/member-auth/login',sharedLogin,verified)).status,401);
 assert.equal((await req('/api/member-auth/login',{...sharedLogin,password:'Test-personal-setup-password-98'})).status,200);
+
+env.SHARED_LOGIN_PUBLIC='true';
+assert.equal((await req('/api/state',null,{...verified,cookie:changedSetup.cookie})).status,401);
+assert.equal((await req('/api/member-auth/login',sharedLogin,verified)).status,401);
+assert.equal((await req('/api/member-auth/join-entry',{email:'setup@example.test',password:'iclmemberpaw30'})).status,403);
+const directReset=await req('/api/member-accounts',{action:'reset',memberId:setupMember.id,username:'setup.paw30',email:'setup@example.test'},{uid:'owner',batch:nextBatch});
+assert.equal(directReset.status,200);
+assert.equal(directReset.data.batchSetupCode,undefined);
+assert.equal((await req('/api/member-auth/login',{username:'setup.paw30',password:directReset.data.temporaryPassword})).status,401);
+const directLogin=await req('/api/member-auth/login',{username:'setup@example.test',password:directReset.data.temporaryPassword});
+assert.equal(directLogin.status,200);
+assert.equal(directLogin.data.mustChange,false);
+const directSheet=await req('/api/state',null,{cookie:directLogin.cookie});
+assert.equal(directSheet.status,200);
+assert.equal(directSheet.data.me.id,setupMember.id);
+assert.equal((await req('/api/master/list',null,{cookie:directLogin.cookie})).status,403);
+assert.equal((await req('/api/state')).status,401);
