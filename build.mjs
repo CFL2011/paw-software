@@ -10,7 +10,7 @@ const modules = [
   ['backupExport', 'backup'],
   ['staffRosterService', 'staff-roster-import'],
   ['participantApi,workshopStaffApi,assignmentTemplates', 'workshop-system'],
-  ['resolveMemberSession,memberAuthPublic,memberAccountsOwner,memberAuthBootstrap,memberLogoutResponse,createBatchPassword', 'member-auth'],
+  ['resolveMemberSession,memberAuthPublic,memberAccountsOwner,memberAuthBootstrap,memberLogoutResponse,createBatchPassword,liveMemberBatch', 'member-auth'],
   ['ocrAssets', 'ocr-assets'],
   ['addTeamRoster', 'team-roster'],
   ['masterIngest,masterOwnerApi,masterSummary,masterManagedContacts,masterLedger,persistMasterChanges', 'master'],
