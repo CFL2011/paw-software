@@ -20,6 +20,16 @@ out=await req('owner');
 assert.equal(out.contacts.find(c=>c.name==='International first').member,'dx');
 assert.equal(out.contacts.find(c=>c.name==='International repeater').member,'dx');
 assert.equal(out.contacts.find(c=>c.name==='India first').member,'');
+assert.equal((await req('owner','import',{team:'during',rows:[
+  {name:'International first',phone:'9990000051',country:'Kenya',kind:'first',email:'Example@Example.test'},
+]})).status,200);
+const currentRoot=JSON.parse(db.prepare("SELECT value FROM app_state WHERE id='main'").get().value);
+assert.equal(currentRoot.contacts.find(c=>c.name==='International first').registrationEmail,'example@example.test');
+assert.equal((await req('dx')).contacts.find(c=>c.name==='International first').registrationEmail,undefined);
+assert.equal((await req('owner','import',{team:'during',rows:[
+  {name:'New participant',phone:'9990000054',country:'Kenya',kind:'first',email:'invalid-address'},
+]})).status,400);
+
 // A legacy mismatch cannot be used to start a call through the app.
 s=JSON.parse(db.prepare('SELECT value FROM app_state WHERE id=?').get('main').value);s.contacts.find(c=>c.id===canada.id).member='i1';db.prepare('UPDATE app_state SET value=?,revision=revision+1 WHERE id=?').run(JSON.stringify(s),'main');assert.equal((await req('i1','callStart',{id:canada.id})).status,403);
 console.log('Passed: international-only allocation and transfers, unknown countries held, country/group consistency, no phone-number guessing, phase isolation and preserved international roles after leader transfer.');
