@@ -13,9 +13,14 @@ let lockedLeader=await req(null,{},'leader','leader@test.in');assert.equal(locke
 assert.equal((await req('call',{id:s.contacts[0].id,status:'વાત થઈ'},'m1','m1@test.in')).status,403);
 assert.equal((await req('teamLock',{team:'during',locked:false},'m1','m1@test.in')).status,403);
 await post('user',{user:{id:'ankur',name:'Head',email:'head@test.in',role:'head',team:'both',leader:''}});
-let head=await req(null,{},'head','head@test.in');assert.equal(head.contacts.length,2);assert.equal(head.canManageLocks,false);assert.deepEqual(head.accessibleTeams,['mission','during']);assert.equal((await req('teamLock',{team:'during',locked:false},'head','head@test.in')).status,403);
+let head=await req(null,{},'head','head@test.in');assert.equal(head.contacts.length,0);assert.equal(head.canManageLocks,false);assert.deepEqual(head.accessibleTeams,[]);assert.equal((await req('teamLock',{team:'during',locked:false},'head','head@test.in')).status,403);
 assert.equal((await req('teamLock',{team:'during',locked:false},'different-id','owner@test.in')).status,403);
 await post('teamLock',{team:'during',locked:false});assert.equal((await req()).teamLocks.mission,true);
+head=await req(null,{},'head','head@test.in');
+assert.deepEqual(head.accessibleTeams,['during']);
+assert.equal(head.contacts.length,2);
+assert.ok(head.users.every(user=>user.team==='during'||user.team==='both'));
+
 await post('allocate',{member:a.id,count:1,repeaters:false});
 await post('teamLock',{team:'during',locked:true});
 assert.deepEqual((await req(null,{},'m1','m1@test.in')).contacts,[]);
