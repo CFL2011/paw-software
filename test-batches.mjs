@@ -74,3 +74,24 @@ for(const role of ['member','leader','head']){
   assert.ok(!JSON.stringify(roleBatchState).includes(rolePasswords[role]));
 }
 assert.equal((await req('owner',roleBatch.createdBatchId)).roleSetupPasswords,undefined);
+
+const purgeId=roleBatch.createdBatchId;
+assert.equal((await req('owner','main','batchPurge',{id:purgeId,confirmation:'PAW 98'})).status,409);
+assert.equal((await req('owner','main','batchArchive',{id:purgeId})).status,200);
+assert.equal((await req('owner','main','batchPurge',{id:purgeId,confirmation:'wrong'})).status,400);
+assert.equal((await req('member','main','batchPurge',{id:purgeId,confirmation:'PAW 98'})).status,403);
+assert.equal((await req('owner','main','batchCreate',{name:'PAW 98',rolePasswords,schedule})).status,400);
+db.prepare('INSERT INTO assignment_settings(batch_id,assignment) VALUES(?,1)').run(purgeId);
+db.prepare('INSERT INTO assignment_settings(batch_id,assignment) VALUES(?,1)').run('main');
+db.prepare('INSERT INTO workshop_files VALUES(?,?,?,?,?,?,?,?,?,?)').run('test-file',purgeId,null,null,'material','sample.pdf','application/pdf','test-upload',42,'2026-11-25');
+const removedFiles=[];
+env.FILES={delete:async keys=>removedFiles.push(...keys)};
+assert.equal((await req('owner','main','batchPurge',{id:purgeId,confirmation:'PAW 98'})).status,200);
+assert.deepEqual(removedFiles,['test-upload']);
+assert.equal(db.prepare('SELECT COUNT(*) AS n FROM workshop_files WHERE batch_id=?').get(purgeId).n,0);
+assert.equal(db.prepare('SELECT COUNT(*) AS n FROM assignment_settings WHERE batch_id=?').get(purgeId).n,0);
+assert.equal(db.prepare('SELECT COUNT(*) AS n FROM assignment_settings WHERE batch_id=?').get('main').n,1);
+assert.equal((await req('owner','main','batchRestore',{id:purgeId})).status,404);
+const recreated=await req('owner','main','batchCreate',{name:'PAW 98',rolePasswords,schedule});
+assert.equal(recreated.status,200);
+assert.notEqual(recreated.createdBatchId,purgeId);

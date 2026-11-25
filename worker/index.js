@@ -38,6 +38,45 @@ function fail(message,status=400){throw Object.assign(new Error(message),{status
 const str=(v,n=500)=>String(v??'').trim().slice(0,n);
 const teams=['mission','during'];const roles=['owner','head','leader','member','incharge'];const statuses=['બાકી','વાત થઈ','ફરી કૉલ','જવાબ નથી','રસ નથી','Registered'];
 export function memberCallingContext(s,u,batchId){if(u.role!=='member')return null;const member=s.users.find(x=>x.id===u.id&&x.active&&x.role==='member');if(!member)return null;const leader=s.users.find(x=>x.id===member.leader&&x.active&&x.role==='leader'&&x.team===member.team);return {batchId,batchName:s.batchName||'PAW 29',team:member.team,member:{id:member.id,name:member.name},leader:leader?{id:leader.id,name:leader.name}:null,heads:s.users.filter(x=>x.active&&x.role==='head'&&(x.team==='both'||x.team===member.team)).map(x=>({id:x.id,name:x.name}))}}
+async function purgeArchivedBatch(env,root,batchId,revision,actor,confirmation){
+ const batch=root.batches?.[batchId];
+ if(!batch||batchId==='main')fail('Only an added batch can be permanently deleted.',404);
+ if(!batch.archivedAt)fail('Remove this batch before permanently deleting it.',409);
+ const name=batch.batchName||'PAW 29';
+ if(confirmation!==name)fail('Type the exact batch name to confirm permanent deletion.');
+ const keys=(await env.DB.prepare('SELECT object_key FROM workshop_files WHERE batch_id=?').bind(batchId).all()).results.map(row=>row.object_key);
+ if(keys.length&&!env.FILES)fail('File storage is unavailable. Try again before deleting this batch.',503);
+ delete root.batches[batchId];
+ if(root.memberLiveBatch===batchId)root.memberLiveBatch=null;
+ if(root.allocationHistory)root.allocationHistory=root.allocationHistory.filter(entry=>entry.batchId!==batchId);
+ root.history=[...(root.history||[]),{at:new Date().toISOString(),by:actor,note:'Permanently deleted batch '+name+'.'}].slice(-1000);
+ const token=crypto.randomUUID();
+ root.masterWriteToken=token;
+ const guard="EXISTS(SELECT 1 FROM app_state WHERE id='main' AND revision=? AND json_extract(value,'$.masterWriteToken')=?)";
+ const cleanup=(sql,...params)=>env.DB.prepare(sql+' AND '+guard).bind(...params,revision+1,token);
+ const first=env.DB.prepare("UPDATE app_state SET value=?,revision=revision+1 WHERE id='main' AND revision=?").bind(JSON.stringify(root),revision);
+ const statements=[first,
+  cleanup('DELETE FROM member_sessions WHERE batch_id=?',batchId),
+  cleanup('DELETE FROM staff_account_memberships WHERE batch_id=?',batchId),
+  cleanup(`UPDATE member_accounts AS a SET (batch_id,member_id)=(SELECT m.batch_id,m.member_id FROM staff_account_memberships m WHERE m.account_id=a.id ORDER BY m.linked_at DESC,m.batch_id,m.member_id LIMIT 1)
+   WHERE a.batch_id=? AND EXISTS(SELECT 1 FROM staff_account_memberships m WHERE m.account_id=a.id)`,batchId),
+  cleanup('DELETE FROM member_sessions WHERE account_id IN(SELECT id FROM member_accounts WHERE batch_id=?)',batchId),
+  cleanup('DELETE FROM member_accounts WHERE batch_id=?',batchId),
+  ...['master_assignments','master_allocation_log','staff_roster_receipts','batch_team_passwords','batch_join_requests','team_join_sessions','participant_links','assignment_settings','assignment_submissions','assignment_submission_history','workshop_files']
+   .map(table=>cleanup('DELETE FROM '+table+' WHERE batch_id=?',batchId)),
+ ];
+ const queueId='batch-file-cleanup:'+batchId;
+ if(keys.length)statements.push(env.DB.prepare('INSERT INTO app_state(id,value,revision) SELECT ?,?,0 WHERE '+guard).bind(queueId,JSON.stringify(keys),revision+1,token));
+ const [saved]=await env.DB.batch(statements);
+ if(!saved.meta.changes)fail('Another update was saved. Refresh and try again.',409);
+ try{
+  for(let i=0;i<keys.length;i+=100)await env.FILES.delete(keys.slice(i,i+100));
+  if(keys.length)await env.DB.prepare('DELETE FROM app_state WHERE id=?').bind(queueId).run();
+ }catch{
+  return json({ok:true,message:'Batch permanently deleted. Storage cleanup for its uploaded files is pending.'});
+ }
+ return json({ok:true,message:'Batch permanently deleted. You can reuse its name.'});
+}
 export default {async fetch(req,env){const url=new URL(req.url);if(url.pathname==='/owner')return memberLogoutResponse('/signin-with-chatgpt?return_to=%2F');const ocrPath=url.pathname.replace(/^\/ocr\/v2\//,'/ocr/');if(ocrAssets[ocrPath]){
  const asset=ocrAssets[ocrPath],bytes=Uint8Array.from(atob(asset.data),c=>c.charCodeAt(0));
  const body=asset.compressed?new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')):bytes;
@@ -80,6 +119,11 @@ if(['/api/certificate-setup','/api/certificate-upload','/api/certificate-file','
 if(req.method==='GET'){let contacts=visible(s,u).map(({registrationEmail,...c})=>({...c,region:participantCallingRegion(c),remarkPending:Object.values(s.activeCalls||{}).some(a=>a.contactId===c.id)})),userids=new Set(contacts.map(c=>c.member)),accessibleTeams=teams.filter(t=>canAccess(s,u,t));return json({...env.LOCAL_MODE&&{localMode:true},sharedLoginPublic:env.SHARED_LOGIN_PUBLIC==='true',auth:memberSession?{kind:'member-password',username:memberSession.username}:null,callingContext:memberCallingContext(s,u,batchId),masterSummary:u.role==='owner'?await masterSummary(env):null,allocationLedger:u.role==='owner'?[...(root.allocationHistory||[]),...await masterLedger(env)].sort((a,b)=>b.at.localeCompare(a.at)):[],callingHeads:s.users.filter(x=>x.active&&x.role==='head'&&(u.role==='owner'||accessibleTeams.some(t=>x.team==='both'||x.team===t))).map(x=>({id:x.id,name:x.name,team:x.team})),events:['owner','head'].includes(u.role)?cflEventBoard(await readCflCache(env),root.announcementPlans||{}):null,batchId,batchName:s.batchName||'PAW 29',removedBatches:u.role==='owner'?Object.entries({main:root,...root.batches}).filter(([id,b])=>b.archivedAt).map(([id,b])=>({id,name:b.batchName||'PAW 29',removedAt:b.archivedAt})):[],batches:Object.entries({main:root,...root.batches}).filter(([id,b])=>!b.archivedAt&&(u.role!=='member'||id===batchId)&&(ownerAuthorized||b.users.some(x=>x.active&&(x.id===uid||(x.email&&x.email.toLowerCase()===email))))).map(([id,b])=>({id,name:b.batchName||'PAW 29'})),me:u,activeCall:u.role==='member'?(s.activeCalls?.[u.id]||null):null,revision:row.revision,teamLocks:teamLocks(s),accessibleTeams,canManageLocks:ownerAuthorized,canManageOwners:primaryOwner,memberLiveBatch:ownerAuthorized?liveMemberBatch(root):undefined,
 ...(ownerAuthorized?{ownerEmails:[{name:primaryOwnerProfile?.name||'Owner',email:primaryOwnerProfile?.email||'',primary:true},...ownerEmails]}:{}),contacts,users:s.users.filter(x=>(x.id===u.id||u.role==='owner'||(['head','incharge'].includes(u.role)&&accessibleTeams.some(t=>x.team==='both'||x.team===t))||(u.role==='leader'&&x.leader===u.id&&accessibleTeams.includes(x.team))||(x.id===u.leader&&x.role==='leader'&&accessibleTeams.includes(x.team))||userids.has(x.id))).map(x=>({...x,region:memberCallingRegion(s,x)})),workshop:u.role==='owner'||accessibleTeams.includes('during')?s.workshop:null,history:u.role==='owner'?s.history.slice(-100).reverse():[],assignmentTemplates:u.role==='owner'?assignmentTemplates(s):[],assignmentSetup:accessibleTeams.includes('during'),connections:{registration:false,assignments:false}})}
 if(req.method!=='POST')return json({error:'Method not allowed'},405);const b=await req.json();if(['call','callStart'].includes(b.action)&&u.role==='member'&&!canAccess(s,u,u.team))fail('આ વિભાગ Ownerએ Lock કર્યો છે.',403);if(b.revision!==row.revision)return json({error:'બીજો Update આવ્યો છે. Refresh કરીને ફરી પ્રયત્ન કરો.'},409);let note='',allocationReport,memberEmailUpdate;const admin=()=>{if(u.role!=='owner')fail('ફક્ત Owner આ ફેરફાર કરી શકે છે.',403)};
+if(b.action==='batchPurge'){
+ admin();
+ s.contacts=s.contacts.filter(contact=>!contact.masterId);
+ return await purgeArchivedBatch(env,root,String(b.id||''),row.revision,u.name,b.confirmation);
+}
 if(b.action==='announcement'){if(!['owner','head'].includes(u.role))fail('ફક્ત Owner / ICL Head Announcement Update કરી શકે છે.',403);if(!['opportunity','planned','done','skipped'].includes(b.status))fail('Announcement Status પસંદ કરો.');const board=cflEventBoard(await readCflCache(env),root.announcementPlans||{});const occurrence=board?.occurrences.find(e=>e.key===b.key);if(!occurrence)fail('Event મળ્યો નથી; Refresh કરો.',409);root.announcementPlans={...root.announcementPlans,[b.key]:{status:b.status,remark:str(b.remark,1000),by:u.name,at:new Date().toISOString()}};note='PAW Announcement : '+occurrence.title+' · '+occurrence.date+' : '+b.status}
 else if(['batchArchive','batchRestore'].includes(b.action)){admin();const id=String(b.id||batchId),target=id==='main'?root:root.batches?.[id];if(!target)fail('Batch not found',404);const all=Object.entries({main:root,...root.batches});if(b.action==='batchArchive'){if(target.archivedAt)fail('Batch already removed.',409);const remaining=all.filter(([key,x])=>key!==id&&!x.archivedAt);if(!remaining.length)fail('Keep at least one active batch before removing this batch.');if(Object.keys(target.activeCalls||{}).length)fail('Finish active calls before removing this batch.');target.archivedAt=new Date().toISOString();target.archivedBy=u.name;target.history=[...(target.history||[]),{at:target.archivedAt,by:u.name,note:'Batch removed; records retained for restore.'}];root.batchActionNext=id===batchId?remaining[0][0]:batchId}else{if(!target.archivedAt)fail('Batch is already active.',409);delete target.archivedAt;delete target.archivedBy;target.history=[...(target.history||[]),{at:new Date().toISOString(),by:u.name,note:'Batch restored with existing records.'}];root.batchActionNext=id}note=b.action==='batchArchive'?'Batch removed. You can restore it from Removed batches.':'Batch restored.'}
 else if(b.action==='batchCreate'){admin();const name=str(b.name,100);if(!name)fail('Batchનું નામ ઉમેરો.');if(Object.values({main:root,...root.batches}).some(x=>(x.batchName||'PAW 29').toLowerCase()===name.toLowerCase()))fail('આ Batchનું નામ પહેલેથી છે.');const schedule={};for(const kind of ['workshop','mission','during']){const start=String(b.schedule?.[kind]?.start||''),end=String(b.schedule?.[kind]?.end||''),valid=d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;if(!valid(start)||!valid(end)||end<start)fail('Enter valid start and end dates for '+kind+'.');schedule[kind]={start,end}}const passwordRoles=['member','leader','head'];

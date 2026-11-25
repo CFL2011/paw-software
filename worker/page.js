@@ -624,7 +624,8 @@ function manageBatchesForm(){
    return '<article style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px;border-bottom:1px solid #ddd"><div><b>'+
     esc(b.name)+'</b><small style="display:block">'+(b.removed?'Deleted':live?at('Members માટે ખુલ્લો','Members के लिए खुला','Open for members'):at('Members માટે બંધ','Members के लिए बंद','Locked for members'))+
     '</small></div><div class="toolbar">'+(b.removed?'':'<button class="ghost" onclick="setLiveMemberBatch(\''+id+'\','+live+')">'+(live?'Lock':'Unlock')+'</button><button class="ghost" onclick="showBatchLoginLinks(\''+id+'\')">'+at('લૉગિન લિંક્સ','लॉगिन लिंक','Login links')+'</button>')+
-    '<button class="ghost" onclick="'+(b.removed?'restoreListedBatch':'deleteListedBatch')+'(\''+esc(b.id)+'\')">'+(b.removed?'Restore':'Delete')+'</button></div></article>';
+    '<button class="ghost" onclick="'+(b.removed?'restoreListedBatch':'deleteListedBatch')+'(\''+esc(b.id)+'\')">' +(b.removed?'Restore':'Delete')+'</button>'+
+    (b.removed&&b.id!=='main'?'<button class="ghost" onclick="purgeListedBatch(\''+id+'\')">'+at('કાયમ માટે ડિલીટ કરો','हमेशा के लिए हटाएँ','Permanently delete')+'</button>':'')+'</div></article>';
   }).join(''));
 }
 async function setLiveMemberBatch(encoded,locked){
@@ -633,6 +634,23 @@ async function setLiveMemberBatch(encoded,locked){
 }
 function deleteListedBatch(id){if(!owner()||previewRole)return;const b=(D.batches||[]).find(x=>x.id===id);if(!b)return;modal('<h2>Delete batch?</h2><p><b>'+esc(b.name)+'</b></p><p>'+at('Teamનો પ્રવેશ બંધ થશે. Team, Calls અને Files સચવાશે. Manage batchesમાંથી Restore કરી શકશો.','Team का प्रवेश बंद होगा। Team, Calls और Files सुरक्षित रहेंगे। Manage batches से Restore कर सकते हैं।','Team access will stop. Team, calls and files are retained. Restore this batch from Manage batches.')+'</p><button onclick="save(\'batchArchive\',{id:\''+esc(id)+'\'})">Confirm delete</button> <button class="ghost" onclick="manageBatchesForm()">Cancel</button>')}
 async function restoreListedBatch(id){if(!owner()||previewRole)return;await save('batchRestore',{id})}
+function purgeListedBatch(encoded){
+ if(!owner()||previewRole)return;
+ const batch=(D.removedBatches||[]).find(b=>b.id===decodeURIComponent(encoded)&&b.id!=='main');
+ if(!batch)return;
+ modal('<h2>'+at('બૅચ કાયમ માટે ડિલીટ કરવો છે?','बैच हमेशा के लिए हटाएँ?','Permanently delete batch?')+'</h2>'+
+  '<p><strong>'+esc(batch.name)+'</strong></p><p>'+at('આ બૅચની ટીમ, કૉલ્સ, અસાઇનમેન્ટ અને ફાઇલો કાઢી નાખવામાં આવશે. Restore શક્ય નહીં હોય.','इस बैच की टीम, कॉल, असाइनमेंट और फ़ाइलें हट जाएँगी। Restore संभव नहीं होगा।','The batch team, calls, assignments and files will be removed. You cannot restore this batch.')+'</p>'+
+  '<form id="purgeBatch"><label>'+at('ખાતરી કરવા બૅચનું નામ લખો','पुष्टि के लिए बैच का नाम लिखें','Type the batch name to confirm')+
+  '<input name="confirmation" required maxlength="100" autocomplete="off"></label><button type="submit">'+at('કાયમ માટે ડિલીટ કરો','हमेशा के लिए हटाएँ','Permanently delete')+'</button> <button class="ghost" type="button" onclick="manageBatchesForm()">Cancel</button></form>');
+ $('purgeBatch').onsubmit=async event=>{
+  event.preventDefault();
+  const form=event.target,button=form.querySelector('button[type="submit"]');
+  const confirmation=new FormData(form).get('confirmation');
+  if(confirmation!==batch.name){toast(at('બૅચનું નામ બરાબર લખો.','बैच का सही नाम लिखें।','Type the exact batch name.'));return}
+  button.disabled=true;
+  try{await save('batchPurge',{id:batch.id,confirmation},manageBatchesForm)}finally{button.disabled=false}
+ };
+}
 function batchRemovalForm(){manageBatchesForm()}
 function removedBatchesForm(){manageBatchesForm()}
 
