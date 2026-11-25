@@ -45,20 +45,81 @@ function addTeamDraftRow(role){if(teamOcrBusy)return;if($('teamReviewed'))$('tea
 function setTeamDraft(i,key,value){if(!teamDraft[i])return;teamDraft[i][key]=value;if(key==='leader'){const l=teamDraft.find(x=>x.ref===value)||D.users.find(x=>x.id===value);if(l)teamDraft[i].region=l.region||'india'}if(key==='region'&&teamDraft[i].role==='leader')teamDraft.filter(x=>x.leader===teamDraft[i].ref).forEach(x=>x.region=value);if($('teamReviewed'))$('teamReviewed').checked=false;if(key==='role'&&value==='leader')teamDraft[i].leader='';if(['role','name','region','leader'].includes(key))renderTeamDraft()}
 function removeTeamDraft(i){teamDraft.splice(i,1);if($('teamReviewed'))$('teamReviewed').checked=false;renderTeamDraft()}
 function renderTeamDraft(){
+ const saveButton=$('saveTeamDraft');
+ if(saveButton)saveButton.disabled=teamOcrBusy||!teamDraft.length;
  const leaders=[...teamDraft.filter(x=>x.role==='leader').map(x=>({id:x.ref,name:x.name||'New Leader'})),...D.users.filter(u=>u.active&&u.team===teamDraftTeam&&u.role==='leader')];
  $('teamDraftRows').innerHTML='<p><b>'+teamDraft.filter(x=>x.role==='leader').length+' Leaders · '+teamDraft.filter(x=>x.role==='member').length+' Members</b></p>'+(teamDraft.length?'<div class="tablewrap"><table><thead><tr><th>Sr. No.</th><th>Name (English)</th><th>Role</th><th>Leader</th><th>Calling group</th><th>Phone (optional)</th><th></th></tr></thead><tbody>'+teamDraft.map((r,i)=>'<tr><td>'+(i+1)+'</td><td><input aria-label="Name row '+(i+1)+'" maxlength="100" value="'+esc(r.name)+'" onchange="setTeamDraft('+i+',\'name\',this.value)"></td><td><select aria-label="Role row '+(i+1)+'" onchange="setTeamDraft('+i+',\'role\',this.value)">'+['leader','member'].map(v=>'<option value="'+v+'" '+(r.role===v?'selected':'')+'>'+role[v]+'</option>').join('')+'</select></td><td>'+(r.role==='member'?'<select aria-label="Leader row '+(i+1)+'" onchange="setTeamDraft('+i+',\'leader\',this.value)"><option value="">Choose Leader</option>'+leaders.map(l=>'<option value="'+esc(l.id)+'" '+(r.leader===l.id?'selected':'')+'>'+esc(l.name)+'</option>').join('')+'</select>':'—')+'</td><td><select aria-label="Calling group row '+(i+1)+'" onchange="setTeamDraft('+i+',\'region\',this.value)">'+['india','international'].map(v=>'<option value="'+v+'" '+(r.region===v?'selected':'')+'>'+regionName(v)+'</option>').join('')+'</select></td><td><input aria-label="Phone row '+(i+1)+'" value="'+esc(r.phone)+'" onchange="setTeamDraft('+i+',\'phone\',this.value)"></td><td><button class="ghost" aria-label="Remove row '+(i+1)+'" onclick="removeTeamDraft('+i+')">×</button></td></tr>').join('')+'</tbody></table></div>':'<p>'+at('ટીમનો ફોટો ઉમેરો.','टीम का फोटो डालें।','Upload a team screenshot.')+'</p>');
 }
+function ocrTeamName(text){
+ const name=text.replace(/^\d+[.)]\s+/,'').replace(/^[\s|\[\]]+|[\s|\[\]]+$/g,'');
+ return /^[\p{Script=Latin}][\p{Script=Latin}.'’ -]*$/u.test(name)&&
+  name.replace(/[^\p{Script=Latin}]/gu,'').length>=3?name:'';
+}
 function rosterFromOcr(tsv){
- const words=String(tsv||'').split('\n').slice(1).map(l=>l.split('\t')).filter(a=>a[0]==='5'&&a[11]?.trim()).map(a=>({x:+a[6],y:+a[7],w:+a[8],h:+a[9],text:a.slice(11).join('\t').trim()}));
- const xs=words.filter(w=>/^name$/i.test(w.text)).map(w=>w.x+w.w/2).sort((a,b)=>a-b),centres=[];for(const x of xs)if(!centres.some(c=>Math.abs(c-x)<60))centres.push(x);
- const cuts=centres.slice(0,-1).map((c,i)=>c+.68*(centres[i+1]-c));const columns=Array.from({length:cuts.length+1},()=>[]);for(const w of words){let col=0;while(col<cuts.length&&w.x+w.w/2>cuts[col])col++;columns[col].push(w)}
- const rows=[];
- for(const col of columns){const lines=[];for(const w of col.sort((a,b)=>a.y-b.y||a.x-b.x)){let line=lines.find(l=>Math.abs(l.y-(w.y+w.h/2))<Math.max(5,w.h*.45));if(!line){line={y:w.y+w.h/2,words:[]};lines.push(line)}line.words.push(w)}const text=lines.sort((a,b)=>a.y-b.y).map(l=>l.words.sort((a,b)=>a.x-b.x).map(w=>w.text).join(' ').trim());let leader=null;for(let i=0;i<text.length;i++){const line=text[i];if(/name.*phone|phone.*number|^name$/i.test(line))continue;
- if(i+1<text.length&&/name.*phone|^name$/i.test(text[i+1])&&!/^PAW|calling team|session team/i.test(line)){
-  const international=/international/i.test(line),name=line.replace(/\(?international\)?/ig,'').replace(/\+?\d[\d ()-]{6,}/g,'').trim();if(!/[a-z]/i.test(name))continue;leader={ref:teamRef(),name,phone:'',email:'',role:'leader',region:international?'international':'india',leader:''};rows.push(leader);continue;
+ const words=String(tsv||'').split('\n').slice(1).map(l=>l.split('\t')).filter(a=>a[0]==='5'&&a[11]?.trim()).map(a=>({x:+a[6],y:+a[7],w:+a[8],h:+a[9],confidence:+a[10],text:a.slice(11).join('\t').trim()}));
+ const xs=words.filter(w=>/^name$/i.test(w.text)).map(w=>w.x+w.w/2).sort((a,b)=>a-b),centres=[];
+ for(const x of xs)if(!centres.some(c=>Math.abs(c-x)<60))centres.push(x);
+ const cuts=centres.slice(0,-1).map((c,i)=>c+.68*(centres[i+1]-c)),columns=Array.from({length:cuts.length+1},()=>[]);
+ for(const w of words){let col=0;while(col<cuts.length&&w.x+w.w/2>cuts[col])col++;columns[col].push(w)}
+ const rows=[],header=text=>/^name(?:\s+(?:mobile|phone)(?:\s+(?:number|no\.?))?)?$/i.test(text);
+ for(const column of columns){
+  const lines=[];
+  for(const word of column.sort((a,b)=>a.y-b.y||a.x-b.x)){
+   let line=lines.find(x=>Math.abs(x.y-(word.y+word.h/2))<Math.max(5,word.h*.45));
+   if(!line){line={y:word.y+word.h/2,words:[]};lines.push(line)}
+   line.words.push(word);
+  }
+  const text=lines.sort((a,b)=>a.y-b.y).map(line=>line.words.sort((a,b)=>a.x-b.x).map(w=>w.text).join(' '));
+  let leader=null,hasPhoneColumn=false;
+  for(let i=0;i<text.length;i++){
+   const line=text[i];
+   if(header(line))continue;
+   if(header(text[i+1]||'')){
+    leader=null;
+    if(/^PAW\b|calling team|session team/i.test(line))continue;
+    const international=/\binternational\b/i.test(line);
+    const name=ocrTeamName(line.replace(/\(?international\)?/ig,'').replace(/\+?\d[\d ()-]{6,}/g,''));
+    if(!name)continue;
+    hasPhoneColumn=/\b(?:phone|mobile)\b/i.test(text[i+1]);
+    leader={ref:teamRef(),name,phone:'',email:'',role:'leader',region:international?'international':'india',leader:''};
+    rows.push(leader);
+    continue;
+   }
+   if(!leader)continue;
+   const match=line.match(/\+?\d[\d ()-]{6,}\s*$/);
+   const phone=match?match[0].replace(/[^\d+]/g,''):'';
+   const name=ocrTeamName(match?line.slice(0,match.index):line);
+   const validPhone=leader.region==='india'?/^(?:\+?91)?\d{10}$/.test(phone):/^\+?\d{8,15}$/.test(phone);
+   if(!name||(hasPhoneColumn&&!validPhone)||(phone&&!validPhone))continue;
+   if(!phone&&lines[i].words.some(word=>word.confidence<75))continue;
+   rows.push({ref:teamRef(),name,phone,email:'',role:'member',region:leader.region,leader:leader.ref});
+  }
  }
- if(!leader)continue;const match=line.match(/\+?\d[\d ()-]{6,}\s*$/),phone=match?match[0].replace(/[^\d+]/g,''):'',name=(match?line.slice(0,match.index):line).replace(/^\d+[.)]?\s+/,'').replace(/^[|\s]+|[|\s]+$/g,'');if(!/[a-z]/i.test(name)||/^(name|phone|number)$/i.test(name))continue;rows.push({ref:teamRef(),name,phone,email:'',role:'member',region:leader.region,leader:leader.ref});
- }}return rows;
+ return rows;
+}
+function removeOcrGrid(canvas,context){
+ const {width,height}=canvas,frame=context.getImageData(0,0,width,height),pixels=frame.data;
+ const ink=new Uint8Array(width*height);
+ for(let pixel=0;pixel<ink.length;pixel++){
+  const at=pixel*4;
+  ink[pixel]=pixels[at]+pixels[at+1]+pixels[at+2]<405?1:0;
+ }
+ const cleanRuns=(lines,length,outerStep,innerStep,minRun)=>{
+  for(let line=0;line<lines;line++){
+   let start=0;
+   for(let pos=0;pos<=length;pos++){
+    if(pos<length&&ink[line*outerStep+pos*innerStep])continue;
+    if(pos-start>=minRun)for(let n=start;n<pos;n++){
+     const i=(line*outerStep+n*innerStep)*4;
+     pixels[i]=pixels[i+1]=pixels[i+2]=255;
+    }
+    start=pos+1;
+   }
+  }
+ };
+ cleanRuns(height,width,width,1,Math.max(48,Math.round(width*.035)));
+ cleanRuns(width,height,1,width,Math.max(36,Math.round(height*.035)));
+ context.putImageData(frame,0,0);
 }
 const teamOcrPath='/ocr/v2';
 function loadTeamOcr(){
@@ -80,7 +141,7 @@ async function readTeamImage(file){
  if(!teamDraftIsCurrent()||teamOcrBusy||!file)return;if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>10*1024*1024){toast(at('PNG/JPG/WebP ફોટો 10 MB સુધીનો નાખો.','PNG/JPG/WebP फोटो 10 MB तक डालें।','Choose a PNG/JPG/WebP image up to 10 MB.'));return}
  if(teamDraft.length&&!confirm(at('હાલનો ન સાચવેલો Draft ફોટામાંથી ફરી બનાવવો છે?','मौजूदा बिना सेव Draft को फोटो से फिर बनाएं?','Replace the unsaved draft with this image?')))return;
  if(teamPhotoURL)URL.revokeObjectURL(teamPhotoURL);teamPhotoURL=URL.createObjectURL(file);teamOcrBusy=true;teamBuilder();let worker;
- try{const ocr=await loadTeamOcr();const status=m=>{if($('teamOcrStatus'))$('teamOcrStatus').textContent=m};status(at('ફોટો વાંચી રહ્યા છીએ… પહેલી વાર થોડો સમય લાગશે.','फोटो पढ़ रहे हैं… पहली बार थोड़ा समय लगेगा।','Reading image… the first load may take a moment.'));worker=await ocr.createWorker('eng',1,{workerPath:teamOcrPath+'/worker.min.js',corePath:teamOcrPath+'/tesseract-core-lstm.wasm.js',langPath:teamOcrPath,workerBlobURL:false,logger:m=>{if(m.status==='recognizing text')status(at('ફોટો વાંચી રહ્યા છીએ','फोटो पढ़ रहे हैं','Reading image')+' '+Math.round((m.progress||0)*100)+'%')}});let image=file;if(typeof createImageBitmap==='function'){const bitmap=await createImageBitmap(file);try{const scale=Math.min(3,Math.max(1,2100/bitmap.width));const canvas=document.createElement('canvas');canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);image=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'))||file}finally{bitmap.close()}}const result=await worker.recognize(image,{}, {tsv:true,text:true});if(!teamDraftIsCurrent())return;const rows=rosterFromOcr(result.data.tsv);if(!rows.length)throw Error(at('ટીમની ગોઠવણ વાંચી શકાઈ નથી. સ્પષ્ટ ફોટો નાખો અથવા જાતે ઉમેરો.','टीम नहीं पढ़ पाए। साफ फोटो डालें या खुद जोड़ें।','No team tables were recognized. Use a clearer screenshot or add people manually.'));teamDraft=rows;teamOcrBusy=false;teamBuilder();$('teamOcrStatus').textContent=at('Draft તૈયાર છે. ફોટા સાથે નામ અને ગોઠવણ ચકાસીને જ સાચવો.','Draft तैयार है। फोटो से नाम और टीम जांचकर सेव करें।','Draft ready. Compare names and leader/member links with the image before saving.');
+ try{const ocr=await loadTeamOcr();const status=m=>{if($('teamOcrStatus'))$('teamOcrStatus').textContent=m};status(at('ફોટો વાંચી રહ્યા છીએ… પહેલી વાર થોડો સમય લાગશે.','फोटो पढ़ रहे हैं… पहली बार थोड़ा समय लगेगा।','Reading image… the first load may take a moment.'));worker=await ocr.createWorker('eng',1,{workerPath:teamOcrPath+'/worker.min.js',corePath:teamOcrPath+'/tesseract-core-lstm.wasm.js',langPath:teamOcrPath,workerBlobURL:false,logger:m=>{if(m.status==='recognizing text')status(at('ફોટો વાંચી રહ્યા છીએ','फोटो पढ़ रहे हैं','Reading image')+' '+Math.round((m.progress||0)*100)+'%')}});let image=file;if(typeof createImageBitmap==='function'){const bitmap=await createImageBitmap(file);try{const scale=Math.min(3,Math.max(1,2100/bitmap.width),3000/Math.max(bitmap.width,bitmap.height));const canvas=document.createElement('canvas');canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);const context=canvas.getContext('2d');context.drawImage(bitmap,0,0,canvas.width,canvas.height);removeOcrGrid(canvas,context);image=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'))||file}finally{bitmap.close()}}const result=await worker.recognize(image,{}, {tsv:true,text:true});if(!teamDraftIsCurrent())return;const rows=rosterFromOcr(result.data.tsv);if(!rows.length)throw Error(at('ટીમની ગોઠવણ વાંચી શકાઈ નથી. સ્પષ્ટ ફોટો નાખો અથવા જાતે ઉમેરો.','टीम नहीं पढ़ पाए। साफ फोटो डालें या खुद जोड़ें।','No team tables were recognized. Use a clearer screenshot or add people manually.'));teamDraft=rows;teamOcrBusy=false;teamBuilder();$('teamOcrStatus').textContent=at('Draft તૈયાર છે. ફોટા સાથે નામ અને ગોઠવણ ચકાસીને જ સાચવો.','Draft तैयार है। फोटो से नाम और टीम जांचकर सेव करें।','Draft ready. Check names, phone numbers and leader/member links against the image. Add any missing rows before saving.');
  }catch(e){teamOcrBusy=false;teamBuilder();if($('teamOcrStatus'))$('teamOcrStatus').textContent=e.message||'Image reading failed. Please retry or add people manually.'}finally{teamOcrBusy=false;if(worker)await worker.terminate()}
 }
 async function saveTeamDraft(){if(!teamDraftIsCurrent()||teamOcrBusy||!teamDraft.length)return;if(!$('teamReviewed').checked){toast(at('પહેલાં યાદી ચકાસીને ટિક કરો.','पहले सूची जांचकर टिक करें।','Check the draft and tick the review box first.'));return}const ok=await save('teamRoster',{team:teamDraftTeam,rows:teamDraft,reviewed:true});if(ok){teamDraft=[];if(teamPhotoURL)URL.revokeObjectURL(teamPhotoURL);teamPhotoURL=''}}
@@ -243,7 +304,7 @@ async function openMemberAccount(id,changeLogin=false){
   const email=account?.email||member.email||'';
   modal('<h2>'+role[member.role]+' Login · '+esc(member.name)+'</h2><p>'+esc(D.batchName||'PAW 29')+(member.leader?' · '+esc(user(member.leader)):'')+'</p>'+
    '<form id="memberAccountForm"><label>Email <input name="email" type="email" required maxlength="254" autocomplete="off" value="'+esc(email)+'" '+(account&&!changeLogin?'readonly':'')+'></label>'+
-   (directLogin?'<label>'+at('નવો પાસવર્ડ (વૈકલ્પિક)','नया पासवर्ड (वैकल्पिक)','New password (optional)')+'<input name="ownerPassword" type="password" minlength="12" maxlength="128" autocomplete="new-password"></label>':'')+
+   (directLogin?'<label>'+at('નવો પાસવર્ડ (વૈકલ્પિક)','नया पासवर्ड (वैकल्पिक)','New password (optional)')+'<input id="staffOwnerPassword" name="ownerPassword" type="password" minlength="12" maxlength="128" autocomplete="new-password"></label><button type="button" class="ghost" aria-controls="staffOwnerPassword" onclick="togglePasswordVisibility(\'staffOwnerPassword\',this)">'+at('બતાવો','दिखाएँ','Show')+'</button><p class="small">'+at('Batchના Team setup પાસવર્ડથી અલગ પાસવર્ડ રાખો.','Batch के Team setup पासवर्ड से अलग पासवर्ड रखें।','Use a password different from the batch team setup password.')+'</p>':'')+
    '<p class="small">'+(!account||changeLogin?
     at('પાસવર્ડ ખાલી રાખશો તો નવો પાસવર્ડ આપમેળે બનશે.','पासवर्ड खाली छोड़ने पर नया पासवर्ड बनेगा।','Leave the password blank to generate a new one.') :
     at('પાસવર્ડ ખાલી રાખશો તો હાલનો પાસવર્ડ ચાલુ રહેશે.','पासवर्ड खाली छोड़ने पर मौजूदा पासवर्ड चलता रहेगा।','Leave the password blank to keep the current password.'))+'</p>'+

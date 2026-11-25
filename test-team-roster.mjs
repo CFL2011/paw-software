@@ -3,6 +3,17 @@ let id=0;const rows=[{ref:'a',name:'Test Leader',role:'leader',region:'india'},{
 const ctx={D:{teamLocks:{mission:false,during:false},users:[]},at:(g,h,e)=>e};vm.createContext(ctx);vm.runInContext(teamUI,ctx);
 // Synthetic TSV models two spreadsheet columns; nothing is user data.
 const cells=[ [60,10,'Alpha Leader'],[60,30,'Name'],[200,30,'Phone Number'],[60,50,'Alice Member'],[200,50,'7000000000'],[60,90,'Beta Leader'],[60,110,'Name'],[200,110,'Phone Number'],[60,130,'Bob Member'],[200,130,'7000000001'],[380,10,'Global Leader (International)'],[380,30,'Name'],[520,30,'Phone Number'],[380,50,'Global Member'],[520,50,'12345678901'] ];const tsv='level\tpage\tblock\tpar\tline\tword\tleft\ttop\twidth\theight\tconf\ttext\n'+cells.map(([x,y,t])=>['5',1,1,1,1,1,x,y,t==='Name'?40:100,12,95,t].join('\t')).join('\n');const draft=ctx.rosterFromOcr(tsv);assert.equal(draft.length,6);assert.equal(draft.filter(x=>x.role==='leader').length,3);assert.equal(draft[1].leader,draft[0].ref);assert.equal(draft[3].leader,draft[2].ref);assert.equal(draft[5].region,'international');assert.equal(draft[5].leader,draft[4].ref);
+// Grid marks and short or malformed phone numbers must not create people.
+const noisyCells=[
+ [60,10,'Jignesh bhai'],[60,30,'Name'],[180,30,'Phone Number'],
+ [60,50,'Hemant ['],[180,50,'7000000001'],
+ [60,68,'E——'],[60,86,'ET'],[60,104,'SSS'],[60,122,'Incomplete'],[180,122,'70000001'],
+ [380,10,'Karma bhai'],[380,30,'Name'],[500,30,'Phone Number'],
+ [380,50,'Pratham bhai'],[500,50,'7000000002'],[380,68,'SSS ——']
+];
+const noisyTsv=tsv.split('\n')[0]+'\n'+noisyCells.map(([x,y,t])=>['5',1,1,1,1,1,x,y,40,12,95,t].join('\t')).join('\n');
+assert.equal(JSON.stringify(ctx.rosterFromOcr(noisyTsv).map(({name,role,phone})=>[name,role,phone])),
+ JSON.stringify([['Jignesh bhai','leader',''],['Hemant','member','7000000001'],['Karma bhai','leader',''],['Pratham bhai','member','7000000002']]));
 const db=new DatabaseSync(':memory:');db.exec(readFileSync('drizzle/0000_state.sql','utf8'));const state=initial('owner','owner@test.in');state.rosterImports={[rosterImportKey]:{at:'test'}};state.users.push({id:'head',name:'Head',role:'head',active:true,team:'both'});db.prepare('INSERT INTO app_state VALUES (?,?,0)').run('main',JSON.stringify(state));const env={DB:testD1(db)};async function post(uid,body){const revision=db.prepare('SELECT revision FROM app_state WHERE id=?').get('main').revision;const r=await worker.fetch(new Request('https://paw.test/api/action',{method:'POST',headers:{Origin:'https://paw.test','Content-Type':'application/json','oai-authenticated-user-id':uid},body:JSON.stringify({action:'teamRoster',revision,...body})}),env);return{status:r.status,body:await r.json()}}
 assert.equal((await post('head',{team:'mission',rows,reviewed:true})).status,403);assert.equal((await post('owner',{team:'mission',rows,reviewed:true})).status,200);const stored=JSON.parse(db.prepare('SELECT value FROM app_state WHERE id=?').get('main').value);assert.equal(stored.users.find(u=>u.name==='Test Member').phone,'7000000000');assert.equal(stored.users.find(u=>u.name==='Test Member').country,'India');assert.equal(stored.contacts.length,0);const bad=await post('owner',{team:'during',rows:[rows[1]],reviewed:true});assert.equal(bad.status,400);assert.equal(JSON.parse(db.prepare('SELECT value FROM app_state WHERE id=?').get('main').value).users.length,stored.users.length);
 const secondHead={name:'Mission Head Two',email:'head-two@test.in',role:'head',team:'mission'};
