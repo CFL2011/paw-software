@@ -204,7 +204,8 @@ function duringAllocationBreakdown(report){
 function duringAllocationOptions(group){
  const counts=duringKindCounts(D.contacts.filter(c=>c.team==='during'&&!c.member&&c.region===group));
  const options=[['first',participantKindLabel('first'),counts.first],['repeater',participantKindLabel('repeater'),counts.repeater],
-  ['both',at('બંને (પહેલી વખતના પહેલાં)','दोनों (पहली बार वाले पहले)','Both (first-time first)'),counts.first+counts.repeater]];
+  ['both',at('બંને (પહેલી વખતના પહેલાં)','दोनों (पहली बार वाले पहले)','Both (first-time first)'),counts.first+counts.repeater],
+  ['unknown',participantKindLabel('unknown'),counts.unknown]];
  return '<div class="notice">'+regionName(group)+' · '+at('ફાળવવાનું બાકી','आवंटन बाकी','Available to allocate')+'<br>'+duringKindSummary(counts)+'</div>'+
   '<label>'+at('Participantનો પ્રકાર','प्रतिभागी का प्रकार','Participant type')+'<select name="kind" required><option value="">'+at('પ્રકાર પસંદ કરો','प्रकार चुनें','Choose a type')+'</option>'+
   options.map(([value,label,count])=>'<option value="'+value+'" '+(count?'':'disabled')+'>'+label+' ('+count+')</option>').join('')+'</select></label>';
@@ -786,18 +787,21 @@ function callingDataActions(upload){
 }
 function callingUploadFormat(phase,group){
  const international=group==='international',during=phase==='during';
- const columns=['Sr No','Name','Mo. number',...(international?['country']:[]),...(during?['email','kind']:[])];
- const example=['1','Sample Participant',international?'+1 202 555 0100':'9000000000',
-  ...(international?['United States']:[]),...(during?['participant@example.com','first']:[])];
+ const columns=international?['Sr. NO','Full Name','Mobile No.','State','Country','Call Remark','After Call Remark','Registration Remark','Remark',...(during?['email','kind']:[])]:
+  during?['Sr. NO','Full Name','WhatsApp No.','Gender','Welcome Call Status','Join In WhatsApp','email','kind']:
+   ['Sr No','Name','Mo. number'];
+ const example=international?['1','Sample Participant','07800 900123','Derbyshire','UK','','','','',...(during?['participant@example.com','first']:[])]:
+  during?['1','Sample Participant','9000000000','F','Done','Yes','participant@example.com','first']:
+   ['1','Sample Participant','9000000000'];
  return '<section class="notice" aria-label="'+at('ફાઇલનું ફોર્મેટ','फ़ाइल का फ़ॉर्मैट','File format')+'"><strong>'+
-  at('ફાઇલની પહેલી પંક્તિમાં આ કૉલમ રાખો','फ़ाइल की पहली पंक्ति में ये कॉलम रखें','Use these headers in the first row')+'</strong>'+
+  at('કૉલમનાં નામ આ રીતે રાખો','कॉलम के नाम ऐसे रखें','Use these column headers')+'</strong>'+
   '<div class="tablewrap"><table><thead><tr>'+columns.map(value=>'<th scope="col">'+esc(value)+'</th>').join('')+
   '</tr></thead><tbody><tr>'+example.map(value=>'<td>'+esc(value)+'</td>').join('')+'</tr></tbody></table></div>'+
   '<p class="small">'+at('ઉપરની પંક્તિ ઉદાહરણ છે. Excel હોય તો ડેટા પહેલી worksheetમાં રાખો. Sr No વૈકલ્પિક છે.','ऊपर की पंक्ति उदाहरण है। Excel में डेटा पहली worksheet में रखें। Sr No वैकल्पिक है।','The row above is an example. For Excel, put the data on the first worksheet. Sr No is optional.')+'</p>'+
   '<p class="small">'+(international?
-   at('દરેક પંક્તિમાં દેશનું નામ અને country code સાથેનો મોબાઇલ નંબર આપો. આ હાલમાં સ્વીકારાતું સ્વરૂપ છે.','हर पंक्ति में देश का नाम और country code वाला मोबाइल नंबर दें। यह अभी स्वीकार किया जाने वाला फ़ॉर्मैट है।','Include the country name and the mobile number with its country code on every row. This is the currently supported format.'):
+   at('દરેક રેકોર્ડમાં Country આપો. UK અને Canadaના સ્થાનિક નંબર ચાલશે. બીજા દેશ માટે country code આપો. શીટનું શીર્ષક અને ટીમની વિગતો ઉપર રહી શકે.','हर रिकॉर्ड में Country दें। UK और Canada के स्थानीय नंबर चलेंगे। दूसरे देशों के लिए country code दें। शीर्षक और टीम की जानकारी ऊपर रख सकते हैं।','Include Country for each record. Local UK and Canadian numbers are accepted. For other countries, include the dialing code. The title and team details may appear above the headers.'):
    at('India માટે 10 અંકનો મોબાઇલ નંબર આપો.','India के लिए 10 अंकों का मोबाइल नंबर दें।','For India, use a 10-digit mobile number.'))+'</p>'+
-  (during?'<p class="small">'+at('kindમાં પહેલી વાર માટે first અથવા ફરી આવતા માટે repeater લખો. Assignment લિંકથી પ્રવેશ માટે નોંધણીનું એ જ નામ, નંબર અને ઈમેલ આપો.','kind में पहली बार के लिए first या दोबारा आने वालों के लिए repeater लिखें। Assignment लिंक के लिए पंजीकरण वाला नाम, नंबर और ईमेल दें।','Use first or repeater in kind. For assignment access, include the exact registration name, phone number and email.')+'</p>':'')+'</section>';
+  (during?'<p class="small">'+at('જૂની During શીટમાં email અને kind ન હોય તો પણ upload થઈ શકે. kind ખાલી હોય તો પ્રકાર નોંધાયો નથી દેખાશે. Assignment લિંક માટે નોંધણીનું ઈમેલ ઉમેરવું જરૂરી છે. જૂની Assignment કૉલમ અહીંથી import થતી નથી.','पुरानी During शीट email और kind के बिना भी अपलोड हो सकती है। kind खाली हो तो प्रकार दर्ज नहीं है दिखेगा। Assignment लिंक के लिए पंजीकरण का ईमेल जरूरी है। पुरानी Assignment कॉलम इंपोर्ट नहीं होंगी।','Older During sheets can be uploaded without email or kind. A blank kind appears as Type not recorded. Add the registered email for assignment access. Old Assignment columns are ignored.')+'</p>':'')+'</section>';
 }
 function openCallingUpload(){
  if(!owner()||previewRole||view!=='masterData'||D.teamLocks?.[team]!==false)return;
@@ -814,8 +818,8 @@ function validateCallingUploadRow(row,phase,group){
  if(phase==='during'){
   const digits=row.phone.replace(/\D/g,'');
   if(digits.length<7||digits.length>15)return 'Invalid phone number';
-  row.kind=(row.kind||'').toLowerCase();
-  if(!['first','repeater'].includes(row.kind))return 'Expected first or repeater';
+  row.kind=(row.kind||'').trim().toLowerCase();
+  if(row.kind&&!['first','repeater'].includes(row.kind))return 'Expected first or repeater';
   const email=(row.email||row['email id']||row['email address']||'').trim();
   if(email&&(email.length>254||!/^([^@\s]+)@[^@\s]+\.[^@\s]+$/.test(email)))return 'Invalid registration email';
  }
@@ -823,20 +827,19 @@ function validateCallingUploadRow(row,phase,group){
  row.country=group==='india'?'India':country;
  return '';
 }
-async function uploadCallingGroup(){if(!owner()||previewRole||D.teamLocks?.[team]!==false)return;const input=$('callingGroupFile'),button=$('callingUploadButton'),file=input?.files[0];if(!file||file.size>8*1024*1024){toast('Choose an Excel (.xlsx) or CSV file up to 8 MB.');return}if(!button||button.disabled)return;button.disabled=true;input.disabled=true;const batch=activeBatch,phase=team,group=callingDataGroup;const sameScope=()=>batch===activeBatch&&phase===team&&group===callingDataGroup;try{const extension=file.name.split('.').pop().toLowerCase();if(!['xlsx','csv'].includes(extension))throw Error('Choose an Excel (.xlsx) or CSV file.');const rows=extension==='xlsx'?await (await import('/spreadsheet-reader.js')).readCallingWorkbook(file):parseCSV(await file.text()).map(row=>({...row,
-  phone:row.phone||row['mo. number']||row['mo number']||row.number,
-  sr_no:row.sr_no||row['sr no']||row['sr. no']||row['sr no.']||row['sr. no.'],
-}));if(!sameScope())throw Error('The selected batch, team or region changed. Reopen Upload file.');if(!rows.length||rows.length>50000)throw Error('Use a file with 1 to 50,000 rows.');
+async function uploadCallingGroup(){if(!owner()||previewRole||D.teamLocks?.[team]!==false)return;const input=$('callingGroupFile'),button=$('callingUploadButton'),file=input?.files[0];if(!file||file.size>8*1024*1024){toast('Choose an Excel (.xlsx) or CSV file up to 8 MB.');return}if(!button||button.disabled)return;button.disabled=true;input.disabled=true;const batch=activeBatch,phase=team,group=callingDataGroup;const sameScope=()=>batch===activeBatch&&phase===team&&group===callingDataGroup;try{const extension=file.name.split('.').pop().toLowerCase();if(!['xlsx','csv'].includes(extension))throw Error('Choose an Excel (.xlsx) or CSV file.');const reader=await import('/spreadsheet-reader.js');const rows=extension==='xlsx'?await reader.readCallingWorkbook(file):reader.readCallingRows(parseCSV(await file.text(),true));if(!sameScope())throw Error('The selected batch, team or region changed. Reopen Upload file.');if(!rows.length||rows.length>50000)throw Error('Use a file with 1 to 50,000 rows.');
 const rejected=[],accepted=[];
 rows.forEach((row,index)=>{
  const issue=validateCallingUploadRow(row,phase,group);
- if(issue)rejected.push({serial:row.sr_no||index+1,issue});
- else accepted.push({...row,sourceRow:index+2,sourceSr:row.sr_no||index+1});
+ if(issue){rejected.push({serial:row.sr_no||row.sourceRow||index+1,issue});return}
+ const phone=group==='international'?reader.internationalCallingPhone(row.phone,row.country):row.phone;
+ if(!phone){rejected.push({serial:row.sr_no||row.sourceRow||index+1,issue:'Check country and mobile number'});return}
+ accepted.push({...row,phone,phoneOriginal:row.phone,sourceRow:row.sourceRow||index+2,sourceSr:row.sr_no||index+1});
 });
 if(!accepted.length)throw Error('No valid rows. Sr No '+rejected[0].serial+': '+rejected[0].issue);
 let receipt;
 const importId='owner-'+crypto.randomUUID();
-if(phase==='mission'){const request=async b=>{const r=await fetch('/api/master/action',{method:'POST',headers:{'Content-Type':'application/json','X-Paw-Batch':batch},body:JSON.stringify({action:'upload',importId,fileName:file.name,...b})}),x=await r.json();if(!r.ok)throw Error(x.error);return x};await request({uploadAction:'init',expectedRows:accepted.length});for(let i=0;i<accepted.length;i+=500){await request({uploadAction:'chunk',chunkIndex:i/500,rows:accepted.slice(i,i+500).map(r=>({sourceRow:r.sourceRow,sourceSr:r.sourceSr,originalName:r.name,nameEn:r.name,phone:r.phone,country:r.country,region:r.region}))});if($('callingUploadStatus'))$('callingUploadStatus').textContent=Math.min(i+500,accepted.length)+' / '+accepted.length}receipt=(await request({uploadAction:'complete'})).import}else{for(let i=0;i<accepted.length;i+=1000){if(!sameScope())throw Error('The selection changed during upload. Review the rows already saved.');if(!await save('import',{team:'during',importId,fileName:file.name,rows:accepted.slice(i,i+1000),allowNoChanges:true}))return}}if($('callingGroupFile')===input)$('modal').close();await load();
+if(phase==='mission'){const request=async b=>{const r=await fetch('/api/master/action',{method:'POST',headers:{'Content-Type':'application/json','X-Paw-Batch':batch},body:JSON.stringify({action:'upload',importId,fileName:file.name,...b})}),x=await r.json();if(!r.ok)throw Error(x.error);return x};await request({uploadAction:'init',expectedRows:accepted.length});for(let i=0;i<accepted.length;i+=500){await request({uploadAction:'chunk',chunkIndex:i/500,rows:accepted.slice(i,i+500).map(r=>({sourceRow:r.sourceRow,sourceSr:r.sourceSr,originalName:r.name,nameEn:r.name,phone:r.phone,phoneOriginal:r.phoneOriginal,country:r.country,region:r.region,state:r.state,sourceCallRemark:r['call remark'],sourceAfterCallRemark:r['after call remark'],sourceRegistrationRemark:r['registration remark'],sourceRemark:r.remark}))});if($('callingUploadStatus'))$('callingUploadStatus').textContent=Math.min(i+500,accepted.length)+' / '+accepted.length}receipt=(await request({uploadAction:'complete'})).import}else{for(let i=0;i<accepted.length;i+=1000){if(!sameScope())throw Error('The selection changed during upload. Review the rows already saved.');if(!await save('import',{team:'during',importId,fileName:file.name,rows:accepted.slice(i,i+1000),allowNoChanges:true}))return}}if($('callingGroupFile')===input)$('modal').close();await load();
 const duplicates=receipt?receipt.received-receipt.stored:0;
 if(duplicates||rejected.length||receipt?.nameReview||receipt?.phoneReview){
  const details=rejected.length?'<details><summary>'+rejected.length+' '+at('રો છોડવામાં આવી','पंक्तियां छोड़ी गईं','rows skipped')+'</summary><ul>'+rejected.slice(0,50).map(row=>'<li>Sr No '+esc(row.serial)+' · '+esc(row.issue)+'</li>').join('')+'</ul>'+(rejected.length>50?'<p>Showing the first 50 skipped rows.</p>':'')+'</details>':'';

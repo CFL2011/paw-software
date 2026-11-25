@@ -120,3 +120,14 @@ assert.deepEqual(afterDelete.contacts.map(contact=>contact.name),['During Two'])
 assert.deepEqual(afterDelete.callingImports.map(file=>file.name),['two.xlsx']);
 assert.equal(db.prepare('SELECT COUNT(*) AS n FROM participant_links WHERE batch_id=?').get(duringId).n,0);
 assert.equal((await req('owner',duringId,'import',duringImportA)).status,409);
+
+const legacyDuring={team:'during',importId:'owner-during-legacy',fileName:'during.xlsx',rows:[
+ {name:'Legacy During',phone:'9988776633',gender:'F','welcome call status':'Done','join in whatsapp':'Yes','assignment 1':'Yes','assignment 2':'Done'},
+]};
+assert.equal((await req('owner',duringId,'import',legacyDuring)).status,200);
+const importedDuring=(await req('owner',duringId)).contacts.find(contact=>contact.name==='Legacy During');
+assert.equal(importedDuring.kind,'unknown');
+assert.equal(importedDuring.gender,'F');
+assert.equal(importedDuring.welcome,true);
+assert.equal(importedDuring.whatsappJoinStatus,'Yes');
+assert.deepEqual(importedDuring.assignments,[false,false,false,false]);

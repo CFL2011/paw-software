@@ -145,7 +145,7 @@ async function verifyAssignmentEntry(req,env){
  const {root}=await wRoot(env),s=batch==='main'?root:root.batches?.[batch];
  const matches=s&&!s.archivedAt?(s.contacts||[]).filter(contact=>contact.team==='during'&&
   entryName(contact.name)===entryName(name)&&entryEmail(contact.registrationEmail)===entryEmail(email)&&
-  entryPhone(contact.phone,entryIsIndia(contact))===entryPhone(phone,entryIsIndia(contact))):[];
+  [contact.phone,contact.registrationPhoneOriginal].filter(Boolean).some(saved=>entryPhone(saved,entryIsIndia(contact))===entryPhone(phone,entryIsIndia(contact)))):[];
  if(matches.length!==1)wFail(invalid,403);
  const [contact]=matches,token=wRandom();
  await env.DB.batch([

@@ -238,7 +238,8 @@ if(existing.length){
     updatedEmails++;
   }
   continue;
-}if(b.team==='mission'&&allMissionContacts(root).some(c=>callingPhoneKey(c)===callingPhoneKey({phone,country:r.country,region:checkedRegion(r.region,r.country)})))continue;s.contacts.push({id:crypto.randomUUID(),name,phone,...(importFile?{callingImportId:importFile.id}:{}),...(registrationEmail?{registrationEmail}:{}),gender:str(r.gender||r.sex,40),country:str(r.country,100),state:str(r.state,100),city:str(r.city,100),occupation:str(r.occupation,100),region:checkedRegion(r.region,r.country),team:b.team,kind:b.team==='during'?(['first','repeater'].includes(r.kind)?r.kind:'unknown'):'unknown',member:'',status:'બાકી',welcome:false,assignments:[false,false,false,false],notes:'',next:'',calls:0});count++}if(importFile)importFile.count+=count;note=count+' નવા Participants ઉમેર્યા'+(updatedEmails?' · '+updatedEmails+' registration emails added':'');if(!count&&!updatedEmails&&!(b.team==='during'&&b.allowNoChanges===true))fail('નવી માન્ય Rows મળી નથી. નામ/ફોન તપાસો અથવા Duplicate છે.')}
+}if(b.team==='mission'&&allMissionContacts(root).some(c=>callingPhoneKey(c)===callingPhoneKey({phone,country:r.country,region:checkedRegion(r.region,r.country)})))continue;s.contacts.push({id:crypto.randomUUID(),name,phone,...(importFile?{callingImportId:importFile.id}:{}),...(registrationEmail?{registrationEmail}:{}),...(b.team==='during'&&r.phoneOriginal&&str(r.phoneOriginal,35)!==phone?{registrationPhoneOriginal:str(r.phoneOriginal,35)}:{}),gender:str(r.gender||r.sex,40),country:str(r.country,100),state:str(r.state,100),city:str(r.city,100),occupation:str(r.occupation,100),region:checkedRegion(r.region,r.country),team:b.team,kind:b.team==='during'?(['first','repeater'].includes(r.kind)?r.kind:'unknown'):'unknown',member:'',status:'બાકી',welcome:b.team==='during'&&/^done$/i.test(str(r['welcome call status'],100)),
+ ...(b.team==='during'?{welcomeImportStatus:str(r['welcome call status'],100),whatsappJoinStatus:str(r['join in whatsapp'],100)}:{}),assignments:[false,false,false,false],notes:'',next:'',calls:0});count++}if(importFile)importFile.count+=count;note=count+' નવા Participants ઉમેર્યા'+(updatedEmails?' · '+updatedEmails+' registration emails added':'');if(!count&&!updatedEmails&&!(b.team==='during'&&b.allowNoChanges===true))fail('નવી માન્ય Rows મળી નથી. નામ/ફોન તપાસો અથવા Duplicate છે.')}
 else if(b.action==='participantRegion'){admin();const c=s.contacts.find(c=>c.id===b.id);if(!c)fail('Participant મળ્યો નથી.',404);const region=checkedRegion(b.region,b.country);if(region==='unknown')fail('દેશ અથવા Calling group પસંદ કરો.');const member=s.users.find(x=>x.id===c.member);if(member&&region!==memberCallingRegion(s,member)){if(Object.values(s.activeCalls||{}).some(a=>a.contactId===c.id))fail('પહેલાં ચાલતા Callની Remark સાચવો.');c.member=''}c.country=str(b.country,100);for(const k of ['state','city','occupation'])if(b[k]!==undefined)c[k]=str(b[k],100);c.region=region;note=c.name+' : દેશ / Calling group સાચવ્યો'}
 else if(b.action==='unassign'){
   admin();
@@ -271,16 +272,16 @@ else if(b.action==='allocate'){
   const region=memberCallingRegion(s,member),during=member.team==='during';
   if(teamLocks(s)[member.team])fail('Unlock the selected calling team before allocating data.',403);
   if((b.phase!==undefined&&b.phase!==member.team)||(b.region!==undefined&&b.region!==region))fail('Choose a member from the selected calling team and region.');
-  if(b.kind!==undefined&&(!during||!['first','repeater','both'].includes(b.kind)))fail('Choose a valid During PAW participant type.');
+  if(b.kind!==undefined&&(!during||!['first','repeater','both','unknown'].includes(b.kind)))fail('Choose a valid During PAW participant type.');
   const available=s.contacts.filter(c=>c.team===member.team&&!c.member&&participantCallingRegion(c)===region);
   let pool;
   if(during){
     const first=available.filter(c=>c.kind==='first'),repeaters=available.filter(c=>c.kind==='repeater');
-    pool=b.kind==='first'?first:b.kind==='repeater'?repeaters:b.kind==='both'?[...first,...repeaters]:
+    pool=b.kind==='unknown'?available.filter(c=>!['first','repeater'].includes(c.kind)):b.kind==='first'?first:b.kind==='repeater'?repeaters:b.kind==='both'?[...first,...repeaters]:
       b.repeaters===true?available:first;
   }else{
     const seen=new Set([...missionNumberUsage(root,batchId),
-      ...(await env.DB.prepare('SELECT p.phone_key FROM master_people p JOIN master_assignments a ON a.master_id=p.id').all()).results.map(p=>p.phone_key)]);
+      ...(await env.DB.prepare("SELECT p.phone_key FROM master_people p LEFT JOIN master_assignments a ON a.master_id=p.id WHERE a.master_id IS NOT NULL OR json_extract(p.source_details,'$.called')=1").all()).results.map(p=>p.phone_key)]);
     pool=available.filter(c=>{
       const key=callingPhoneKey(c);
       if(seen.has(key))return false;

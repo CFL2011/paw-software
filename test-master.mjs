@@ -119,3 +119,20 @@ assert.equal((await request('owner','master/action',{action:'deleteImport',id:im
 assert.equal((await request('owner','master/action',{action:'deleteImport',id:importedFile.id,confirmation:'DELETE'})).status,200);
 assert.equal((await request('owner','master/list?q=8987654341')).total,0);
 assert.equal((await request('owner','master/list?q=8987654342')).total,1);
+
+const legacyId='owner-legacy-international';
+assert.equal((await fileUpload(legacyId,'International calling.xlsx','init',{expectedRows:2})).status,200);
+assert.equal((await fileUpload(legacyId,'International calling.xlsx','chunk',{chunkIndex:0,rows:[
+ {sourceRow:5,nameEn:'Example UK',originalName:'Example UK',phone:'+447800900123',phoneOriginal:'07800 900123',region:'international',country:'UK',state:'Derbyshire',sourceCallRemark:'Done',sourceAfterCallRemark:'Explained workshop',sourceRegistrationRemark:'Link sent',sourceRemark:'Historical note'},
+ {sourceRow:7,nameEn:'Example Canada',originalName:'Example Canada',phone:'+12025550100',phoneOriginal:'2025550100',region:'international',country:'Canada'},
+]})).status,200);
+assert.equal((await fileUpload(legacyId,'International calling.xlsx','complete')).status,200);
+const importedUK=(await request('owner','master/list?q=447800900123')).rows[0];
+assert.equal(importedUK.phone_original,'07800 900123');
+assert.equal(importedUK.source_state,'Derbyshire');
+assert.equal(importedUK.source_after_call_remark,'Explained workshop');
+assert.equal(importedUK.source_registration_remark,'Link sent');
+assert.equal(importedUK.source_remark,'Historical note');
+assert.equal(importedUK.source_called,1);
+assert.equal((await request('owner','master/list?filter=ready&q=447800900123')).total,0);
+assert.equal((await request('owner','master/list?filter=ready&q=12025550100')).total,1);
