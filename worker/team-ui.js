@@ -704,14 +704,15 @@ function callingDataActions(upload){
     '<select onchange="selectCallingGroup(this.value)">'+
     ['india','international'].map(region=>'<option value="'+region+'" '+(callingDataGroup===region?'selected':'')+'>'+ (region==='india'?'India':'International')+'</option>').join('')+
     '</select></span></label>'+(upload?
-      '<button onclick="openCallingUpload()">'+at('ફાઇલ અપલોડ કરો','फ़ाइल अपलोड करें','Upload file')+'</button>':
+      '<div><button '+(D.teamLocks?.[team]!==false?'disabled ':'')+'onclick="openCallingUpload()">'+at('ફાઇલ અપલોડ કરો','फ़ाइल अपलोड करें','Upload file')+'</button>'+
+      (D.teamLocks?.[team]!==false?'<p class="small">'+at('અપલોડ પહેલાં આ ટીમ Unlock કરો.','अपलोड से पहले टीम अनलॉक करें।','Unlock this team to upload data.')+'</p>':'')+'</div>':
       '<div><button '+(D.teamLocks?.[team]!==false?'disabled ':'')+'onclick="'+(team==='mission'&&D.masterSummary?.total>0?'allocateMasterForm()':'allocate()')+'">'+at('ડેટા ફાળવો','डेटा आवंटित करें','Allocate data')+'</button>'+
       (D.teamLocks?.[team]!==false?'<p class="small">'+allocationLockMessage(team)+'</p>':'')+'</div>'+
       (team==='mission'&&D.masterSummary?.total>0?'<button class="ghost" onclick="trialMemberDesk()">'+at('Member Viewનો Trial','Member View का Trial','Try member view')+'</button>':'')
     )+'</section>';
 }
 function openCallingUpload(){
-  if(!owner()||previewRole||view!=='masterData')return;
+  if(!owner()||previewRole||view!=='masterData'||D.teamLocks?.[team]!==false)return;
   modal('<h2>'+at('ફાઇલ અપલોડ કરો','फ़ाइल अपलोड करें','Upload file')+'</h2><p>'+esc(D.batchName||'PAW 29')+' · '+tn(team)+' · '+(callingDataGroup==='india'?'India':'🌍 International')+
     '</p><label>Excel (.xlsx) / CSV<input id="callingGroupFile" type="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label><details><summary>'+
     at('ફાઇલ ફોર્મેટ','फ़ाइल फ़ॉर्मैट','File format')+'</summary><p class="small"><code>Sr No, Name, Mo. number'+(callingDataGroup==='international'?', country':'')+''+(team==='during'?',email,kind':'')+
@@ -735,7 +736,7 @@ function validateCallingUploadRow(row,phase,group){
  row.country=group==='india'?'India':country;
  return '';
 }
-async function uploadCallingGroup(){if(!owner()||previewRole)return;const input=$('callingGroupFile'),button=$('callingUploadButton'),file=input?.files[0];if(!file||file.size>8*1024*1024){toast('Choose an Excel (.xlsx) or CSV file up to 8 MB.');return}if(!button||button.disabled)return;button.disabled=true;input.disabled=true;const batch=activeBatch,phase=team,group=callingDataGroup;const sameScope=()=>batch===activeBatch&&phase===team&&group===callingDataGroup;try{const extension=file.name.split('.').pop().toLowerCase();if(!['xlsx','csv'].includes(extension))throw Error('Choose an Excel (.xlsx) or CSV file.');const rows=extension==='xlsx'?await (await import('/spreadsheet-reader.js')).readCallingWorkbook(file):parseCSV(await file.text()).map(row=>({...row,
+async function uploadCallingGroup(){if(!owner()||previewRole||D.teamLocks?.[team]!==false)return;const input=$('callingGroupFile'),button=$('callingUploadButton'),file=input?.files[0];if(!file||file.size>8*1024*1024){toast('Choose an Excel (.xlsx) or CSV file up to 8 MB.');return}if(!button||button.disabled)return;button.disabled=true;input.disabled=true;const batch=activeBatch,phase=team,group=callingDataGroup;const sameScope=()=>batch===activeBatch&&phase===team&&group===callingDataGroup;try{const extension=file.name.split('.').pop().toLowerCase();if(!['xlsx','csv'].includes(extension))throw Error('Choose an Excel (.xlsx) or CSV file.');const rows=extension==='xlsx'?await (await import('/spreadsheet-reader.js')).readCallingWorkbook(file):parseCSV(await file.text()).map(row=>({...row,
   phone:row.phone||row['mo. number']||row['mo number']||row.number,
   sr_no:row.sr_no||row['sr no']||row['sr. no']||row['sr no.']||row['sr. no.'],
 }));if(!sameScope())throw Error('The selected batch, team or region changed. Reopen Upload file.');if(!rows.length||rows.length>50000)throw Error('Use a file with 1 to 50,000 rows.');
@@ -747,7 +748,8 @@ rows.forEach((row,index)=>{
 });
 if(!accepted.length)throw Error('No valid rows. Sr No '+rejected[0].serial+': '+rejected[0].issue);
 let receipt;
-if(team==='mission'){const importId='owner-'+crypto.randomUUID(),request=async b=>{const r=await fetch('/api/master/action',{method:'POST',headers:{'Content-Type':'application/json','X-Paw-Batch':batch},body:JSON.stringify({action:'upload',importId,...b})}),x=await r.json();if(!r.ok)throw Error(x.error);return x};await request({uploadAction:'init',expectedRows:accepted.length});for(let i=0;i<accepted.length;i+=500){await request({uploadAction:'chunk',chunkIndex:i/500,rows:accepted.slice(i,i+500).map(r=>({sourceRow:r.sourceRow,sourceSr:r.sourceSr,originalName:r.name,nameEn:r.name,phone:r.phone,country:r.country,region:r.region}))});if($('callingUploadStatus'))$('callingUploadStatus').textContent=Math.min(i+500,accepted.length)+' / '+accepted.length}receipt=(await request({uploadAction:'complete'})).import}else{for(let i=0;i<accepted.length;i+=1000){if(!sameScope())throw Error('The selection changed during upload. Review the rows already saved.');if(!await save('import',{team:'during',rows:accepted.slice(i,i+1000),allowNoChanges:true}))return}}if($('callingGroupFile')===input)$('modal').close();await load();
+const importId='owner-'+crypto.randomUUID();
+if(phase==='mission'){const request=async b=>{const r=await fetch('/api/master/action',{method:'POST',headers:{'Content-Type':'application/json','X-Paw-Batch':batch},body:JSON.stringify({action:'upload',importId,fileName:file.name,...b})}),x=await r.json();if(!r.ok)throw Error(x.error);return x};await request({uploadAction:'init',expectedRows:accepted.length});for(let i=0;i<accepted.length;i+=500){await request({uploadAction:'chunk',chunkIndex:i/500,rows:accepted.slice(i,i+500).map(r=>({sourceRow:r.sourceRow,sourceSr:r.sourceSr,originalName:r.name,nameEn:r.name,phone:r.phone,country:r.country,region:r.region}))});if($('callingUploadStatus'))$('callingUploadStatus').textContent=Math.min(i+500,accepted.length)+' / '+accepted.length}receipt=(await request({uploadAction:'complete'})).import}else{for(let i=0;i<accepted.length;i+=1000){if(!sameScope())throw Error('The selection changed during upload. Review the rows already saved.');if(!await save('import',{team:'during',importId,fileName:file.name,rows:accepted.slice(i,i+1000),allowNoChanges:true}))return}}if($('callingGroupFile')===input)$('modal').close();await load();
 const duplicates=receipt?receipt.received-receipt.stored:0;
 if(duplicates||rejected.length||receipt?.nameReview||receipt?.phoneReview){
  const details=rejected.length?'<details><summary>'+rejected.length+' '+at('રો છોડવામાં આવી','पंक्तियां छोड़ी गईं','rows skipped')+'</summary><ul>'+rejected.slice(0,50).map(row=>'<li>Sr No '+esc(row.serial)+' · '+esc(row.issue)+'</li>').join('')+'</ul>'+(rejected.length>50?'<p>Showing the first 50 skipped rows.</p>':'')+'</details>':'';

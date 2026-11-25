@@ -311,7 +311,7 @@ if(!masterNameCompletion)masterNameCompletion=fetch('/api/master/action',{method
  .then(response=>{if(!response.ok)masterNameCompletion=null}).catch(()=>{masterNameCompletion=null});
 await masterNameCompletion;
 if(sequence!==masterReadSequence||view!=='masterData'||team!=='mission')return;
-const r=await fetch('/api/master/list?page='+masterPage+'&q='+encodeURIComponent(masterQuery)+'&filter='+encodeURIComponent(masterFilter)+'&region='+callingDataGroup,{headers:{'X-Paw-Batch':activeBatch}}),x=await r.json();if(!r.ok)throw Error(x.error);if(sequence!==masterReadSequence||view!=='masterData'||!$('masterRows'))return;masterView=x;D.masterSummary=x.summary;if(liveData)liveData.masterSummary=x.summary;if($('masterPoolCounters'))$('masterPoolCounters').innerHTML=masterPoolCounters(x.summary);$('masterRows').innerHTML=renderMasterRows(x)}catch(e){if(sequence===masterReadSequence&&$('masterRows'))$('masterRows').innerHTML='<p>'+at('ડેટા લોડ થઈ શક્યો નથી.','डेटा लोड नहीं हुआ।','Could not load data.')+'</p><button class="ghost" onclick="loadMasterList()">↻ Retry</button>'}}
+const r=await fetch('/api/master/list?page='+masterPage+'&q='+encodeURIComponent(masterQuery)+'&filter='+encodeURIComponent(masterFilter)+'&region='+callingDataGroup,{headers:{'X-Paw-Batch':activeBatch}}),x=await r.json();if(!r.ok)throw Error(x.error);if(sequence!==masterReadSequence||view!=='masterData'||!$('masterRows'))return;masterView=x;D.masterSummary=x.summary;if(liveData)liveData.masterSummary=x.summary;if($('masterPoolCounters'))$('masterPoolCounters').innerHTML=masterPoolCounters(x.summary);$('masterRows').innerHTML=renderMasterRows(x);if($('callingImportList'))$('callingImportList').innerHTML=callingImportList(x.imports)}catch(e){if(sequence===masterReadSequence&&$('masterRows'))$('masterRows').innerHTML='<p>'+at('ડેટા લોડ થઈ શક્યો નથી.','डेटा लोड नहीं हुआ।','Could not load data.')+'</p><button class="ghost" onclick="loadMasterList()">↻ Retry</button>'}}
 function renderMasterRows(x){return '<p class="small">'+x.total+' '+at('રેકોર્ડ','रिकॉर्ड','records')+' · '+at('પાનું','पृष्ठ','Page')+' '+(x.page+1)+' / '+Math.max(1,Math.ceil(x.total/x.pageSize))+'</p>'+(x.rows.length?'<div class="tablewrap"><table><thead><tr>'+['Sr. No.','Full Name','Mobile No.','Country',at('ફાળવણી','आवंटन','Allocation'),'Member','Leader','Batch','Assigned (IST)','Call Remark',''].map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+x.rows.map(p=>'<tr><td>'+esc(p.source_sr||p.source_row-1)+'</td><td>'+esc(lang==='en'?(p.name_en||p.original_name):p.original_name)+(p.name_review?'<br><span class="pill tone-amber">'+at('English spelling ચકાસો','English spelling जांचें','Verify English spelling')+'</span>':'')+'</td><td>'+esc(p.phone_display)+(p.phone_review?'<br><span class="pill tone-rose">'+at('નંબર ચકાસો','नंबर जांचें','Verify number')+'</span>':'')+'</td><td>'+esc(p.country)+'</td><td>'+esc(p.member_id?at('ફાળવેલો','आवंटित','Assigned'):p.batch_id?at('પહેલાં ફાળવેલો','पहले आवंटित','Previously allocated'):p.phone_review?at('ચકાસણી બાકી','जांच बाकी','Review required'):at('બાકી','बाकी','Unassigned'))+'</td><td>'+esc(p.member_name||'—')+'</td><td>'+esc(p.leader_name||'—')+'</td><td>'+esc(p.batch_name||'—')+'</td><td>'+esc(p.assigned_at?new Date(p.assigned_at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}):'—')+'</td><td>'+esc(p.call_status?tr(p.call_status):'—')+'</td><td><button class="ghost" onclick="reviewMasterPerson(\''+encodeURIComponent(p.id)+'\')">'+at('જુઓ / ચકાસો','देखें / जांचें','View / review')+'</button></td></tr>').join('')+'</tbody></table></div>':'<p>'+at('આ પસંદગીમાં ડેટા નથી.','इस चयन में डेटा नहीं है।','No records match this filter.')+'</p>')+'<div class="toolbar" style="justify-content:flex-end"><button class="ghost" '+(x.page<=0?'disabled':'')+' onclick="masterPage--;loadMasterList()">←</button><button class="ghost" '+((x.page+1)*x.pageSize>=x.total?'disabled':'')+' onclick="masterPage++;loadMasterList()">→</button></div>'+(x.imports?.[0]?'<p class="small">Google Sheet · '+esc(x.imports[0].source_tab)+' · '+esc(x.imports[0].status)+' · <a href="'+esc(x.imports[0].source_url)+'" target="_blank" rel="noopener">Source ↗</a></p>':'')}
 async function masterAction(body){if(!owner()||previewRole){toast('Owner login required.');return false}try{const r=await fetch('/api/master/action',{method:'POST',headers:{'Content-Type':'application/json','X-Paw-Batch':activeBatch},body:JSON.stringify(body)}),x=await r.json();if(!r.ok)throw Error(x.error);toast(x.message||'Saved.');$('modal').close();await load();return true}catch(e){toast(e.message);return false}}
 function allocateMasterForm(){openLeaderAllocation('master')}
@@ -326,10 +326,41 @@ function adminContacts(){let c=adminCallingRows();$('app').innerHTML=allocationL
 function myCallFilter(c,filter){if(!filter)return true;if(filter==='called')return Number(c.calls)>0;if(filter==='uncalled')return !Number(c.calls);return c.status===filter}
 function myCallRows(){return D.contacts.filter(c=>c.member===(D.me.role==='member'?D.me.id:deskMember)&&c.team===team&&accessTeams().includes(c.team)&&(c.name+' '+(c.phone||'')).toLowerCase().includes(query.toLowerCase())&&myCallFilter(c,statusFilter))}
 let deskMember='',headDeskLeader='',headDeskScope='';
+function callingImportList(files){
+ if(!files?.length)return '';
+ return '<section class="card"><h2>'+at('અપલોડ કરેલી ફાઇલો','अपलोड की गई फ़ाइलें','Uploaded calling files')+'</h2><ul>'+
+  files.map(file=>{
+   const id=encodeURIComponent(file.id).replace(/'/g,'%27');
+   return '<li><div class="toolbar"><span><strong>'+esc(file.name||file.source_tab||file.id)+'</strong> · '+Number(file.count??file.stored??0)+' '+at('રેકોર્ડ','रिकॉर्ड','records')+
+    ' · '+esc(new Date(file.at||file.started_at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}))+(file.status==='uploading'?' · '+at('અધૂરો Upload','अधूरा अपलोड','Incomplete upload'):'')+'</span>'+
+    '<button class="ghost" type="button" onclick="confirmCallingImportDelete(\''+id+'\')">'+at('Import ડિલીટ કરો','इंपोर्ट हटाएँ','Delete import')+'</button></div></li>';
+  }).join('')+'</ul></section>';
+}
+function confirmCallingImportDelete(encoded){
+ if(!owner()||previewRole||view!=='masterData')return;
+ const id=decodeURIComponent(encoded),phase=team,batch=activeBatch;
+ const file=(phase==='mission'?masterView?.imports:D.callingImports)?.find(file=>file.id===id);
+ if(!file)return;
+ modal('<h2>'+at('Import કાયમ માટે ડિલીટ કરશો?','इंपोर्ट हमेशा के लिए हटाएँ?','Permanently delete import?')+'</h2><p><strong>'+esc(file.name||file.source_tab||file.id)+'</strong></p>'+
+  '<p>'+at('આ ફાઇલથી ઉમેરાયેલા રેકોર્ડ, ફાળવણી અને તેમની નોંધો કાઢી નાખવામાં આવશે.','इस फ़ाइल से जोड़े गए रिकॉर्ड, आवंटन और उनके नोट हट जाएँगे।','Records added by this file, their assignments and their notes will be removed.')+'</p>'+
+  '<form id="deleteCallingImport"><label>'+at('ખાતરી માટે DELETE લખો','पुष्टि के लिए DELETE लिखें','Type DELETE to confirm')+
+  '<input name="confirmation" required autocomplete="off"></label><button type="submit">'+at('Import ડિલીટ કરો','इंपोर्ट हटाएँ','Delete import')+'</button></form>');
+ $('deleteCallingImport').onsubmit=async event=>{
+  event.preventDefault();
+  if(batch!==activeBatch||phase!==team){toast('The selected batch or team changed. Reopen this import.');return}
+  const button=event.target.querySelector('button'),confirmation=new FormData(event.target).get('confirmation');
+  if(confirmation!=='DELETE'){toast('Type DELETE to confirm.');return}
+  button.disabled=true;
+  try{
+   if(phase==='mission')await masterAction({action:'deleteImport',id,confirmation});
+   else await save('deleteDuringImport',{id,confirmation});
+  }finally{button.disabled=false}
+ };
+}
 function masterData(){
   if(!owner())return;
   const description=at('અહીં Excel અથવા CSV અપલોડ કરો. ટીમને ડેટા આપવા Data Allocation ખોલો.','यहाँ Excel या CSV अपलोड करें। टीम को डेटा देने के लिए Data Allocation खोलें।','Upload an Excel or CSV file here. Use Data Allocation to assign records to the team.');
-  $('app').innerHTML='<p class="muted">'+description+'</p>'+callingDataActions(true)+(team==='mission'&&!previewRole?masterCallingPanel():'');
+  $('app').innerHTML='<p class="muted">'+description+'</p>'+callingDataActions(true)+(!previewRole?(team==='mission'?'<div id="callingImportList"></div>'+masterCallingPanel():callingImportList(D.callingImports)):'');
   if(team==='mission')loadMasterList();
 }
 function contacts(){

@@ -103,3 +103,19 @@ assert.equal(afterRollover.available,nextState.masterSummary.available-1);
 // A late allocation to an earlier batch must not pull a record back from the newer batch.
 assert.equal((await request('owner','master/action',{action:'allocate',member:candidate.member_id,count:1})).status,200);
 assert.equal(db.prepare('SELECT batch_id FROM master_assignments WHERE master_id=?').get(candidate.master_id).batch_id,nextId);
+
+const fileUpload=(importId,fileName,uploadAction,rest={})=>request('owner','master/action',{action:'upload',importId,fileName,uploadAction,...rest});
+await request('owner','action',{action:'teamLock',team:'mission',locked:true});
+assert.equal((await fileUpload('owner-file-test-a','one.xlsx','init',{expectedRows:1})).status,403);
+await request('owner','action',{action:'teamLock',team:'mission',locked:false});
+for(const [id,name,phone] of [['owner-file-test-a','one.xlsx','8987654341'],['owner-file-test-b','two.xlsx','8987654342']]){
+ assert.equal((await fileUpload(id,name,'init',{expectedRows:1})).status,200);
+ assert.equal((await fileUpload(id,name,'chunk',{chunkIndex:0,rows:[{sourceRow:2,nameEn:'File contact',originalName:'File contact',phone}]})).status,200);
+ assert.equal((await fileUpload(id,name,'complete')).status,200);
+}
+const importedFile=(await request('owner','master/list')).imports.find(file=>file.id==='owner-file-test-a');
+assert.equal(importedFile.source_tab,'one.xlsx');
+assert.equal((await request('owner','master/action',{action:'deleteImport',id:importedFile.id,confirmation:'no'})).status,400);
+assert.equal((await request('owner','master/action',{action:'deleteImport',id:importedFile.id,confirmation:'DELETE'})).status,200);
+assert.equal((await request('owner','master/list?q=8987654341')).total,0);
+assert.equal((await request('owner','master/list?q=8987654342')).total,1);
