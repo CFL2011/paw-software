@@ -54,3 +54,32 @@ const c={D:{me:{role:'member',id:'m'},users:[{id:'m',name:'Old Member',role:'mem
 
 // No batch menu or duplicate batch label in the calling desk or member view.
 {const c={D:{me:{role:'owner'},batchName:'PAW 30'},view:'desk',owner:()=>true};vm.createContext(c);vm.runInContext(page.match(/<script>([\s\S]*?)<\/script>/)[1].split('\n').find(l=>l.startsWith('function batchToolbar(')),c);assert.equal(c.batchToolbar(),'');c.view='overview';c.D.me.role='member';assert.equal(c.batchToolbar(),'');}
+
+// The Head opens a sheet by choosing a leader and then one of that leader's members.
+{
+ const script=page.match(/<script>([\s\S]*?)<\/script>/)[1],app={};
+ const users=[
+  {id:'l1',name:'Leader One',role:'leader'},
+  {id:'l2',name:'Leader Two',role:'leader'},
+  {id:'m1',name:'Member One',role:'member',leader:'l1'},
+  {id:'m2',name:'Member Two',role:'member',leader:'l2'},
+ ].map(user=>({...user,active:true,team:'mission'}));
+ const c=vm.createContext({D:{me:{id:'h',role:'head'},users},team:'mission',activeBatch:'main',
+  $:()=>app,at:(_g,_h,e)=>e,esc:String,query:'',statusFilter:'',
+  callingSheetHeader:()=>'<b>HEAD SHEET</b>',isInteractiveCallingTrial:()=>false,
+  deskUnassignTools:()=>'',myCallRows:()=>[],memberCallTable:()=>''});
+ vm.runInContext("let deskMember='',headDeskLeader='',headDeskScope='';"+script.slice(script.indexOf('function callingDesk(){'),script.indexOf('function refreshTable()')),c);
+ c.callingDesk();
+ assert.match(app.innerHTML,/Calling desk leader/);
+ assert.doesNotMatch(app.innerHTML,/Calling desk member|HEAD SHEET/);
+ vm.runInContext("headDeskLeader='l1';callingDesk()",c);
+ assert.match(app.innerHTML,/Member One/);
+ assert.doesNotMatch(app.innerHTML,/Member Two|HEAD SHEET/);
+ vm.runInContext("deskMember='m1';callingDesk()",c);
+ assert.match(app.innerHTML,/HEAD SHEET/);
+ vm.runInContext("headDeskLeader='l2';callingDesk()",c);
+ assert.match(app.innerHTML,/Member Two/);
+ assert.doesNotMatch(app.innerHTML,/Member One|HEAD SHEET/);
+ vm.runInContext("team='during';callingDesk()",c);
+ assert.doesNotMatch(app.innerHTML,/Calling desk member|HEAD SHEET/);
+}
