@@ -886,12 +886,12 @@ async function checkAssignedSheet(){if(!await resumeTeamJoin())showMemberLogin()
 
 function showOwnerLogin(){
  authShell('Owner Login','<form id="ownerLoginForm"><label>Email<input type="email" name="email" autocomplete="username" required maxlength="254"></label>'+
-  '<label>'+at('પાસવર્ડ','पासवर्ड','Password')+'<input type="password" name="password" autocomplete="current-password" required maxlength="128"></label>'+
+  '<label>'+at('પાસવર્ડ','पासवर्ड','Password')+'<input id="ownerSignInPassword" type="password" name="password" autocomplete="current-password" required maxlength="128"></label><button class="ghost" type="button" aria-controls="ownerSignInPassword" onclick="togglePasswordVisibility(\'ownerSignInPassword\',this)">'+at('બતાવો','दिखाएँ','Show')+'</button>'+
   '<p id="ownerLoginError" role="alert"></p><button type="submit">'+at('લૉગિન કરો','लॉगिन करें','Sign in')+'</button></form>');
  $('identity').innerHTML='';
  $('ownerLoginForm').onsubmit=async event=>{
   event.preventDefault();
-  const form=event.currentTarget,fields=new FormData(form),button=form.querySelector('button'),message=$('ownerLoginError');
+  const form=event.currentTarget,fields=new FormData(form),button=form.querySelector('button[type="submit"]'),message=$('ownerLoginError');
   button.disabled=true;message.textContent='';
   try{
    const response=await fetch('/api/owner-auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(fields))});
@@ -916,12 +916,13 @@ function setOwnerLoginPassword(encoded){
  if(!owner()||previewRole)return;
  const email=decodeURIComponent(encoded);
  modal('<h2>'+at('Owner પાસવર્ડ સેટ કરો','Owner पासवर्ड सेट करें','Set owner password')+'</h2><p>'+esc(email)+'</p>'+
-  '<form id="ownerPasswordSetup"><label>'+at('નવો પાસવર્ડ','नया पासवर्ड','New password')+'<input name="password" type="password" required minlength="16" maxlength="128" autocomplete="new-password"></label>'+
+  '<form id="ownerPasswordSetup"><label>'+at('નવો પાસવર્ડ','नया पासवर्ड','New password')+'<input id="ownerNewPassword" name="password" type="password" required minlength="16" maxlength="128" autocomplete="new-password"></label>'+
+  '<div class="toolbar"><button class="ghost" type="button" aria-controls="ownerNewPassword" onclick="togglePasswordVisibility(\'ownerNewPassword\',this)">'+at('બતાવો','दिखाएँ','Show')+'</button><button class="ghost" type="button" aria-controls="ownerNewPassword" onclick="copyPasswordField(\'ownerNewPassword\')">'+at('કૉપી કરો','कॉपी करें','Copy')+'</button></div>'+
   '<label>'+at('નવો પાસવર્ડ ફરી લખો','नया पासवर्ड फिर दर्ज करें','Confirm new password')+'<input name="confirmation" type="password" required minlength="16" maxlength="128" autocomplete="new-password"></label>'+
   '<p class="small">'+at('ઓછામાં ઓછા 16 અક્ષર. Save કરવાથી આ ઈમેલનાં ચાલુ Owner sessions બંધ થશે.','कम से कम 16 अक्षर। सेव करने पर इस ईमेल के सक्रिय Owner sessions बंद होंगे।','Use at least 16 characters. Saving signs out active password sessions for this email.')+'</p><button type="submit">Save password</button></form>');
  $('ownerPasswordSetup').onsubmit=async event=>{
   event.preventDefault();
-  const form=event.currentTarget,fields=new FormData(form),password=fields.get('password'),button=form.querySelector('button');
+  const form=event.currentTarget,fields=new FormData(form),password=fields.get('password'),button=form.querySelector('button[type="submit"]');
   if(password!==fields.get('confirmation')){toast('The two passwords must match.');return}
   button.disabled=true;
   try{
