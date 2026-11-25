@@ -13,7 +13,7 @@ const modules = [
   ['resolveMemberSession,memberAuthPublic,memberAccountsOwner,memberAuthBootstrap,memberLogoutResponse,createBatchPassword,liveMemberBatch,accountForMember', 'member-auth'],
   ['ocrAssets', 'ocr-assets'],
   ['addTeamRoster', 'team-roster'],
-  ['masterIngest,masterOwnerApi,masterSummary,masterManagedContacts,masterLedger,persistMasterChanges', 'master'],
+  ['masterIngest,masterOwnerApi,masterSummary,masterManagedContacts,masterLedger,persistMasterChanges,missionNumberUsage', 'master'],
   ['CFL_SOURCES,readCflCache,refreshCflCache,cflEventBoard', 'events'],
   ['spreadsheetAssets', 'spreadsheet-assets'],
   ['chartAssets', 'chart-assets'],
