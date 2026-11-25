@@ -10,7 +10,15 @@ assert.equal((await post('head',{action:'user',user:secondHead})).status,403);
 assert.equal((await post('owner',{action:'user',user:secondHead})).status,200);
 const current=JSON.parse(db.prepare('SELECT value FROM app_state WHERE id=?').get('main').value);
 assert.deepEqual(current.users.filter(u=>u.role==='head'&&u.active&&(u.team==='mission'||u.team==='both')).map(u=>u.name),[...stored.users.filter(u=>u.role==='head'&&u.active&&(u.team==='mission'||u.team==='both')).map(u=>u.name),'Mission Head Two']);
-for(const path of ['/ocr/tesseract.min.js','/ocr/worker.min.js','/ocr/tesseract-core-lstm.wasm.js','/ocr/eng.traineddata.gz']){const r=await worker.fetch(new Request('https://paw.test'+path),env);assert.equal(r.status,200);assert((await r.arrayBuffer()).byteLength>1000)}
+for (const file of ['tesseract.min.js','worker.min.js','tesseract-core-lstm.wasm.js','eng.traineddata.gz']) {
+ const r=await worker.fetch(new Request('https://paw.test/ocr/v2/'+file),env);
+ assert.equal(r.status,200);
+ assert.equal(r.headers.get('Content-Encoding'),null);
+ const bytes=Buffer.from(await r.arrayBuffer());
+ assert(bytes.length>1000);
+ if(file.endsWith('.js'))new vm.Script(bytes.toString('utf8'));
+ else assert.deepEqual([...bytes.subarray(0,2)],[0x1f,0x8b]);
+}
 console.log('Passed: owner-only atomic bulk roster, idempotent duplicates, manual role/leader mapping, country groups, English names, two-column screenshot parsing and self-hosted OCR assets.');
 // The saved view reads the same persistent users for image and manual creation.
 {
