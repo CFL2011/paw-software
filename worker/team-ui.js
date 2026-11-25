@@ -214,7 +214,7 @@ function bindMemberResetCopy(result,loginUrl,directLogin){
   }
  };
 }
-async function openMemberAccount(id){
+async function openMemberAccount(id,changeLogin=false){
  if(!owner()||previewRole)return;
  const member=D.users.find(x=>x.id===id&&['member','leader','head'].includes(x.role)&&x.active);
  if(!member)return;
@@ -225,30 +225,30 @@ async function openMemberAccount(id){
   const response=await fetch('/api/member-accounts',{headers}),data=await response.json();
   if(!response.ok){toast(data.error);return}
   const account=data.accounts.find(x=>x.member_id===id);
-  const email=(member.role==='member'?member.email||account?.email:account?.email||member.email)||'';
+  const email=account?.email||member.email||'';
   modal('<h2>'+role[member.role]+' Login · '+esc(member.name)+'</h2><p>'+esc(D.batchName||'PAW 29')+(member.leader?' · '+esc(user(member.leader)):'')+'</p>'+
-   '<form id="memberAccountForm"><label>Email <input name="email" type="email" required autocomplete="off" value="'+esc(email)+'"></label>'+
-   '<p class="small">'+(account?
-    at('નવો પાસવર્ડ જોવા Reset password દબાવો.','नया पासवर्ड देखने के लिए Reset password दबाएँ।','Reset password to generate and view a new password.'):
-    at('Login બનાવ્યા પછી પાસવર્ડ અહીં દેખાશે.','लॉगिन बनाने के बाद पासवर्ड यहाँ दिखेगा।','The password appears after you create the login.'))+'</p>'+
-   ((account||(directLogin&&member.role==='member'&&member.email))?'<button type="button" class="ghost" onclick="saveAccountEmail(\''+esc(id)+'\')">'+at('Email સાચવો','Email सेव करें','Save email')+'</button> ':'')+
-   '<button type="submit">'+(account?at('પાસવર્ડ રીસેટ કરો','पासवर्ड रीसेट करें','Reset password'):at('Login બનાવો','Login बनाएं','Create login'))+'</button></form>'+
-   (account?'<p><button class="ghost" onclick="disableMemberAccount(\''+esc(account.id)+'\')">'+at('આ Login બંધ કરો','यह Login बंद करें','Disable this login')+'</button></p>':''));
+   '<form id="memberAccountForm"><label>Email <input name="email" type="email" required maxlength="254" autocomplete="off" value="'+esc(email)+'" '+(account&&!changeLogin?'readonly':'')+'></label>'+
+   (directLogin?'<label>'+at('નવો પાસવર્ડ (વૈકલ્પિક)','नया पासवर्ड (वैकल्पिक)','New password (optional)')+'<input name="ownerPassword" type="password" minlength="12" maxlength="128" autocomplete="new-password"></label>':'')+
+   '<p class="small">'+(!account||changeLogin?
+    at('પાસવર્ડ ખાલી રાખશો તો નવો પાસવર્ડ આપમેળે બનશે.','पासवर्ड खाली छोड़ने पर नया पासवर्ड बनेगा।','Leave the password blank to generate a new one.') :
+    at('પાસવર્ડ ખાલી રાખશો તો હાલનો પાસવર્ડ ચાલુ રહેશે.','पासवर्ड खाली छोड़ने पर मौजूदा पासवर्ड चलता रहेगा।','Leave the password blank to keep the current password.'))+'</p>'+
+   '<div class="toolbar"><button type="submit">'+at('સાચવો','सेव करें','Save')+'</button>'+
+   (account&&!changeLogin?'<button type="button" class="ghost" onclick="openMemberAccount(\''+esc(id)+'\',true)">'+at('Login ID બદલો','लॉगिन आईडी बदलें','Change login ID')+'</button>':'')+'</div></form>'+
+   (changeLogin&&member.role==='member'?'<p><button class="ghost" onclick="transfer(\''+esc(id)+'\')">'+at('બીજા ICL Memberને શીટ આપો','दूसरे ICL Member को शीट दें','Transfer sheet to another ICL Member')+'</button></p>':''));
   $('memberAccountForm').onsubmit=async e=>{
    e.preventDefault();
-   const email=new FormData(e.target).get('email').trim().toLowerCase(),button=e.target.querySelector('button[type="submit"]');
-   if(directLogin&&member.role==='member'&&member.email&&email!==member.email.trim().toLowerCase()){
-    toast(at('પહેલા Login ઈમેલ સાચવો.','पहले लॉगिन ईमेल सेव करें।','Save the login email first.'));return;
-   }
+   const fields=new FormData(e.target),email=fields.get('email').trim().toLowerCase(),ownerPassword=fields.get('ownerPassword')||undefined;
+   const button=e.target.querySelector('button[type="submit"]');
    button.disabled=true;
    try{
     const response=await fetch('/api/member-accounts',{method:'POST',headers:{...headers,'Content-Type':'application/json'},
-     body:JSON.stringify({action:account?'reset':'create',memberId:id,email})}),result=await response.json();
+     body:JSON.stringify({action:'save',memberId:id,email,ownerPassword})}),result=await response.json();
     if(!response.ok){toast(result.error);return}
+    if(result.unchanged){$('modal').close();toast(at('સાચવ્યું','सेव हो गया','Saved'));return}
     const details='<p>'+esc(result.memberName)+'</p><p>Email: <b>'+esc(result.email)+'</b></p><p><a href="'+esc(loginUrl)+'">'+at('લૉગિન લિંક','लॉगिन लिंक','Login link')+'</a></p>';
     if(result.linkedExisting){
      modal('<h2>'+at('Email આ રોલ સાથે જોડાઈ','ईमेल इस भूमिका से जुड़ गई','Email linked to this role')+'</h2>'+details+
-      '<p>'+at('હાલનો પાસવર્ડ કામ કરશે. નવો પાસવર્ડ જોઈએ તો Reset password કરો.','मौजूदा पासवर्ड काम करेगा। नया पासवर्ड चाहिए तो Reset password करें।','The current password works. Use Reset password if a new one is needed.')+'</p>');return;
+      '<p>'+at('હાલનો પાસવર્ડ કામ કરશે.','मौजूदा पासवर्ड काम करेगा।','The current password works.')+'</p>');return;
     }
     const passwordLabel=directLogin?at('પાસવર્ડ','पासवर्ड','Password'):at('શરૂઆતનો પાસવર્ડ','शुरुआती पासवर्ड','Temporary password');
     modal('<h2>'+at('Login તૈયાર','लॉगिन तैयार','Login is ready')+'</h2>'+details+
@@ -259,7 +259,6 @@ async function openMemberAccount(id){
   };
  }catch{toast('Connection failed. Please retry.')}
 }
-async function disableMemberAccount(id){const r=await fetch('/api/member-accounts',{method:'POST',headers:{'Content-Type':'application/json','X-Paw-Batch':activeBatch},body:JSON.stringify({action:'disable',id})}),x=await r.json();if(!r.ok){toast(x.error);return}$('modal').close();toast(at('Login બંધ કર્યું.','Login बंद किया।','Login disabled.'))}
 function navPurpose(v){const map={overview:['Owner / Head / Leader','Owner / Head / Leader','Owner / Head / Leader'],masterData:['ફાઇલ અપલોડ','फ़ाइल अपलोड','Upload files'],contacts:['ટીમને ફાળવણી','टीम को आवंटन','Assign to team'],desk:['Member: Calls · Head/Leader: View','Member: Calls · Head/Leader: View','Member calls · Head/Leader view'],members:['Head → Leader → Member','Head → Leader → Member','Head → Leader → Member'],workshop:['ફક્ત Owner · Files અને Assignment Setup','सिर्फ Owner · Files और Assignment Setup','Owner only · Files and assignment setup'],connections:['ફક્ત Owner · Import / Export','सिर्फ Owner · Import / Export','Owner only · Import / Export'],assignmentSetup:['Participants માટે વ્યક્તિગત Link','Participants के लिए निजी Link','Personal links for participants'],guide:['તમારી જવાબદારી મુજબ મદદ','आपकी भूमिका अनुसार मदद','Help for your role'],events:['Owner / ICL Head · PAW પહેલાં ૧ મહિનો','Owner / ICL Head · PAW से १ माह पहले','Owner / ICL Head · one month before PAW'],history:['ફક્ત Owner · જૂની નોંધો','सिर्फ Owner · पुराने रिकॉर्ड','Owner only · audit history']};return map[v]?at(...map[v]):''}
 function teamFlowHome(){const users=D.users.filter(u=>u.active&&(u.team===team||u.team==='both')),heads=D.callingHeads||users.filter(x=>x.role==='head'),leaders=users.filter(u=>u.role==='leader'),members=users.filter(u=>u.role==='member');$('app').innerHTML='<section class="card"><h2>'+at('ટીમનો Flow','टीम का Flow','Team flow')+'</h2>'+emailRosterPanel()+users.filter(x=>x.role==='incharge').map(x=>'<p>PAW Incharge: <b>'+esc(x.name)+'</b>'+(owner()?' <button class="ghost" onclick="editUser(\''+esc(x.id)+'\')">Edit</button>':'')+'</p>').join('')+'<p>'+tn(team)+' · '+esc(D.batchName||'PAW 29')+'</p><div style="background:#e8f3ef;border:1px solid #9bbfb2;border-radius:10px;padding:16px;text-align:center"><b>ICL Head</b>'+heads.map(h=>'<p>'+esc(h.name)+(owner()?' <button class="ghost" onclick="editUser(\''+esc(h.id)+'\')">Edit</button> <button class="ghost" onclick="openMemberAccount(\''+esc(h.id)+'\')">Login</button>':'')+'</p>').join('')+'<small>'+at('બધા Leaders અને Membersની પ્રગતિ / Overview','सभी Leaders और Members की प्रगति / Overview','Overview and progress of leaders and members')+'</small></div><p style="text-align:center">↓</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px">'+leaders.map(l=>'<section style="border:1px solid #b9cada;border-radius:10px;overflow:hidden"><header style="background:#e8eff9;padding:14px"><b>ICL Leader: '+esc(l.name)+'</b><p class="small">'+at('ફક્ત પોતાની ટીમનું Follow-up અને Guidance','सिर्फ अपनी टीम का Follow-up और Guidance','Follow-up and guidance for this leader’s own members')+'</p>'+(owner()?'<button class="ghost" onclick="editSavedTeamPerson(\''+esc(l.id)+'\')">Edit</button> <button class="ghost" onclick="openMemberAccount(\''+esc(l.id)+'\')">Login</button> <button class="ghost" onclick="editSavedTeamPerson(null,\''+esc(l.id)+'\')">＋ Member</button>':'')+'</header><div style="padding:12px">'+members.filter(m=>m.leader===l.id).map((m,i)=>'<div style="padding:12px;border-bottom:1px solid #dde5e1"><b>'+(i+1)+'. '+esc(m.name)+'</b><div class="small">ICL Member · '+at('ફક્ત પોતાની Calling Sheet','सिर्फ अपनी Calling Sheet','Own calling sheet only')+'</div>'+(owner()?'<button class="ghost" onclick="editSavedTeamPerson(\''+esc(m.id)+'\')">Edit</button> <button class="ghost" onclick="openMemberAccount(\''+esc(m.id)+'\')">Login</button>':'')+'</div>').join('')+'</div></section>').join('')+'</div>'+(members.some(m=>!leaders.some(l=>l.id===m.leader))?'<h3>'+at('Leader નક્કી કરવાના બાકી','Leader तय करना बाकी','Leader not assigned')+'</h3>'+members.filter(m=>!leaders.some(l=>l.id===m.leader)).map(m=>'<p>'+esc(m.name)+(owner()?' <button class="ghost" onclick="editSavedTeamPerson(\''+esc(m.id)+'\')">Edit</button> <button class="ghost" onclick="editUser(\''+esc(m.id)+'\')">'+at('જવાબદારી બદલો','भूमिका बदलें','Change role')+'</button>':'')+'</p>').join(''):'')+'</section>'}
 function callingDataLockPanel(){if(!owner())return '';return '<section class="card phase-access"><h3>'+at('ટીમ ઍક્સેસ','टीम का एक्सेस','Team access')+'</h3>'+['mission','during'].map(t=>'<div class="phase-access-item"><b>'+tn(t)+'</b> · '+lockLabel(D.teamLocks?.[t])+' <button class="ghost" '+(previewRole?'disabled':'')+' onclick="changeLock(\''+t+'\','+(!D.teamLocks?.[t])+')">'+(D.teamLocks?.[t]?'Unlock':'Lock')+'</button></div>').join('')+'</section>'}
@@ -665,10 +664,6 @@ function assignmentWindowLabel(reason){const labels={'Not published':['હજી
 function eventsHome(){legacyEventsHome();if(D.events?.promotionActive===false)$('app').innerHTML='<div class="notice">'+at('Announcement Reminders શરૂ થશે: ','Announcement Reminders शुरू होंगे: ','Announcement reminders start: ')+esc(D.events.announcementStarts||'PAW date pending')+'</div>'+$('app').innerHTML}
 
 function guideDescription(key,fallback){const x={'Overview':['પોતાની જવાબદારી પ્રમાણે Registration, Calls અને ચારેય Assignmentના Done / Not done જુઓ.','अपनी जिम्मेदारी के Registration, Calls और चारों Assignment के Done / Not done देखें।'],'Data Allocation':['ફક્ત Owner: નવી Batch/ટીમ, India/International Upload, Leader → Member → Calls ફાળવણી અને Mission/During Lock–Unlock.','सिर्फ Owner: नई Batch/टीम, India/International Upload, Leader → Member → Calls आवंटन और Mission/During Lock–Unlock.'],'ICL Calling Desk':['Memberને ફક્ત પોતાની Sheet મળે. દરેક Call પછી પરિણામ અને Remark ભરવું જરૂરી છે. Done Assignment માટે Reminderની જરૂર નથી. Head અને Leader ફક્ત પોતાને સોંપાયેલું કામ જોઈ શકે.','Member को सिर्फ अपनी Sheet मिलेगी। हर Call के बाद परिणाम और Remark जरूरी हैं। Done Assignment का Reminder न दें। Head और Leader अपनी जिम्मेदारी का काम देखेंगे।'],'Team & roles':['Headની નીચે Leader અને તેમની નીચે Members છે. Memberનો Leader બદલશો તો તેનું કામ એ જ ID સાથે નવી ટીમમાં દેખાશે. દૂર કરતાં પહેલાં સોંપાયેલું કામ Transfer કરો.','Head के नीचे Leader और उनके Members हैं। Member का Leader बदलने पर काम उसी ID से नई टीम में दिखेगा। हटाने से पहले काम Transfer करें।'],'Login':['Owner અલગ ID/Password આપે છે. પહેલા Loginમાં પોતાનો નવો Password બનાવો. Resetથી જૂની Sessions બંધ થશે. Leader Tag Password નથી.','Owner अलग ID/Password देगा। पहले Login पर नया Password बनाएं। Reset से पुराने Session बंद होंगे। Leader Tag Password नहीं है।'],'Workshop Materials & Assignments':['ફક્ત Owner: ખાનગી PPT/Files, ચાર Sessionના સમય, Assignment પ્રશ્નો અને શરૂઆત/છેલ્લી તારીખ. મૂળ પ્રશ્નો ઉમેર્યા પછી જ Publish કરો.','सिर्फ Owner: निजी PPT/Files, चार Session के समय, Assignment प्रश्न और शुरू/अंत तारीख। मूल प्रश्न जोड़ने के बाद ही Publish करें।'],'Assignments':['Participantની વ્યક્તિગત Link. A1માં વિકલ્પો પસંદ કરો; A2–4માં જવાબ લખો અથવા notebookના ફોટા નાખો. સફળ Submit પછી જ Done દેખાશે.','Participant की निजी Link। A1 में विकल्प चुनें; A2–4 में उत्तर लिखें या notebook के फोटो डालें। सफल Submit के बाद Done दिखेगा।'],'Data & connections':['Registration Dashboardનું Auto-sync હજી બાકી છે. હાલમાં Master Dataમાં CSV Upload કરો. અહીં જોડાણની સ્થિતિ અને Export છે.','Registration Dashboard का Auto-sync बाकी है। फिलहाल Master Data में CSV Upload करें। यहां कनेक्शन की स्थिति और Export हैं।'],'Next PAW & reminders':['જાહેર થયેલી PAW તારીખના એક મહિના પહેલાંથી જ Announcement Reminders શરૂ થશે.','घोषित PAW तारीख से एक माह पहले ही Announcement Reminders शुरू होंगे।'],'Activity history':['ફક્ત Owner: કોણે શું બદલ્યું તેની જૂની નોંધો. અગાઉની ફાળવણી ઇતિહાસ તરીકે સચવાય છે.','सिर्फ Owner: किसने क्या बदला उसका रिकॉर्ड। पुराने आवंटन इतिहास में सुरक्षित रहते हैं।']};return x[key]?at(x[key][0],x[key][1],fallback):fallback}
-
-async function saveAccountEmail(memberId){const form=$('memberAccountForm');if(!form.reportValidity())return;const email=new FormData(form).get('email'),member=D.users.find(person=>person.id===memberId);
-if(D.sharedLoginPublic&&member?.role==='member'){await save('user',{user:{...member,email}});return}
-const r=await fetch('/api/member-accounts',{method:'POST',headers:{'Content-Type':'application/json','X-Paw-Batch':activeBatch},body:JSON.stringify({action:'email',memberId,email})}),x=await r.json();if(!r.ok){toast(x.error);return}toast(at('Email જોડાઈ. હાલનો Password એ જ છે.','Email जुड़ गई। Password वही है।','Email saved. The password is unchanged.'));$('modal').close()}
 
 async function openTeamLogin(){if(document.documentElement.dataset?.directLogin==='true'&&memberLoginScope()){showMemberLogin();return}if(document.documentElement.dataset?.directLogin!=='true'&&await resumeTeamJoin())return;try{const r=await fetch('/api/member-auth/session'),x=await r.json();if(r.ok&&x.ok){if(x.mustChange)showMemberPassword();else location.replace('/');return}}catch{}showMemberLogin()}
 let emailRosterDraft=[],emailRosterResults=[];

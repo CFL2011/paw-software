@@ -102,3 +102,29 @@ for (const role of ['head','leader']) {
  assert.equal(signedIn.status,200);
  assert.equal((await req('/api/state',null,{cookie:signedIn.cookie})).data.me.role,role);
 }
+
+const saveLogin = fields=>req('/api/member-accounts',{
+ action:'save',memberId:setupMember.id,email:changedAddress,...fields,
+},{uid:'owner',batch:nextBatch});
+assert.equal((await saveLogin({})).data.unchanged,true);
+assert.equal((await req('/api/state',null,{cookie:scopedLogin.cookie})).status,200);
+const savedPassword='Private-save-password-142';
+assert.equal((await saveLogin({ownerPassword:savedPassword})).data.temporaryPassword,savedPassword);
+const loginAs = (username,password)=>req('/api/member-auth/login',{username,password,batch:nextBatch,role:'member'});
+const updatedSession=await loginAs(changedAddress,savedPassword);
+assert.equal(updatedSession.status,200);
+const handoffEmail='handoff-member@example.test';
+assert.equal((await saveLogin({email:handoffEmail,ownerPassword:savedPassword})).status,400);
+const handoff=await saveLogin({email:handoffEmail});
+assert.equal(handoff.status,200);
+assert.equal((await req('/api/state',null,{cookie:updatedSession.cookie})).status,401);
+assert.equal((await loginAs(changedAddress,handoff.data.temporaryPassword)).status,401);
+assert.equal((await loginAs(handoffEmail,savedPassword)).status,401);
+const replacement=await loginAs(handoffEmail,handoff.data.temporaryPassword);
+assert.equal(replacement.status,200);
+const sameSheet=(await req('/api/state',null,{cookie:replacement.cookie})).data;
+assert.equal(sameSheet.me.id,setupMember.id);
+assert.equal(sameSheet.me.email,handoffEmail);
+
+const savedCreate=await req('/api/member-accounts',{action:'save',memberId:'member',email:'forbidden@example.test'},{cookie:replacement.cookie,batch:nextBatch});
+assert.equal(savedCreate.status,403);
