@@ -335,7 +335,7 @@ async function openMemberAccount(id,changeLogin=false){
   };
  }catch{toast('Connection failed. Please retry.')}
 }
-function navPurpose(v){const map={overview:['Owner / Head / Leader','Owner / Head / Leader','Owner / Head / Leader'],masterData:['ફાઇલ અપલોડ','फ़ाइल अपलोड','Upload files'],contacts:['ટીમને ફાળવણી','टीम को आवंटन','Assign to team'],desk:['Member: Calls · Head/Leader: View','Member: Calls · Head/Leader: View','Member calls · Head/Leader view'],members:['Head → Leader → Member','Head → Leader → Member','Head → Leader → Member'],workshop:['ફક્ત Owner · Files અને Assignment Setup','सिर्फ Owner · Files और Assignment Setup','Owner only · Files and assignment setup'],connections:['ફક્ત Owner · Import / Export','सिर्फ Owner · Import / Export','Owner only · Import / Export'],assignmentSetup:['Participants માટે વ્યક્તિગત Link','Participants के लिए निजी Link','Personal links for participants'],guide:['તમારી જવાબદારી મુજબ મદદ','आपकी भूमिका अनुसार मदद','Help for your role'],events:['Owner / ICL Head · PAW પહેલાં ૧ મહિનો','Owner / ICL Head · PAW से १ माह पहले','Owner / ICL Head · one month before PAW'],history:['ફક્ત Owner · જૂની નોંધો','सिर्फ Owner · पुराने रिकॉर्ड','Owner only · audit history']};return map[v]?at(...map[v]):''}
+function navPurpose(v){const map={overview:['Owner / Head / Leader','Owner / Head / Leader','Owner / Head / Leader'],masterData:['ફાઇલ અપલોડ','फ़ाइल अपलोड','Upload files'],contacts:['ટીમને ફાળવણી','टीम को आवंटन','Assign to team'],desk:['Member: Calls · Head/Leader: View','Member: Calls · Head/Leader: View','Member calls · Head/Leader view'],members:['Head → Leader → Member','Head → Leader → Member','Head → Leader → Member'],workshop:['ફક્ત Owner · Files અને Assignment Setup','सिर्फ Owner · Files और Assignment Setup','Owner only · Files and assignment setup'],connections:['ફક્ત Owner · Import / Export','सिर्फ Owner · Import / Export','Owner only · Import / Export'],assignmentSetup:['દરેક Assignmentની કાયમી લિંક','हर Assignment की स्थायी लिंक','Permanent assignment links'],guide:['તમારી જવાબદારી મુજબ મદદ','आपकी भूमिका अनुसार मदद','Help for your role'],events:['Owner / ICL Head · PAW પહેલાં ૧ મહિનો','Owner / ICL Head · PAW से १ माह पहले','Owner / ICL Head · one month before PAW'],history:['ફક્ત Owner · જૂની નોંધો','सिर्फ Owner · पुराने रिकॉर्ड','Owner only · audit history']};return map[v]?at(...map[v]):''}
 function teamFlowHome(){
  const visible=D.users.filter(u=>u.active&&(u.team===team||u.team==='both'));
  const isLeader=D.me.role==='leader';
@@ -364,8 +364,23 @@ function teamFlowHome(){
 }
 
 function callingDataLockPanel(){if(!owner())return '';return '<section class="card phase-access"><h3>'+at('ટીમ ઍક્સેસ','टीम का एक्सेस','Team access')+'</h3>'+['mission','during'].map(t=>'<div class="phase-access-item"><b>'+tn(t)+'</b> · '+lockLabel(D.teamLocks?.[t])+' <button class="ghost" '+(previewRole?'disabled':'')+' onclick="changeLock(\''+t+'\','+(!D.teamLocks?.[t])+')">'+(D.teamLocks?.[t]?'Unlock':'Lock')+'</button></div>').join('')+'</section>'}
+function sharedAssignmentLinks(){
+ const batch=activeBatch;
+ return '<section class="card"><h2>'+at('કાયમી Assignment લિંક્સ','स्थायी Assignment लिंक','Permanent assignment links')+'</h2><p class="small">'+
+  esc(D.batchName||'PAW 29')+' · '+at('દરેક Assignmentની એક જ લિંક બધા નોંધાયેલા Participants માટે શેર કરો.','हर Assignment की एक ही लिंक सभी पंजीकृत Participants को भेजें।','Share the same link for each assignment with all registered participants.')+'</p>'+
+  [1,2,3,4].map(id=>{
+   const field='sharedAssignmentLink'+id,url=location.origin+'/assignments?'+new URLSearchParams({batch,assignment:id});
+   return '<div class="toolbar"><label>Assignment '+id+'<input id="'+field+'" type="url" readonly value="'+esc(url)+'"></label>'+
+    '<button type="button" class="ghost" onclick="copySharedAssignmentLink('+id+')">'+at('લિંક કૉપી કરો','लिंक कॉपी करें','Copy link')+'</button></div>';
+  }).join('')+'</section>';
+}
+async function copySharedAssignmentLink(id){
+ const field=$('sharedAssignmentLink'+id);
+ try{await navigator.clipboard.writeText(field.value);toast(at('લિંક કૉપી થઈ.','लिंक कॉपी हुई।','Link copied.'))}
+ catch{field.focus();field.select();toast(at('પસંદ કરેલી લિંક કૉપી કરો.','चुनी हुई लिंक कॉपी करें।','Copy the selected link.'))}
+}
 function participantAssignmentLanding(){
-  $('app').innerHTML='<section class="card"><div class="sectionhead"><h2>Participant assignments</h2><button class="ghost" onclick="startAssignmentDemo()">Try assignment demo</button></div>'+
+  $('app').innerHTML=(owner()&&!previewRole?sharedAssignmentLinks():'')+'<section class="card"><div class="sectionhead"><h2>Participant assignments</h2><button class="ghost" onclick="startAssignmentDemo()">Try assignment demo</button></div>'+
     '<p class="muted">Open a During PAW participant to manage their personal link and review submissions.</p>'+
     '<label>Find participant<input id="assignmentParticipantSearch" type="search" placeholder="Name or phone" oninput="renderAssignmentParticipants(this.value)"></label>'+
     '<div id="assignmentParticipants"></div></section>';
@@ -621,7 +636,65 @@ async function reopenParticipantAssignment(id,assignment){
   }catch(error){toast(error.message||'Could not reopen assignment.')}
 }
 async function draftDb(op,key,value){return new Promise(resolve=>{if(!globalThis.indexedDB){resolve(null);return}const open=indexedDB.open('paw-participant-drafts',1);open.onupgradeneeded=()=>open.result.createObjectStore('drafts');open.onerror=()=>resolve(null);open.onsuccess=()=>{const db=open.result,tx=db.transaction('drafts',op==='get'?'readonly':'readwrite'),store=tx.objectStore('drafts'),r=op==='get'?store.get(key):op==='delete'?store.delete(key):store.put(value,key);r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>resolve(null);tx.oncomplete=()=>db.close()}})}
-async function participantPortal(){participantKey=new URLSearchParams((location.hash||'').replace(/^#/, '')).get('key')||'';authShell(at('તમારા PAW Assignments','आपके PAW Assignments','Your PAW assignments'),'<p id="participantMessage"></p>');if(!participantKey){$('participantMessage').textContent=at('તમારા ICL Member પાસેથી પોતાની Assignment Link લો.','अपने ICL Member से अपनी Assignment Link लें।','Ask your ICL member for your personal assignment link.');return}participantCacheKey=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(participantKey)))).map(x=>x.toString(16).padStart(2,'0')).join('');try{const r=await fetch('/api/participant-state',{headers:{Authorization:'Bearer '+participantKey}}),x=await r.json();if(!r.ok){$('participantMessage').textContent=x.error;return}participantData=x;await draftDb('put',participantCacheKey+':state',x);renderParticipantPortal()}catch{participantData=await draftDb('get',participantCacheKey+':state');if(participantData){renderParticipantPortal();toast(at('Network નથી. સાચવેલો Draft જોઈ શકો છો; Submit માટે જોડાણ જોઈએ.','Network नहीं है। Draft देख सकते हैं; Submit के लिए कनेक्शन चाहिए।','Offline: your draft is available. Reconnect before submitting.'))}else $('participantMessage').textContent='Connection failed. Please retry when online.'}}
+let sharedEntrySession=null;
+function showSharedAssignmentEntry(batch,id,message=''){
+ const label=(h,e)=>lang==='hi'?h:e;
+ authShell('Assignment '+id,
+  '<p>'+label('PAW में दर्ज किया गया नाम, मोबाइल नंबर और ईमेल भरें।','Enter the name, mobile number and email you used to register for PAW.')+'</p>'+
+  '<form id="sharedEntryForm"><label>'+label('पूरा नाम','Full name')+'<input name="name" autocomplete="name" required maxlength="100"></label>'+
+  '<label>'+label('पंजीकृत मोबाइल नंबर','Registered mobile number')+'<input type="tel" name="phone" autocomplete="tel" required maxlength="35"></label>'+
+  '<label>'+label('पंजीकृत ईमेल','Registered email')+'<input type="email" name="email" autocomplete="email" required maxlength="254"></label>'+
+  '<p id="sharedEntryMessage" role="alert">'+esc(message)+'</p><button type="submit">'+label('आगे बढ़ें','Continue')+'</button></form>');
+ $('sharedEntryForm').onsubmit=async event=>{
+  event.preventDefault();
+  const form=event.currentTarget,button=form.querySelector('button'),status=$('sharedEntryMessage');
+  button.disabled=true;status.textContent='';
+  try{
+   const response=await fetch('/api/participant-verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({batch,assignment:id,...Object.fromEntries(new FormData(form))})});
+   const result=await response.json();
+   if(!response.ok){
+    status.textContent=lang==='hi'&&[400,403].includes(response.status)?
+     'नाम, मोबाइल नंबर और ईमेल पंजीकरण से मेल खाने चाहिए। विवरण जांचें या अपने ICL Member से संपर्क करें।':result.error;
+    return;
+   }
+   sharedEntrySession={batch,id,token:result.token,draftKey:result.draftKey};
+   await participantPortal(true);
+  }catch{status.textContent=label('कनेक्शन नहीं मिला। फिर कोशिश करें।','Connection failed. Please try again.')}
+  finally{button.disabled=false}
+ };
+}
+async function participantPortal(openAfter=false){
+ const hash=new URLSearchParams((location.hash||'').replace(/^#/,'')),params=new URLSearchParams(location.search||'');
+ const batch=params.get('batch'),id=Number(params.get('assignment')),sharedLink=!!batch&&[1,2,3,4].includes(id);
+ participantKey=hash.get('key')||'';
+ if(!participantKey&&sharedLink){
+  if(sharedEntrySession?.batch!==batch||sharedEntrySession.id!==id){showSharedAssignmentEntry(batch,id);return}
+  participantKey=sharedEntrySession.token;
+ }
+ authShell(at('તમારા PAW Assignments','आपके PAW Assignments','Your PAW assignments'),'<p id="participantMessage"></p>');
+ if(!participantKey){
+  $('participantMessage').textContent=at('તમારા ICL Member પાસેથી Assignment લિંક લો.','अपने ICL Member से Assignment लिंक लें।','Ask your ICL Member for the assignment link.');
+  return;
+ }
+ participantCacheKey=sharedLink?sharedEntrySession?.draftKey: null;
+ if(!participantCacheKey)participantCacheKey=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(participantKey)))).map(x=>x.toString(16).padStart(2,'0')).join('');
+ try{
+  const response=await fetch('/api/participant-state',{headers:{Authorization:'Bearer '+participantKey}}),result=await response.json();
+  if(!response.ok){
+   if(sharedLink&&[401,403,404].includes(response.status)){sharedEntrySession=null;showSharedAssignmentEntry(batch,id,result.error);return}
+   $('participantMessage').textContent=result.error;return;
+  }
+  participantData=result;
+  if(!sharedLink)await draftDb('put',participantCacheKey+':state',result);
+  if(openAfter&&result.assignments[0]?.window.open&&!result.assignments[0].done)await openParticipantAssignment(id);
+  else renderParticipantPortal();
+ }catch{
+  participantData=sharedLink?null:await draftDb('get',participantCacheKey+':state');
+  if(participantData){renderParticipantPortal();toast(at('Network નથી. સાચવેલો Draft જોઈ શકો છો.','Network नहीं है। Draft देख सकते हैं।','Offline: your draft is available.'))}
+  else if(sharedLink){sharedEntrySession=null;showSharedAssignmentEntry(batch,id,'Connection failed. Please try again.')}
+  else $('participantMessage').textContent='Connection failed. Please retry when online.';
+ }
+}
 function renderParticipantPortal(){if(participantSending)return;authShell(at('તમારા PAW Assignments','आपके PAW Assignments','Your PAW assignments'),(assignmentDemo?'<p>Demo · Sample data only</p><button class="ghost" onclick="exitAssignmentDemo()">Exit demo</button> <button class="ghost" onclick="showAssignmentDemoResult()">See staff views</button>':'')+'<p><b>'+esc(participantData.participant.name)+'</b> · '+esc(participantData.batchName)+'</p>'+participantData.assignments.map(a=>'<section class="card" style="margin:14px 0"><h3>Assignment '+a.id+' · '+(a.done?'Done':'Not done')+'</h3><p>'+esc(assignmentWindowLabel(a.window.reason))+'</p>'+(a.closesAt?'<p class="small">End: '+esc(new Date(a.closesAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}))+' IST</p>':'')+'<button '+(!a.window.open?'disabled':'')+' onclick="openParticipantAssignment('+a.id+')">'+at('Assignment ખોલો','Assignment खोलें','Open assignment')+'</button></section>').join(''))}
 let participantAnswerMode='type',participantSending=false;
 function participantLanguages(assignment){return assignmentLanguages(assignment.id).filter(language=>assignment.content[language]?.questions?.length)}

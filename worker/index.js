@@ -67,7 +67,7 @@ async function purgeArchivedBatch(env,root,batchId,revision,actor,confirmation){
    record_json=json_set('{}','$.calls',CASE WHEN COALESCE(json_extract(record_json,'$.calls'),0)>0 OR COALESCE(json_extract(record_json,'$.lastCallAt'),'')<>'' OR EXISTS(
     SELECT 1 FROM json_each(json_extract(record_json,'$.callLog')) WHERE json_extract(value,'$.placed') IS NOT 0) THEN 1 ELSE 0 END,
     '$.earlierBatchIds',json_extract(record_json,'$.earlierBatchIds')) WHERE batch_id=?`,batchId),
-  ...['master_allocation_log','staff_roster_receipts','batch_team_passwords','batch_join_requests','team_join_sessions','participant_links','assignment_settings','assignment_submissions','assignment_submission_history','workshop_files']
+  ...['master_allocation_log','staff_roster_receipts','batch_team_passwords','batch_join_requests','team_join_sessions','participant_links','assignment_entry_sessions','assignment_settings','assignment_submissions','assignment_submission_history','workshop_files']
    .map(table=>cleanup('DELETE FROM '+table+' WHERE batch_id=?',batchId)),
  ];
  const queueId='batch-file-cleanup:'+batchId;
@@ -103,7 +103,7 @@ async function deleteDuringImport(env,root,batch,batchId,revision,actor,body){
  root.masterWriteToken=token;
  const guard="EXISTS(SELECT 1 FROM app_state WHERE id='main' AND revision=? AND json_extract(value,'$.masterWriteToken')=?)";
  const writes=[env.DB.prepare("UPDATE app_state SET value=?,revision=revision+1 WHERE id='main' AND revision=?").bind(JSON.stringify(root),revision),
-  ...['participant_links','assignment_submissions','assignment_submission_history','workshop_files'].map(table=>
+  ...['participant_links','assignment_entry_sessions','assignment_submissions','assignment_submission_history','workshop_files'].map(table=>
    env.DB.prepare('DELETE FROM '+table+' WHERE batch_id=? AND contact_id IN(SELECT value FROM json_each(?)) AND '+guard).bind(batchId,jsonIds,revision+1,token)),
  ];
  if(keys.length)writes.push(env.DB.prepare('INSERT INTO app_state(id,value,revision) SELECT ?,?,0 WHERE '+guard).bind(queueId,JSON.stringify(keys),revision+1,token));
