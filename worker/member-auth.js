@@ -162,3 +162,67 @@ async function latestJoinBatch(env){
  if(!row&&id!=='main')authFail('The live batch team password has not been set.',403);
  return row;
 }
+
+const OWNER_COOKIE='__Host-paw_owner';
+const ownerCookie=(token,age)=>OWNER_COOKIE+'='+token+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age='+age;
+const ownerToken=req=>(req.headers.get('Cookie')||'').split(';').map(value=>value.trim()).find(value=>value.startsWith(OWNER_COOKIE+'='))?.slice(OWNER_COOKIE.length+1);
+const ownerEmailKey=value=>String(value||'').trim().toLowerCase();
+
+export async function resolveOwnerSession(req,env){
+ const token=ownerToken(req);
+ if(!env.DB||!token||!/^[-_a-zA-Z0-9]{43}$/.test(token))return null;
+ return await env.DB.prepare(`SELECT s.email FROM owner_sessions s JOIN owner_credentials c
+  ON c.email=s.email AND c.salt=s.credential_salt WHERE s.token_hash=? AND s.expires_at>?`)
+  .bind(await digest('owner:'+token),Math.floor(Date.now()/1000)).first();
+}
+export async function ownerPasswordAuth(req,env,canSetPassword){
+ try{
+  const url=new URL(req.url);
+  if(req.method!=='POST')authFail('Method not allowed',405);
+  if(req.headers.get('Origin')!==url.origin)authFail('Invalid origin',403);
+  if(!env.DB)authFail('Database unavailable',503);
+  if(url.pathname==='/api/owner-auth/logout'){
+   const token=ownerToken(req);
+   if(token)await env.DB.prepare('DELETE FROM owner_sessions WHERE token_hash=?').bind(await digest('owner:'+token)).run();
+   return authJson({ok:true},200,{'Set-Cookie':ownerCookie('',0)});
+  }
+  if(!['/api/owner-auth/login','/api/owner-auth/setup'].includes(url.pathname))authFail('Not found',404);
+  if(Number(req.headers.get('Content-Length'))>4096)authFail('Request too large',413);
+  if(url.pathname.endsWith('/setup')&&!canSetPassword)authFail('Owner only',403);
+  const body=await req.json(),email=ownerEmailKey(body.email),password=String(body.password||'');
+  const validEmail=email.length<=254&&/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email);
+  if(url.pathname.endsWith('/setup')){
+   if(!validEmail||!canSetPassword(email))authFail('Choose an approved owner email.',403);
+   if(password.length<16||password.length>128)authFail('Use a password of 16–128 characters.');
+   const salt=randomToken(),hash=await hashPassword(password,salt);
+   await env.DB.batch([
+    env.DB.prepare(`INSERT INTO owner_credentials(email,password_hash,salt) VALUES(?,?,?)
+     ON CONFLICT(email) DO UPDATE SET password_hash=excluded.password_hash,salt=excluded.salt`).bind(email,hash,salt),
+    env.DB.prepare('DELETE FROM owner_sessions WHERE email=?').bind(email),
+   ]);
+   return authJson({ok:true});
+  }
+  const invalid='Invalid owner email or password.';
+  if(!validEmail||password.length<16||password.length>128)authFail(invalid,401);
+  const keys=(await rateKey(req,email)).map(key=>key.replace(':',':owner:'));
+  await checkRate(env,keys);
+  const credential=await env.DB.prepare('SELECT * FROM owner_credentials WHERE email=?').bind(email).first();
+  const candidate=await hashPassword(password,credential?.salt||'owner-invalid-account-placeholder');
+  if(!credential||!equal(candidate,credential.password_hash)){await failedRate(env,keys);authFail(invalid,401)}
+  const {root}=await readRoot(env),primary=root.users.find(user=>user.id===root.owner);
+  const allowed=[primary?.email,...(root.ownerEmails||[]).map(owner=>owner.email),...String(env.PAW_OWNER_EMAILS||'').split(',')].some(address=>ownerEmailKey(address)===email);
+  if(!allowed){await failedRate(env,keys);authFail(invalid,401)}
+  const token=randomToken(),now=Math.floor(Date.now()/1000),age=8*3600;
+  const result=await env.DB.prepare(`INSERT INTO owner_sessions(token_hash,email,credential_salt,expires_at)
+   SELECT ?,email,salt,? FROM owner_credentials WHERE email=? AND salt=?`)
+   .bind(await digest('owner:'+token),now+age,email,credential.salt).run();
+  if(!result.meta.changes)authFail('Sign in again with the latest password.',401);
+  await env.DB.batch([
+   env.DB.prepare('DELETE FROM member_auth_limits WHERE key=?').bind(keys[1]),
+   env.DB.prepare('DELETE FROM owner_sessions WHERE expires_at<=?').bind(now),
+  ]);
+  return authJson({ok:true},200,{'Set-Cookie':ownerCookie(token,age)});
+ }catch(error){
+  return authJson({error:error.status?error.message:'Owner login could not be completed.'},error.status||500);
+ }
+}

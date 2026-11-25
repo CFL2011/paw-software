@@ -884,12 +884,64 @@ function showSheetNotAllotted(){D=null;authShell(at('હજી Sheet ફાળ�
 async function resumeTeamJoin(){try{const r=await fetch('/api/member-auth/join-status'),x=await r.json();if(!r.ok)return false;if(x.linked){location.replace('/');return true}if(x.pending)showSheetNotAllotted();else showTeamJoinProfile(x.email);return true}catch{return false}}
 async function checkAssignedSheet(){if(!await resumeTeamJoin())showMemberLogin()}
 
+function showOwnerLogin(){
+ authShell('Owner Login','<form id="ownerLoginForm"><label>Email<input type="email" name="email" autocomplete="username" required maxlength="254"></label>'+
+  '<label>'+at('પાસવર્ડ','पासवर्ड','Password')+'<input type="password" name="password" autocomplete="current-password" required maxlength="128"></label>'+
+  '<p id="ownerLoginError" role="alert"></p><button type="submit">'+at('લૉગિન કરો','लॉगिन करें','Sign in')+'</button></form>');
+ $('identity').innerHTML='';
+ $('ownerLoginForm').onsubmit=async event=>{
+  event.preventDefault();
+  const form=event.currentTarget,fields=new FormData(form),button=form.querySelector('button'),message=$('ownerLoginError');
+  button.disabled=true;message.textContent='';
+  try{
+   const response=await fetch('/api/owner-auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(fields))});
+   const result=await response.json();
+   if(!response.ok){message.textContent=result.error;return}
+   if(result.ok){
+    const logout=await fetch('/api/member-auth/logout',{method:'POST'});
+    if(!logout.ok)throw Error('Unable to clear the staff session');
+    location.replace('/');
+   }
+  }catch{message.textContent='Could not sign in. Please try again.'}finally{button.disabled=false}
+ };
+}
+async function logoutOwner(){
+ try{
+  const response=await fetch('/api/owner-auth/logout',{method:'POST'});
+  if(!response.ok)throw Error('Logout failed');
+  location.replace('/owner-login');
+ }catch{toast('Could not sign out. Please try again.')}
+}
+function setOwnerLoginPassword(encoded){
+ if(!owner()||previewRole)return;
+ const email=decodeURIComponent(encoded);
+ modal('<h2>'+at('Owner પાસવર્ડ સેટ કરો','Owner पासवर्ड सेट करें','Set owner password')+'</h2><p>'+esc(email)+'</p>'+
+  '<form id="ownerPasswordSetup"><label>'+at('નવો પાસવર્ડ','नया पासवर्ड','New password')+'<input name="password" type="password" required minlength="16" maxlength="128" autocomplete="new-password"></label>'+
+  '<label>'+at('નવો પાસવર્ડ ફરી લખો','नया पासवर्ड फिर दर्ज करें','Confirm new password')+'<input name="confirmation" type="password" required minlength="16" maxlength="128" autocomplete="new-password"></label>'+
+  '<p class="small">'+at('ઓછામાં ઓછા 16 અક્ષર. Save કરવાથી આ ઈમેલનાં ચાલુ Owner sessions બંધ થશે.','कम से कम 16 अक्षर। सेव करने पर इस ईमेल के सक्रिय Owner sessions बंद होंगे।','Use at least 16 characters. Saving signs out active password sessions for this email.')+'</p><button type="submit">Save password</button></form>');
+ $('ownerPasswordSetup').onsubmit=async event=>{
+  event.preventDefault();
+  const form=event.currentTarget,fields=new FormData(form),password=fields.get('password'),button=form.querySelector('button');
+  if(password!==fields.get('confirmation')){toast('The two passwords must match.');return}
+  button.disabled=true;
+  try{
+   const response=await fetch('/api/owner-auth/setup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password})});
+   const result=await response.json();
+   if(!response.ok){toast(result.error);return}
+   $('modal').close();
+   toast('Owner password saved.');
+   if(D.auth?.kind==='owner-password'&&D.me.email===email)location.replace('/owner-login');
+  }catch{toast('Could not save the password. Please try again.')}finally{button.disabled=false}
+ };
+}
 function ownerAccessSettings(){
  if(!owner()||previewRole)return;
  const owners=D.ownerEmails||[];
  $('app').innerHTML='<section class="card"><h2>'+at('Owner ઈમેલ','Owner ईमेल','Owner emails')+'</h2><ul>'+
-  owners.map(account=>'<li><b>'+esc(account.name)+'</b> · '+esc(account.email)+(account.primary?' · '+at('મુખ્ય Owner','मुख्य Owner','Primary owner'):'')+'</li>').join('')+
-  '</ul>'+(D.canManageOwners?'<p class="small">'+at('નવા Ownerને સાઇટની ઍક્સેસ પણ આપવી પડે. તેઓ આ જ ઈમેલથી સાઇન ઇન કરશે.','नए Owner को साइट का एक्सेस भी दें। वे इसी ईमेल से साइन इन करेंगे।','The new owner also needs site access and signs in with this email.')+'</p><form id="addOwnerForm"><label>'+at('નામ','नाम','Name')+'<input required name="name" maxlength="100"></label><label>'+at('Owner ઈમેલ','Owner ईमेल','Owner email')+'<input type="email" required name="email" maxlength="254"></label><button>'+at('Owner ઉમેરો','Owner जोड़ें','Add owner')+'</button></form>':'')+'</section>';
+  owners.map(account=>'<li><b>'+esc(account.name)+'</b> · '+esc(account.email)+(account.primary?' · '+at('મુખ્ય Owner','मुख्य Owner','Primary owner'):'')+
+   ((D.canManageOwners||D.me.email?.toLowerCase()===account.email)&&account.email?' <button type="button" class="ghost" onclick="setOwnerLoginPassword(\''+encodeURIComponent(account.email).replace(/'/g,'%27')+'\')">'+
+    at('પાસવર્ડ સેટ કરો','पासवर्ड सेट करें','Set password')+'</button>':'')+'</li>').join('')+
+  '</ul><p><a href="/owner-login" target="_blank" rel="noopener">'+at('Owner Login લિંક ખોલો','Owner Login लिंक खोलें','Open Owner Login')+'</a></p>'+(D.canManageOwners?'<form id="addOwnerForm"><label>'+at('નામ','नाम','Name')+'<input required name="name" maxlength="100"></label><label>'+at('Owner ઈમેલ','Owner ईमेल','Owner email')+'<input type="email" required name="email" maxlength="254"></label><button>'+at('Owner ઉમેરો','Owner जोड़ें','Add owner')+'</button></form>':'')+'</section>';
  if(D.canManageOwners)$('addOwnerForm').onsubmit=async event=>{
   event.preventDefault();
   const form=event.currentTarget,fields=new FormData(form),button=form.querySelector('button');
