@@ -161,6 +161,31 @@ th { background: #f0f2f7; color: var(--ink); }
 }
 .desk-next-call { display:block; width:fit-content; max-width:100%; margin:6px 0; padding:4px 8px; border-radius:7px; background:#fff3d2; color:#5d430b; font-size:.8rem; line-height:1.4; }
 .member-desk .desk-status .desk-next-call { flex:0 1 auto; margin:0; }
+  .roles-page { display: grid; gap: 18px; }
+  .roles-hero { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 16px; padding: clamp(18px, 4vw, 32px); border-radius: 14px; background: #30236b; color: #fff; }
+  .roles-hero p { margin: 0 0 6px; color: #ede9ff; }
+  .roles-hero h2 { margin: 0; font-size: clamp(1.45rem, 4vw, 2rem); color: inherit; }
+  .roles-counts { display: flex; gap: 8px; flex-wrap: wrap; }
+  .roles-counts span { padding: 8px 12px; border-radius: 8px; background: #4c3a8a; font-size: .9rem; }
+  .roles-heads { padding: 16px 20px; border-radius: 12px; border: 1px solid #9fd1c2; background: #e7f5f1; color: #174e42; }
+  .roles-heads h3 { margin: 0 0 8px; font-size: .95rem; }
+  .roles-heads p, .roles-heads ul { margin: 0; padding: 0; }
+  .roles-heads ul { display: flex; gap: 8px; flex-wrap: wrap; list-style: none; }
+  .roles-heads li { background: #fff; border: 1px solid #afd7cd; border-radius: 7px; padding: 5px 10px; font-weight: 650; }
+  .roles-leaders { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 320px),1fr)); gap: 16px; }
+  .roles-leader { min-width: 0; align-self: start; border: 1px solid #cdd9ed; background: #fff; border-radius: 12px; overflow: hidden; }
+  .roles-leader-title { padding: 15px 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; background: #eaf0ff; color: #243d76; }
+  .roles-leader-title p, .roles-leader-title h3 { margin: 0; color: inherit; }
+  .roles-leader-title p, .roles-leader-title span { font-size: .85rem; }
+  .roles-leader-title span { border: 1px solid #bcccfa; background: #fff; border-radius: 7px; padding: 4px 7px; }
+  .roles-unassigned .roles-leader-title { background: #fff2d8; color: #67430c; }
+  .roles-member-list { margin: 0; padding: 0 14px; list-style: none; }
+  .roles-member-list li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 0; }
+  .roles-member-list li + li { border-top: 1px solid var(--line); }
+  .roles-member-list strong { flex: 1 1 7rem; font-size: .95rem; }
+  .roles-avatar { display: grid; place-items: center; flex: 0 0 32px; height: 32px; border-radius: 50%; background: #eee9fc; color: #493184; font-weight: 700; font-size: .75rem; }
+  .roles-empty { margin: 0; padding: 15px; }
+  .roles-page h3, .roles-page li { overflow-wrap: anywhere; }
 </style><aside aria-label="PAW Team Hub Pro"><div class="app-navigation"><div class="brand"><strong>PAW</strong> Team Hub Pro</div><button type="button" class="nav-toggle" id="navToggle" aria-controls="nav" aria-expanded="false">Menu</button></div><div id="navigationLanguage"></div><div class="mobile-owner-nav" id="mobileOwnerNav" role="navigation" aria-label="Owner shortcuts"></div><nav class="nav is-collapsed" id="nav" aria-label="Main navigation"></nav><div class="asidefoot">Coach For Life</div></aside><main><header><div><div class="mobilebrand">PAW · TEAM HUB</div><h1 id="title">કામનો સારાંશ</h1></div><div class="identity" id="identity">જોડાઈ રહ્યું છે…</div></header><div id="controls"></div><div id="teams" class="teams"></div><div id="app"><div class="card">ડેટા લોડ થઈ રહ્યો છે…</div></div><footer>PAW Team Hub · બધા સમય Asia/Kolkata પ્રમાણે · ફક્ત સોંપાયેલું કામ જ દેખાશે</footer></main><dialog id="modal"></dialog><div id="toast" role="status"></div><script src="/charts.js"></script><script>const navToggle = document.getElementById('navToggle');
 if (navToggle?.addEventListener) {
   const setNavigation = open => {

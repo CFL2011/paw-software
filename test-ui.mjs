@@ -83,3 +83,30 @@ const c={D:{me:{role:'member',id:'m'},users:[{id:'m',name:'Old Member',role:'mem
  vm.runInContext("team='during';callingDesk()",c);
  assert.doesNotMatch(app.innerHTML,/Calling desk member|HEAD SHEET/);
 }
+
+// Team & roles presents the current phase and the correct hierarchy for each staff role.
+{
+ const script=page.match(/<script>([\s\S]*?)<\/script>/)[1],app={};
+ const users=[
+  {id:'h',name:'Current Head',role:'head',team:'both'},
+  {id:'other-head',name:'Other Phase Head',role:'head',team:'during'},
+  {id:'l1',name:'Leader One',role:'leader',team:'mission'},
+  {id:'l2',name:'Leader Two',role:'leader',team:'mission'},
+  {id:'m1',name:'Member One',role:'member',leader:'l1',team:'mission'},
+  {id:'m2',name:'Member Two',role:'member',leader:'l2',team:'mission'},
+ ].map(user=>({...user,active:true}));
+ const c=vm.createContext({D:{me:users[0],users,batchName:'PAW 30'},team:'mission',
+  $:()=>app,at:(_g,_h,e)=>e,esc:String,tn:()=> 'Mission PAW Calling Team'});
+ vm.runInContext(script.slice(script.indexOf('function teamFlowHome(){'),script.indexOf('function callingDataLockPanel()')),c);
+ c.teamFlowHome();
+ assert.match(app.innerHTML,/Current Head/);
+ assert.match(app.innerHTML,/Leader One/);
+ assert.match(app.innerHTML,/Leader Two/);
+ assert.match(app.innerHTML,/Member Two/);
+ assert.doesNotMatch(app.innerHTML,/Other Phase Head/);
+ c.D.me=users[2];
+ c.teamFlowHome();
+ assert.match(app.innerHTML,/My team/);
+ assert.match(app.innerHTML,/Member One/);
+ assert.doesNotMatch(app.innerHTML,/Leader Two|Member Two|Other Phase Head|onclick/);
+}
