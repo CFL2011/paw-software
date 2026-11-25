@@ -85,12 +85,21 @@ const nextInternational=nextState.users.find(member=>member.role==='member'&&mem
 assert(nextInternational);
 assert.equal((await request('owner','master/action',{action:'allocate',member:nextInternational.id,count:1},nextId)).status,400);
 assert.equal(nextState.masterSummary.batchAllocated,0);
-assert.equal(nextState.masterSummary.available,summary.available);
-// An uncalled record can return to the same batch, but cannot be reused in the next batch.
-const used=db.prepare("SELECT master_id,member_id FROM master_assignments WHERE batch_id='main' AND length(member_id)>0 AND json_extract(record_json,'$.calls')=0 LIMIT 1").get();
-assert.equal((await request('owner','action',{action:'unassign',member:used.member_id,phase:'mission',ids:['master-'+used.master_id]})).status,200);
+assert(nextState.masterSummary.available>summary.available);
+assert.equal(nextState.masterSummary.used,summary.used);
+const candidate=db.prepare(`SELECT a.master_id,a.member_id FROM master_assignments a JOIN master_people p ON p.id=a.master_id
+ WHERE a.batch_id='main' AND length(a.member_id)>0 AND p.region='india' AND json_extract(a.record_json,'$.calls')=0
+ ORDER BY p.source_row,p.id LIMIT 1`).get();
+assert(candidate);
 const nextIndia=nextState.users.find(member=>member.role==='member'&&member.team==='mission'&&member.region==='india'&&member.active);
 assert.equal((await request('owner','master/action',{action:'allocate',member:nextIndia.id,count:1},nextId)).status,200);
-assert.equal(db.prepare('SELECT batch_id FROM master_assignments WHERE master_id=?').get(used.master_id).batch_id,'main');
-assert.equal((await request('owner','master/action',{action:'allocate',member:used.member_id,count:1})).status,200);
-assert.equal(db.prepare('SELECT member_id FROM master_assignments WHERE master_id=?').get(used.master_id).member_id,used.member_id);
+assert.equal(db.prepare('SELECT batch_id FROM master_assignments WHERE master_id=?').get(candidate.master_id).batch_id,nextId);
+assert(!(await request('owner')).contacts.some(c=>c.masterId===candidate.master_id));
+assert.equal((await request('owner')).masterSummary.batchAllocated,summary.batchAllocated);
+const afterRollover=(await request('owner','state',undefined,nextId)).masterSummary;
+assert.equal(afterRollover.batchAllocated,1);
+assert.equal(afterRollover.used,summary.used);
+assert.equal(afterRollover.available,nextState.masterSummary.available-1);
+// A late allocation to an earlier batch must not pull a record back from the newer batch.
+assert.equal((await request('owner','master/action',{action:'allocate',member:candidate.member_id,count:1})).status,200);
+assert.equal(db.prepare('SELECT batch_id FROM master_assignments WHERE master_id=?').get(candidate.master_id).batch_id,nextId);

@@ -300,8 +300,8 @@ function masterPoolCounters(s){
   at('કૉલ થયેલા','कॉल किए गए','Called')+': <b>'+Number(s.batchCalled||0)+'</b></div>'+
   '<p class="small">'+at('આખું Master Pool','पूरा Master Pool','Entire master pool')+' · '+
   at('કુલ','कुल','Total')+': <b>'+Number(s.total||0)+'</b> · '+
-  at('પહેલાં ફાળવેલા','पहले आवंटित','Previously allocated')+': <b>'+Number(s.used||0)+'</b> · '+
-  at('નવા નંબર બાકી','नए नंबर बाकी','Fresh numbers remaining')+': <b>'+Number(s.available||0)+'</b> · '+
+  at('વપરાયેલા (કૉલ થયેલા)','इस्तेमाल हुए (कॉल किए गए)','Used (called)')+': <b>'+Number(s.used||0)+'</b> · '+
+  at('આ Batch માટે ઉપલબ્ધ નંબર','इस बैच के लिए उपलब्ध नंबर','Numbers available for this batch')+': <b>'+Number(s.available||0)+'</b> · '+
   at('ફોન ચકાસવાના','फोन जांचें','Phone review')+': <b>'+Number(s.phoneReview||0)+'</b> · '+
   at('નામ ચકાસવાનાં','नाम जांचें','Name review')+': <b>'+Number(s.nameReview||0)+'</b></p>';
 }

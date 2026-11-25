@@ -46,7 +46,7 @@ async function purgeArchivedBatch(env,root,batchId,revision,actor,confirmation){
  if(confirmation!==name)fail('Type the exact batch name to confirm permanent deletion.');
  const keys=(await env.DB.prepare('SELECT object_key FROM workshop_files WHERE batch_id=?').bind(batchId).all()).results.map(row=>row.object_key);
  if(keys.length&&!env.FILES)fail('File storage is unavailable. Try again before deleting this batch.',503);
- root.retiredMissionNumbers=missionNumberUsage({contacts:batch.contacts,retiredMissionNumbers:root.retiredMissionNumbers});
+ root.calledRetiredMissionNumbers=missionNumberUsage({contacts:batch.contacts,calledRetiredMissionNumbers:root.calledRetiredMissionNumbers},true);
  delete root.batches[batchId];
  if(root.memberLiveBatch===batchId)root.memberLiveBatch=null;
  if(root.allocationHistory)root.allocationHistory=root.allocationHistory.filter(entry=>entry.batchId!==batchId);
@@ -63,7 +63,10 @@ async function purgeArchivedBatch(env,root,batchId,revision,actor,confirmation){
    WHERE a.batch_id=? AND EXISTS(SELECT 1 FROM staff_account_memberships m WHERE m.account_id=a.id)`,batchId),
   cleanup('DELETE FROM member_sessions WHERE account_id IN(SELECT id FROM member_accounts WHERE batch_id=?)',batchId),
   cleanup('DELETE FROM member_accounts WHERE batch_id=?',batchId),
-  cleanup(`UPDATE master_assignments SET member_id='',member_name='',leader_name='',assigned_by='',record_json='{}' WHERE batch_id=?`,batchId),
+  cleanup(`UPDATE master_assignments SET member_id='',member_name='',leader_name='',assigned_by='',
+   record_json=json_set('{}','$.calls',CASE WHEN COALESCE(json_extract(record_json,'$.calls'),0)>0 OR COALESCE(json_extract(record_json,'$.lastCallAt'),'')<>'' OR EXISTS(
+    SELECT 1 FROM json_each(json_extract(record_json,'$.callLog')) WHERE json_extract(value,'$.placed') IS NOT 0) THEN 1 ELSE 0 END,
+    '$.earlierBatchIds',json_extract(record_json,'$.earlierBatchIds')) WHERE batch_id=?`,batchId),
   ...['master_allocation_log','staff_roster_receipts','batch_team_passwords','batch_join_requests','team_join_sessions','participant_links','assignment_settings','assignment_submissions','assignment_submission_history','workshop_files']
    .map(table=>cleanup('DELETE FROM '+table+' WHERE batch_id=?',batchId)),
  ];
