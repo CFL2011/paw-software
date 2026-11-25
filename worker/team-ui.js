@@ -784,13 +784,27 @@ function callingDataActions(upload){
       (team==='mission'&&D.masterSummary?.total>0?'<button class="ghost" onclick="trialMemberDesk()">'+at('Member Viewનો Trial','Member View का Trial','Try member view')+'</button>':'')
     )+'</section>';
 }
+function callingUploadFormat(phase,group){
+ const international=group==='international',during=phase==='during';
+ const columns=['Sr No','Name','Mo. number',...(international?['country']:[]),...(during?['email','kind']:[])];
+ const example=['1','Sample Participant',international?'+1 202 555 0100':'9000000000',
+  ...(international?['United States']:[]),...(during?['participant@example.com','first']:[])];
+ return '<section class="notice" aria-label="'+at('ફાઇલનું ફોર્મેટ','फ़ाइल का फ़ॉर्मैट','File format')+'"><strong>'+
+  at('ફાઇલની પહેલી પંક્તિમાં આ કૉલમ રાખો','फ़ाइल की पहली पंक्ति में ये कॉलम रखें','Use these headers in the first row')+'</strong>'+
+  '<div class="tablewrap"><table><thead><tr>'+columns.map(value=>'<th scope="col">'+esc(value)+'</th>').join('')+
+  '</tr></thead><tbody><tr>'+example.map(value=>'<td>'+esc(value)+'</td>').join('')+'</tr></tbody></table></div>'+
+  '<p class="small">'+at('ઉપરની પંક્તિ ઉદાહરણ છે. Excel હોય તો ડેટા પહેલી worksheetમાં રાખો. Sr No વૈકલ્પિક છે.','ऊपर की पंक्ति उदाहरण है। Excel में डेटा पहली worksheet में रखें। Sr No वैकल्पिक है।','The row above is an example. For Excel, put the data on the first worksheet. Sr No is optional.')+'</p>'+
+  '<p class="small">'+(international?
+   at('દરેક પંક્તિમાં દેશનું નામ અને country code સાથેનો મોબાઇલ નંબર આપો. આ હાલમાં સ્વીકારાતું સ્વરૂપ છે.','हर पंक्ति में देश का नाम और country code वाला मोबाइल नंबर दें। यह अभी स्वीकार किया जाने वाला फ़ॉर्मैट है।','Include the country name and the mobile number with its country code on every row. This is the currently supported format.'):
+   at('India માટે 10 અંકનો મોબાઇલ નંબર આપો.','India के लिए 10 अंकों का मोबाइल नंबर दें।','For India, use a 10-digit mobile number.'))+'</p>'+
+  (during?'<p class="small">'+at('kindમાં પહેલી વાર માટે first અથવા ફરી આવતા માટે repeater લખો. Assignment લિંકથી પ્રવેશ માટે નોંધણીનું એ જ નામ, નંબર અને ઈમેલ આપો.','kind में पहली बार के लिए first या दोबारा आने वालों के लिए repeater लिखें। Assignment लिंक के लिए पंजीकरण वाला नाम, नंबर और ईमेल दें।','Use first or repeater in kind. For assignment access, include the exact registration name, phone number and email.')+'</p>':'')+'</section>';
+}
 function openCallingUpload(){
-  if(!owner()||previewRole||view!=='masterData'||D.teamLocks?.[team]!==false)return;
-  modal('<h2>'+at('ફાઇલ અપલોડ કરો','फ़ाइल अपलोड करें','Upload file')+'</h2><p>'+esc(D.batchName||'PAW 29')+' · '+tn(team)+' · '+(callingDataGroup==='india'?'India':'🌍 International')+
-    '</p><label>Excel (.xlsx) / CSV<input id="callingGroupFile" type="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label><details><summary>'+
-    at('ફાઇલ ફોર્મેટ','फ़ाइल फ़ॉर्मैट','File format')+'</summary><p class="small"><code>Sr No, Name, Mo. number'+(callingDataGroup==='international'?', country':'')+''+(team==='during'?',email,kind':'')+
-    '</code></p><p class="small">'+at('International માટે દેશ અને ફોનનો કોડ આપો. During માટે kind: first / repeater.','International के लिए देश और फ़ोन कोड दें। During के लिए kind: first / repeater.','Include the country and dialing code for International. For During, include the registered email and kind: first / repeater.')+
-    '</p></details><p id="callingUploadStatus" role="status"></p><button id="callingUploadButton" onclick="uploadCallingGroup()">'+at('અપલોડ કરો','अपलोड करें','Upload')+'</button>');
+ if(!owner()||previewRole||view!=='masterData'||D.teamLocks?.[team]!==false)return;
+ modal('<h2>'+at('ફાઇલ અપલોડ કરો','फ़ाइल अपलोड करें','Upload file')+'</h2><p>'+esc(D.batchName||'PAW 29')+' · '+tn(team)+' · '+(callingDataGroup==='india'?'India':'International')+'</p>'+
+  callingUploadFormat(team,callingDataGroup)+
+  '<label>Excel (.xlsx) / CSV<input id="callingGroupFile" type="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>'+
+  '<p id="callingUploadStatus" role="status"></p><button id="callingUploadButton" onclick="uploadCallingGroup()">'+at('અપલોડ કરો','अपलोड करें','Upload')+'</button>');
 }
 function validateCallingUploadRow(row,phase,group){
  const country=String(row.country||'').trim();
