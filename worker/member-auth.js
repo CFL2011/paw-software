@@ -76,7 +76,9 @@ if(env.SHARED_LOGIN_PUBLIC==='true'){
   for(const candidateAccount of accounts.values()){
    if(candidateAccount.disabled)continue;
    const scope=await chooseAccountMembership(env,root,candidateAccount,requestedScope);
-   if(scope&&(scope.member.email?.trim().toLowerCase()||candidateAccount.email)===email)matched.push({account:candidateAccount,membership:scope});
+   const rosterEmail=scope?.member.email?.trim().toLowerCase();
+   const loginEmail=scope?.member.role==='member'?rosterEmail||candidateAccount.email:candidateAccount.email||rosterEmail;
+   if(scope&&loginEmail===email)matched.push({account:candidateAccount,membership:scope});
   }
   const {account,membership}=matched.length===1?matched[0]:{};
   const candidate=await hashPassword(password,account?.salt||'invalid-account-placeholder');
@@ -107,7 +109,8 @@ const setup=targetBatch?.roleSetupPasswords?.[targetMember?.role];
 if(chosen&&setup&&equal(await hashPassword(chosen,setup.salt),setup.hash))authFail('Choose a private password different from the role setup password.');
 if(chosen&&(env.SHARED_LOGIN_PUBLIC!=='true'||targetMember?.role!=='member'||chosen.length<12||chosen.length>128||equal(chosen,memberBatchSetupCode(targetBatch))||await batchPasswordMatches(env,batchId,chosen)))
  authFail('Use a private member password of 12–128 characters.');
-const result=await provisionMemberAccount(env,root,batchId,{...b,ownerPasswordApproved:!!chosen,...(chosen?{temporaryPassword:chosen}:{})});
+const username=b.action==='create'&&b.username===undefined?'staff-'+crypto.randomUUID():b.username;
+const result=await provisionMemberAccount(env,root,batchId,{...b,username,ownerPasswordApproved:!!chosen,...(chosen?{temporaryPassword:chosen}:{})});
 const batch=batchId==='main'?root:root.batches?.[batchId];
 const member=batch?.users.find(person=>person.id===b.memberId);
 const batchSetupCode=env.SHARED_LOGIN_PUBLIC!=='true'&&member?.role==='member'&&result.mustChange&&!result.linkedExisting?memberBatchSetupCode(batch):'';

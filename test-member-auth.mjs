@@ -15,7 +15,7 @@ env.MEMBER_SETUP_KEY='test-only-setup-key';env.MEMBER_SETUP_EXPIRES='2099-01-01T
 assert.equal((await bootstrap({memberId:'member',batchId:'main',username:'bad.test'})).status,403);assert.equal((await bootstrap({memberId:'other',batchId:'main',username:'other.trial'})).status,200);assert.equal((await bootstrap({memberId:'other',batchId:'main',username:'other.trial'})).status,409);env.MEMBER_SETUP_EXPIRES='invalid';assert.equal((await bootstrap({memberId:'other',batchId:'main',username:'other.trial'})).status,404);
 console.log('Passed: real ID/email login, mandatory first-password change, salted hashes, opaque secure sessions, owner/member isolation, own-data calls, resets/revocation, disabled accounts, rate limits, CSRF and one-time bootstrap.');
 // Head and Leader use the same login page; their staff identity determines scope.
-for(const role of ['head','leader']){const state=JSON.parse(db.prepare('SELECT value FROM app_state WHERE id=?').get('main').value);if(!state.users.some(x=>x.id===role)){state.users.push({id:role,name:'Test '+role,role,team:role==='head'?'both':'mission',active:true,region:'india'});db.prepare('UPDATE app_state SET value=? WHERE id=?').run(JSON.stringify(state),'main')}const create=await req('/api/member-accounts',{action:'create',memberId:role,username:role+'.trial',email:role+'@example.test'},{uid:'owner'});assert.equal(create.status,200);const login=await req('/api/member-auth/login',{username:role+'.trial',password:create.data.temporaryPassword});assert.equal(login.status,200);const change=await req('/api/member-auth/password',{currentPassword:create.data.temporaryPassword,newPassword:'Personal-'+role+'-password-99'},{cookie:login.cookie});assert.equal(change.status,200);const view=await req('/api/state',null,{cookie:change.cookie});assert.equal(view.status,200);assert.equal(view.data.me.role,role);assert.equal(view.data.assignmentTemplates.length,0);assert.equal((await req('/api/workshop-admin',null,{cookie:change.cookie})).status,403)}
+for(const role of ['head','leader']){const state=JSON.parse(db.prepare('SELECT value FROM app_state WHERE id=?').get('main').value);if(!state.users.some(x=>x.id===role)){state.users.push({id:role,name:'Test '+role,role,team:role==='head'?'both':'mission',active:true,region:'india'});db.prepare('UPDATE app_state SET value=? WHERE id=?').run(JSON.stringify(state),'main')}const create=await req('/api/member-accounts',{action:'create',memberId:role,email:role+'@example.test'},{uid:'owner'});assert.equal(create.status,200);const login=await req('/api/member-auth/login',{username:role+'@example.test',password:create.data.temporaryPassword});assert.equal(login.status,200);const change=await req('/api/member-auth/password',{currentPassword:create.data.temporaryPassword,newPassword:'Personal-'+role+'-password-99'},{cookie:login.cookie});assert.equal(change.status,200);const view=await req('/api/state',null,{cookie:change.cookie});assert.equal(view.status,200);assert.equal(view.data.me.role,role);assert.equal(view.data.assignmentTemplates.length,0);assert.equal((await req('/api/workshop-admin',null,{cookie:change.cookie})).status,403)}
 
 // Reuse one verified email/password for the same person in later batches.
 const madeBatch=await req('/api/action',{action:'batchCreate',revision:db.prepare('SELECT revision FROM app_state WHERE id=?').get('main').revision,name:'PAW 30',copyTeam:true,teamPassword:'PAW 30',schedule:{workshop:{start:'2027-02-13',end:'2027-02-19'},mission:{start:'2027-01-09',end:'2027-01-26'},during:{start:'2027-02-06',end:'2027-02-22'}}},{uid:'owner'});assert.equal(madeBatch.status,200);const nextBatch=madeBatch.data.createdBatchId,nextUsers=(await req('/api/state',null,{uid:'owner',batch:nextBatch})).data.users,nextHead=nextUsers.find(u=>u.name==='Test head');const linked=await req('/api/member-accounts',{action:'create',memberId:nextHead.id,username:'head.paw30',email:'head@example.test'},{uid:'owner',batch:nextBatch});assert.equal(linked.status,200,JSON.stringify(linked.data));assert.equal(linked.data.linkedExisting,true);assert.equal(linked.data.temporaryPassword,undefined);const reused=await req('/api/member-auth/login',{username:'head@example.test',password:'Personal-head-password-99'});assert.equal(reused.status,200);const reusedState=await req('/api/state',null,{cookie:reused.cookie});assert.equal(reusedState.data.batchId,nextBatch);assert.equal(reusedState.data.me.id,nextHead.id);
@@ -30,7 +30,7 @@ assert.notEqual(oldMemberSession.data.me?.id,'dual-mission');
 
 env.PAW30_MEMBER_SETUP_CODE='test-shared-setup-code';
 const setupMember=state.batches[nextBatch].users.find(user=>user.role==='member');
-const provisioned=await req('/api/member-accounts',{action:'create',memberId:setupMember.id,username:'setup.paw30',email:'setup@example.test'},{uid:'owner',batch:nextBatch});
+const provisioned=await req('/api/member-accounts',{action:'create',memberId:setupMember.id,email:'setup@example.test'},{uid:'owner',batch:nextBatch});
 assert.equal(provisioned.status,200);
 assert.equal(provisioned.data.batchSetupCode,'iclmemberpaw30');
 assert.equal(linked.data.batchSetupCode,undefined);
@@ -51,10 +51,10 @@ env.SHARED_LOGIN_PUBLIC='true';
 assert.equal((await req('/api/state',null,{...verified,cookie:changedSetup.cookie})).status,401);
 assert.equal((await req('/api/member-auth/login',sharedLogin,verified)).status,401);
 assert.equal((await req('/api/member-auth/join-entry',{email:'setup@example.test',password:'iclmemberpaw30'})).status,403);
-const directReset=await req('/api/member-accounts',{action:'reset',memberId:setupMember.id,username:'setup.paw30',email:'setup@example.test'},{uid:'owner',batch:nextBatch});
+const directReset=await req('/api/member-accounts',{action:'reset',memberId:setupMember.id,email:'setup@example.test'},{uid:'owner',batch:nextBatch});
 assert.equal(directReset.status,200);
 assert.equal(directReset.data.batchSetupCode,undefined);
-assert.equal((await req('/api/member-auth/login',{username:'setup.paw30',password:directReset.data.temporaryPassword})).status,401);
+assert.equal((await req('/api/member-auth/login',{username:provisioned.data.username,password:directReset.data.temporaryPassword})).status,401);
 const directLogin=await req('/api/member-auth/login',{username:'setup@example.test',password:directReset.data.temporaryPassword});
 assert.equal(directLogin.status,200);
 assert.equal(directLogin.data.mustChange,false);
@@ -75,7 +75,7 @@ assert.equal((await req('/api/state',null,{cookie:updatedLogin.cookie})).data.me
 
 assert.equal((await req('/api/member-auth/password',{currentPassword:directReset.data.temporaryPassword,newPassword:'Member-cannot-change-98'},{cookie:updatedLogin.cookie})).status,403);
 const ownerSelectedPassword='Owner-selected-private-489';
-const ownerReset=await req('/api/member-accounts',{action:'reset',memberId:setupMember.id,username:'setup.paw30',email:changedAddress,ownerPassword:ownerSelectedPassword},{uid:'owner',batch:nextBatch});
+const ownerReset=await req('/api/member-accounts',{action:'reset',memberId:setupMember.id,email:changedAddress,ownerPassword:ownerSelectedPassword},{uid:'owner',batch:nextBatch});
 assert.equal(ownerReset.status,200);
 assert.equal((await req('/api/member-auth/login',{username:changedAddress,password:ownerSelectedPassword})).status,200);
 
@@ -91,3 +91,14 @@ assert.equal(scopedState.data.batchId,nextBatch);
 const headScoped=await req('/api/member-auth/login',{username:'head@example.test',password:'Personal-head-password-99',role:'head',batch:'main'});
 assert.equal(headScoped.status,200);
 assert.equal((await req('/api/state',null,{cookie:headScoped.cookie})).data.batchId,'main');
+for (const role of ['head','leader']) {
+ const email = 'reset-'+role+'@example.test';
+ const roster = (await req('/api/state',null,{uid:'owner'})).data;
+ const person = roster.users.find(user=>user.id===role);
+ assert.equal((await req('/api/action',{action:'user',revision:roster.revision,user:{...person,email:role+'@example.test'}},{uid:'owner'})).status,200);
+ const issued = await req('/api/member-accounts',{action:'reset',memberId:role,email},{uid:'owner'});
+ assert.equal(issued.status,200);
+ const signedIn = await req('/api/member-auth/login',{username:email,password:issued.data.temporaryPassword,role,batch:'main'});
+ assert.equal(signedIn.status,200);
+ assert.equal((await req('/api/state',null,{cookie:signedIn.cookie})).data.me.role,role);
+}
