@@ -93,7 +93,6 @@ if(env.SHARED_LOGIN_PUBLIC==='true'){
    await failedRate(env,keys,DIRECT_LOGIN_WINDOW);
    authFail(invalid,401);
   }
-  if(equal(password,memberBatchSetupCode(membership.s))||await batchPasswordMatches(env,membership.batch_id,password))authFail(invalid,401);
   if(account.must_change){
    const confirmed=await env.DB.prepare('UPDATE member_accounts SET must_change=0 WHERE id=? AND version=? AND disabled=0').bind(account.id,account.version).run();
    if(!confirmed.meta.changes)authFail(invalid,401);
@@ -126,10 +125,8 @@ if(saving){
  }
  b.action=account?'reset':'create';
 }
-const setup=targetBatch?.roleSetupPasswords?.[targetMember?.role];
-if(chosen&&setup&&equal(await hashPassword(chosen,setup.salt),setup.hash))authFail('Choose a private password different from the role setup password.');
-if(chosen&&(env.SHARED_LOGIN_PUBLIC!=='true'||(!saving&&targetMember?.role!=='member')||chosen.length<12||chosen.length>128||equal(chosen,memberBatchSetupCode(targetBatch))||await batchPasswordMatches(env,batchId,chosen)))
- authFail('Use a private member password of 12–128 characters.');
+if(chosen&&(env.SHARED_LOGIN_PUBLIC!=='true'||chosen.length<12||chosen.length>128||(!saving&&targetMember?.role!=='member')))
+ authFail('Use a password of 12–128 characters.');
 const username=b.action==='create'&&b.username===undefined?'staff-'+crypto.randomUUID():b.username;
 const result=await provisionMemberAccount(env,root,batchId,{...b,username,ownerPasswordApproved:!!chosen,...(chosen?{temporaryPassword:chosen}:{})},saving);
 const batch=batchId==='main'?root:root.batches?.[batchId];

@@ -128,3 +128,16 @@ assert.equal(sameSheet.me.email,handoffEmail);
 
 const savedCreate=await req('/api/member-accounts',{action:'save',memberId:'member',email:'forbidden@example.test'},{cookie:replacement.cookie,batch:nextBatch});
 assert.equal(savedCreate.status,403);
+
+// An explicitly saved setup value belongs to this account's credentials only.
+const permanentPassword='iclmemberpaw30';
+const savedPermanent=await saveLogin({email:handoffEmail,ownerPassword:permanentPassword});
+assert.equal(savedPermanent.status,200);
+assert.equal(savedPermanent.data.temporaryPassword,permanentPassword);
+for(let attempt=0;attempt<2;attempt++){
+ const signedIn=await loginAs(handoffEmail,permanentPassword);
+ assert.equal(signedIn.status,200);
+ assert.equal(signedIn.data.mustChange,false);
+ assert.equal((await req('/api/state',null,{cookie:signedIn.cookie})).data.me.id,setupMember.id);
+}
+assert.equal((await req('/api/member-auth/login',{username:'reset-head@example.test',password:permanentPassword,role:'head',batch:'main'})).status,401);
