@@ -787,11 +787,11 @@ function callingDataActions(upload){
 }
 function callingUploadFormat(phase,group){
  const international=group==='international',during=phase==='during';
- const columns=international?['Sr. NO','Full Name','Mobile No.','State','Country','Call Remark','After Call Remark','Registration Remark','Remark',...(during?['email','kind']:[])]:
+ const columns=international?['Sr. NO','Full Name','Mobile No.','State','Country','Call Remark','After Call Remark','Registration Remark','Remark',...(during?['Gender','email','kind']:[])]:
   during?['Sr. NO','Full Name','WhatsApp No.','Gender','Welcome Call Status','Join In WhatsApp','email','kind']:
    ['Sr No','Name','Mo. number'];
- const example=international?['1','Sample Participant','07800 900123','Derbyshire','UK','','','','',...(during?['participant@example.com','first']:[])]:
-  during?['1','Sample Participant','9000000000','F','Done','Yes','participant@example.com','first']:
+ const example=international?['1','Sample Participant','07800 900123','Derbyshire','UK','','','','',...(during?['Female','participant@example.com','first']:[])]:
+  during?['1','Sample Participant','9000000000','Female','Done','Yes','participant@example.com','first']:
    ['1','Sample Participant','9000000000'];
  return '<section class="notice" aria-label="'+at('ફાઇલનું ફોર્મેટ','फ़ाइल का फ़ॉर्मैट','File format')+'"><strong>'+
   at('કૉલમનાં નામ આ રીતે રાખો','कॉलम के नाम ऐसे रखें','Use these column headers')+'</strong>'+
@@ -801,6 +801,7 @@ function callingUploadFormat(phase,group){
   '<p class="small">'+(international?
    at('દરેક રેકોર્ડમાં Country આપો. UK અને Canadaના સ્થાનિક નંબર ચાલશે. બીજા દેશ માટે country code આપો. શીટનું શીર્ષક અને ટીમની વિગતો ઉપર રહી શકે.','हर रिकॉर्ड में Country दें। UK और Canada के स्थानीय नंबर चलेंगे। दूसरे देशों के लिए country code दें। शीर्षक और टीम की जानकारी ऊपर रख सकते हैं।','Include Country for each record. Local UK and Canadian numbers are accepted. For other countries, include the dialing code. The title and team details may appear above the headers.'):
    at('India માટે 10 અંકનો મોબાઇલ નંબર આપો.','India के लिए 10 अंकों का मोबाइल नंबर दें।','For India, use a 10-digit mobile number.'))+'</p>'+
+  (during?'<p class="small"><strong>Gender</strong> · '+at('Male અથવા Female લખો. જૂની શીટમાં M કે F પણ ચાલશે.','Male या Female लिखें। पुरानी शीट में M या F भी चलेगा।','Enter Male or Female. M and F in older sheets are also accepted.')+'</p>':'')+
   (during?'<p class="small">'+at('જૂની During શીટમાં email અને kind ન હોય તો પણ upload થઈ શકે. kind ખાલી હોય તો પ્રકાર નોંધાયો નથી દેખાશે. Assignment લિંક માટે નોંધણીનું ઈમેલ ઉમેરવું જરૂરી છે. જૂની Assignment કૉલમ અહીંથી import થતી નથી.','पुरानी During शीट email और kind के बिना भी अपलोड हो सकती है। kind खाली हो तो प्रकार दर्ज नहीं है दिखेगा। Assignment लिंक के लिए पंजीकरण का ईमेल जरूरी है। पुरानी Assignment कॉलम इंपोर्ट नहीं होंगी।','Older During sheets can be uploaded without email or kind. A blank kind appears as Type not recorded. Add the registered email for assignment access. Old Assignment columns are ignored.')+'</p>':'')+'</section>';
 }
 function openCallingUpload(){
