@@ -576,6 +576,24 @@ async function changeLock(t,locked){if(!owner()||!D.canManageLocks||previewRole)
 helpRows.push(['વિભાગ Lock / Unlock','विभाग Lock / Unlock','Section locks','મુખ્ય Owner બંને વિભાગ અલગથી ખોલી કે બંધ કરી શકે છે. Headને હંમેશાં પ્રવેશ છે પણ Lock બદલી શકતા નથી.','मुख्य Owner दोनों विभाग अलग से खोल या बंद कर सकता है। Head को हमेशा प्रवेश है पर Lock नहीं बदल सकता।','The main owner can open or close each section. Heads always retain access but cannot change locks.','owner']);
 helpRows.push(['Assignments / Draft સાચવો','Assignments / Draft सेव करें','Assignments / Save draft','ચારેય Assignmentsનું નામ, સૂચનાઓ અને પ્રશ્નો અલગ ભાષામાં તૈયાર કરો. Assignment 1માં 4 વિકલ્પ, બાકીનામાં લખીને જવાબ. Participant Submissions અને Scoring હજી બાકી છે.','चारों Assignments का नाम, निर्देश और प्रश्न अलग भाषा में तैयार करें। Assignment 1 में 4 विकल्प, बाकी में लिखकर जवाब। Participant Submissions और Scoring अभी बाकी हैं।','Prepare each assignment title, instructions and questions by language. Assignment 1 has 4 options; others are written questions. Participant submissions and scoring are pending.','owner']);
 
+function showBatchLoginLinks(encoded){
+ if(!owner()||previewRole)return;
+ const batch=D.batches.find(item=>item.id===decodeURIComponent(encoded));
+ if(!batch)return;
+ const labels={head:'ICL Head',leader:'ICL Leader',member:'ICL Member'};
+ modal('<h2>'+at('બૅચની લૉગિન લિંક્સ','बैच की लॉगिन लिंक','Batch login links')+' · '+esc(batch.name)+'</h2>'+
+  Object.entries(labels).map(([role,label])=>{
+   const url=location.origin+'/member-login?'+new URLSearchParams({role,batch:batch.id});
+   return '<label>'+label+'<input type="url" id="batchLogin-'+role+'" readonly value="'+esc(url)+'"></label>'+
+    '<button class="ghost" onclick="copyBatchLoginLink(\''+role+'\')">'+at('લિંક કૉપી કરો','लिंक कॉपी करें','Copy link')+'</button>';
+  }).join('')+'<p><button class="ghost" onclick="manageBatchesForm()">'+at('બૅચની યાદી','बैच सूची','Back to batches')+'</button></p>');
+}
+async function copyBatchLoginLink(role){
+ const field=$('batchLogin-'+role);
+ if(!owner()||!field)return;
+ try{await navigator.clipboard.writeText(field.value);toast(at('લિંક કૉપી થઈ.','लिंक कॉपी हुई।','Link copied.'))}
+ catch{field.focus();field.select();toast(at('પસંદ કરેલી લિંક કૉપી કરો.','चुनी हुई लिंक कॉपी करें।','Copy the selected link.'))}
+}
 function manageBatchesForm(){
  if(!owner()||previewRole)return;
  const rows=[...(D.batches||[]).map(b=>({...b,removed:false})),...(D.removedBatches||[]).map(b=>({...b,removed:true}))];
@@ -585,7 +603,7 @@ function manageBatchesForm(){
    const id=encodeURIComponent(b.id).replace(/'/g,'%27'),live=b.id===D.memberLiveBatch;
    return '<article style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px;border-bottom:1px solid #ddd"><div><b>'+
     esc(b.name)+'</b><small style="display:block">'+(b.removed?'Deleted':live?at('Members માટે ખુલ્લો','Members के लिए खुला','Open for members'):at('Members માટે બંધ','Members के लिए बंद','Locked for members'))+
-    '</small></div><div class="toolbar">'+(b.removed?'':'<button class="ghost" onclick="setLiveMemberBatch(\''+id+'\','+live+')">'+(live?'Lock':'Unlock')+'</button>')+
+    '</small></div><div class="toolbar">'+(b.removed?'':'<button class="ghost" onclick="setLiveMemberBatch(\''+id+'\','+live+')">'+(live?'Lock':'Unlock')+'</button><button class="ghost" onclick="showBatchLoginLinks(\''+id+'\')">'+at('લૉગિન લિંક્સ','लॉगिन लिंक','Login links')+'</button>')+
     '<button class="ghost" onclick="'+(b.removed?'restoreListedBatch':'deleteListedBatch')+'(\''+esc(b.id)+'\')">'+(b.removed?'Restore':'Delete')+'</button></div></article>';
   }).join(''));
 }

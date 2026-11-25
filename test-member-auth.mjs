@@ -78,3 +78,16 @@ const ownerSelectedPassword='Owner-selected-private-489';
 const ownerReset=await req('/api/member-accounts',{action:'reset',memberId:setupMember.id,username:'setup.paw30',email:changedAddress,ownerPassword:ownerSelectedPassword},{uid:'owner',batch:nextBatch});
 assert.equal(ownerReset.status,200);
 assert.equal((await req('/api/member-auth/login',{username:changedAddress,password:ownerSelectedPassword})).status,200);
+
+const scopedCredential={username:changedAddress,password:ownerSelectedPassword,batch:nextBatch};
+assert.equal((await req('/api/member-auth/login',{...scopedCredential,role:'leader'})).status,401);
+assert.equal((await req('/api/member-auth/login',{...scopedCredential,role:'member',batch:'main'})).status,401);
+const scopedLogin=await req('/api/member-auth/login',{...scopedCredential,role:'member'});
+assert.equal(scopedLogin.status,200);
+assert.match(scopedLogin.cookie,/=scope\.member\./);
+const scopedState=await req('/api/state',null,{cookie:scopedLogin.cookie});
+assert.equal(scopedState.data.me.id,setupMember.id);
+assert.equal(scopedState.data.batchId,nextBatch);
+const headScoped=await req('/api/member-auth/login',{username:'head@example.test',password:'Personal-head-password-99',role:'head',batch:'main'});
+assert.equal(headScoped.status,200);
+assert.equal((await req('/api/state',null,{cookie:headScoped.cookie})).data.batchId,'main');

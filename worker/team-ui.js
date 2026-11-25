@@ -121,8 +121,14 @@ async function maybeOpenAssignedMemberTrial(){if(assignedTrialAutoOpened||D?.me.
 async function openAssignedMemberTrial(id,batch=activeBatch){if((liveData||D)?.me.role!=='owner')return false;try{const r=await fetch('/api/member-trial?member='+encodeURIComponent(id)+'&batch='+encodeURIComponent(batch),{headers:{'X-Paw-Batch':activeBatch}}),x=await r.json();if(!r.ok){toast(x.error);return false}if(!x.trial||x.state?.me.role!=='member')return false;assignedMemberTrial=true;interactiveCallingTrial=false;overviewExample=false;fullDemoSource=null;previewRole='member';D=JSON.parse(JSON.stringify(x.state));activeBatch=D.batchId;team=D.me.team;deskMember=D.me.id;view='desk';query='';statusFilter='';$('modal').close();render();return true}catch{toast(at('Member Trial ખૂલી શક્યો નથી. ફરી પ્રયત્ન કરો.','Member Trial नहीं खुला। फिर कोशिश करें।','Could not open the member trial. Please retry.'));return false}}
 let accountLoginSecret='';
 function authShell(title,html){$('title').textContent=title;$('identity').innerHTML=location.pathname==='/assignments'?'':'<a href="/owner" target="_top">Owner Login</a>';$('nav').innerHTML='';$('mobileOwnerNav').innerHTML='';$('controls').innerHTML='';$('teams').innerHTML='';$('app').innerHTML='<section class="card" style="max-width:500px;margin:30px auto"><h2>'+title+'</h2>'+html+'</section>'}
+function memberLoginScope(){
+ const query=new URLSearchParams(location.search||''),role=query.get('role'),batch=query.get('batch');
+ return role||batch?{role,batch}:null;
+}
 function showDirectMemberLogin(){
- authShell(at('ICL Member Login','ICL Member Login','ICL Member Login'),
+ const scope=memberLoginScope();
+ const title={head:'ICL Head Login',leader:'ICL Leader Login',member:'ICL Member Login'}[scope?.role]||'ICL Member Login';
+ authShell(title,
   '<form id="directMemberLogin"><label>Email<input name="email" type="email" required maxlength="254" autocomplete="username" autocapitalize="none"></label>'+
   '<label>'+at('પાસવર્ડ','पासवर्ड','Password')+'<input name="password" type="password" required maxlength="128" autocomplete="current-password"></label>'+
   '<p id="memberAuthError" role="alert"></p><button>'+at('મારી શીટ ખોલો','मेरी शीट खोलें','Open my sheet')+'</button></form>');
@@ -131,7 +137,7 @@ function showDirectMemberLogin(){
   const form=event.currentTarget,fields=new FormData(form),button=form.querySelector('button');
   button.disabled=true;
   try{
-   const {response,data}=await teamAuthFetch('/api/member-auth/login',{username:fields.get('email'),password:fields.get('password')});
+   const {response,data}=await teamAuthFetch('/api/member-auth/login',{username:fields.get('email'),password:fields.get('password'),...(scope||{})});
    if(response.ok){location.replace('/');return}
    $('memberAuthError').textContent=data.error;
   }catch{
@@ -596,7 +602,7 @@ async function saveAccountEmail(memberId){const form=$('memberAccountForm');if(!
 if(D.sharedLoginPublic&&member?.role==='member'){await save('user',{user:{...member,email}});return}
 const r=await fetch('/api/member-accounts',{method:'POST',headers:{'Content-Type':'application/json','X-Paw-Batch':activeBatch},body:JSON.stringify({action:'email',memberId,email})}),x=await r.json();if(!r.ok){toast(x.error);return}toast(at('Email જોડાઈ. હાલનો Password એ જ છે.','Email जुड़ गई। Password वही है।','Email saved. The password is unchanged.'));$('modal').close()}
 
-async function openTeamLogin(){if(document.documentElement.dataset?.directLogin!=='true'&&await resumeTeamJoin())return;try{const r=await fetch('/api/member-auth/session'),x=await r.json();if(r.ok&&x.ok){if(x.mustChange)showMemberPassword();else location.replace('/');return}}catch{}showMemberLogin()}
+async function openTeamLogin(){if(document.documentElement.dataset?.directLogin==='true'&&memberLoginScope()){showMemberLogin();return}if(document.documentElement.dataset?.directLogin!=='true'&&await resumeTeamJoin())return;try{const r=await fetch('/api/member-auth/session'),x=await r.json();if(r.ok&&x.ok){if(x.mustChange)showMemberPassword();else location.replace('/');return}}catch{}showMemberLogin()}
 let emailRosterDraft=[],emailRosterResults=[];
 function rosterEmailRows(rows,users,phase){const key=v=>String(v||'').trim().replace(/\s+/g,' ').toLowerCase(),seenEmail=new Map(),seenStaff=new Set();return rows.map((r,i)=>{const name=r.name||r['full name']||'',email=key(r.email||r['email id']||r['email address']),rawRole=key(r.role||r.responsibility).replace(/^icl\s+/,''),wanted=r.team?key(r.team):phase,leader=key(r.leader||r['leader name']),matches=users.filter(u=>u.active&&['head','leader','member'].includes(u.role)&&(r.staff_id?u.id===r.staff_id:key(u.name)===key(name))&&(!rawRole||u.role===rawRole)&&(u.team===wanted||u.team==='both')&&(!leader||u.role!=='member'||key(users.find(l=>l.id===u.leader)?.name)===leader));let error='';if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))error='Valid email required';else if(matches.length!==1)error=matches.length?'More than one matching person; add role, team and leader':'Person not found; create/check the team first';else if(seenEmail.has(email)&&seenEmail.get(email)!==key(name))error='The same email has different names; check the file';else if(seenStaff.has(matches[0].id))error='Person repeated in this file';if(email)seenEmail.set(email,key(name));if(matches.length===1)seenStaff.add(matches[0].id);return{row:i+1,name:matches[0]?.name||name,email,memberId:matches.length===1?matches[0].id:'',role:matches[0]?.role||rawRole,leader:matches[0]?.leader||'',team:matches[0]?.team||wanted,error}})}
 function emailRosterPanel(){return owner()?'<section class="card">'+(!D.sharedLoginPublic?'<p class="notice">'+at('Accounts તૈયાર કરી શકો છો. બહારના લોકોનો Login પ્રવેશ હજી મંજૂરી પછી ખોલવાનો છે.','Accounts बना सकते हैं। बाहरी लोगों का Login प्रवेश मंजूरी के बाद खुलेगा।','You can prepare accounts. External login entry is awaiting audience approval.')+'</p>':'')+'<h3>'+at('Head / Leader / Memberની Emails એકસાથે જોડો','Head / Leader / Member की Emails साथ जोड़ें','Link Head / Leader / Member emails in bulk')+'</h3><p class="small">CSV: <code>name,email,role,leader,team</code>. role: head / leader / member. team: mission / during ('+at('વૈકલ્પિક','वैकल्पिक','optional')+'). '+at('પહેલાં ટીમ બનાવો. પછી આ યાદીથી Login Emails જોડો.','पहले टीम बनाएं। फिर इस सूची से Login Emails जोड़ें।','Create the team first, then link login emails with this list.')+'</p><input id="emailRosterFile" type="file" accept=".csv,text/csv"><button class="ghost" onclick="previewEmailRoster()">'+at('Email યાદીનું Preview જુઓ','Email सूची का Preview देखें','Preview email list')+'</button></section>':''}
