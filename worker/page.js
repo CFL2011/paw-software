@@ -186,6 +186,12 @@ th { background: #f0f2f7; color: var(--ink); }
   .roles-avatar { display: grid; place-items: center; flex: 0 0 32px; height: 32px; border-radius: 50%; background: #eee9fc; color: #493184; font-weight: 700; font-size: .75rem; }
   .roles-empty { margin: 0; padding: 15px; }
   .roles-page h3, .roles-page li { overflow-wrap: anywhere; }
+ .calling-import-list { list-style: none; display: grid; gap: 12px; padding: 0; margin: 16px 0 0; }
+ .calling-import-list li { padding: 14px; background: #f8f9fc; border: 1px solid var(--line); border-radius: 10px; }
+ .calling-import-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; overflow-wrap: anywhere; }
+ .calling-import-list dl { display: flex; flex-wrap: wrap; column-gap: 24px; row-gap: 8px; margin: 12px 0; }
+ .calling-import-list dt { color: var(--muted); font-size: .85rem; }
+ .calling-import-list dd { margin: 2px 0 0; font-weight: 650; }
 </style><aside aria-label="PAW Team Hub Pro"><div class="app-navigation"><div class="brand"><strong>PAW</strong> Team Hub Pro</div><button type="button" class="nav-toggle" id="navToggle" aria-controls="nav" aria-expanded="false">Menu</button></div><div id="navigationLanguage"></div><div class="mobile-owner-nav" id="mobileOwnerNav" role="navigation" aria-label="Owner shortcuts"></div><nav class="nav is-collapsed" id="nav" aria-label="Main navigation"></nav><div class="asidefoot">Coach For Life</div></aside><main><header><div><div class="mobilebrand">PAW · TEAM HUB</div><h1 id="title">કામનો સારાંશ</h1></div><div class="identity" id="identity">જોડાઈ રહ્યું છે…</div></header><div id="controls"></div><div id="teams" class="teams"></div><div id="app"><div class="card">ડેટા લોડ થઈ રહ્યો છે…</div></div><footer>PAW Team Hub · બધા સમય Asia/Kolkata પ્રમાણે · ફક્ત સોંપાયેલું કામ જ દેખાશે</footer></main><dialog id="modal"></dialog><div id="toast" role="status"></div><script src="/charts.js"></script><script>const navToggle = document.getElementById('navToggle');
 if (navToggle?.addEventListener) {
   const setNavigation = open => {
@@ -326,22 +332,37 @@ function adminContacts(){let c=adminCallingRows();$('app').innerHTML=allocationL
 function myCallFilter(c,filter){if(!filter)return true;if(filter==='called')return Number(c.calls)>0;if(filter==='uncalled')return !Number(c.calls);return c.status===filter}
 function myCallRows(){return D.contacts.filter(c=>c.member===(D.me.role==='member'?D.me.id:deskMember)&&c.team===team&&accessTeams().includes(c.team)&&(c.name+' '+(c.phone||'')).toLowerCase().includes(query.toLowerCase())&&myCallFilter(c,statusFilter))}
 let deskMember='',headDeskLeader='',headDeskScope='';
+function callingImportName(file){
+ const name=file.name||file.source_tab;
+ return name&&name!=='Owner upload'?name:at('જૂનો અપલોડ · ફાઇલનું નામ ઉપલબ્ધ નથી','पुराना अपलोड · फ़ाइल का नाम उपलब्ध नहीं','Older upload · file name unavailable');
+}
+function callingImportDate(file){
+ const date=new Date(file.at||file.started_at);
+ return Number.isFinite(date.valueOf())?new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'}).format(date)+' IST':'—';
+}
 function callingImportList(files){
- if(!files?.length)return '';
- return '<section class="card"><h2>'+at('અપલોડ કરેલી ફાઇલો','अपलोड की गई फ़ाइलें','Uploaded calling files')+'</h2><ul>'+
-  files.map(file=>{
-   const id=encodeURIComponent(file.id).replace(/'/g,'%27');
-   return '<li><div class="toolbar"><span><strong>'+esc(file.name||file.source_tab||file.id)+'</strong> · '+Number(file.count??file.stored??0)+' '+at('રેકોર્ડ','रिकॉर्ड','records')+
-    ' · '+esc(new Date(file.at||file.started_at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}))+(file.status==='uploading'?' · '+at('અધૂરો Upload','अधूरा अपलोड','Incomplete upload'):'')+'</span>'+
-    '<button class="ghost" type="button" onclick="confirmCallingImportDelete(\''+id+'\')">'+at('Import ડિલીટ કરો','इंपोर्ट हटाएँ','Delete import')+'</button></div></li>';
-  }).join('')+'</ul></section>';
+ const description=team==='mission'?
+  at('આ યાદીમાં Missionની India અને International બંને ફાઇલો છે. ઉપરનો Region ફિલ્ટર નીચેના calling records માટે છે.','इस सूची में Mission की India और International दोनों फ़ाइलें हैं। ऊपर का Region फ़िल्टर नीचे के calling records के लिए है।','This list includes Mission files from both regions. The Region filter above applies to the calling records below.'):
+  at('આ batchની During calling ફાઇલો.','इस बैच की During calling फ़ाइलें।','During calling files for this batch.');
+ return '<section class="card"><h2>'+at('અપલોડ કરેલી Calling ફાઇલો','अपलोड की गई Calling फ़ाइलें','Uploaded calling files')+'</h2><p class="small">'+description+'</p>'+
+  (!files?.length?'<p>'+at('હજુ કોઈ અપલોડ નથી.','अभी कोई अपलोड नहीं है।','No uploaded files yet.')+'</p>':'<ul class="calling-import-list">'+
+   files.map(file=>{
+    const id=encodeURIComponent(file.id).replace(/'/g,'%27'),count=Number(file.count??file.stored??0);
+    const status=file.status==='uploading'?at('અધૂરો અપલોડ','अधूरा अपलोड','Incomplete upload'):count?at('રેકોર્ડ સાચવાયા','रिकॉर्ड सेव हुए','Records saved'):at('કોઈ રેકોર્ડ સાચવાયો નથી','कोई रिकॉर्ड सेव नहीं हुआ','No records saved');
+    const region=[file.india?'India · '+Number(file.india).toLocaleString('en-IN'):'',file.international?'International · '+Number(file.international).toLocaleString('en-IN'):''].filter(Boolean).join(' / ')||'—';
+    return '<li><div class="calling-import-heading"><strong>'+esc(callingImportName(file))+'</strong><span class="pill tone-'+(file.status==='uploading'?'amber':count?'green':'slate')+'">'+status+'</span></div>'+
+     '<dl><div><dt>'+at('સાચવેલા રેકોર્ડ','सेव किए गए रिकॉर्ड','Saved records')+'</dt><dd>'+count.toLocaleString('en-IN')+'</dd></div>'+
+     '<div><dt>'+at('વિસ્તાર','क्षेत्र','Region')+'</dt><dd>'+esc(region)+'</dd></div>'+
+     '<div><dt>'+at('અપલોડનો સમય','अपलोड का समय','Uploaded at')+'</dt><dd>'+esc(callingImportDate(file))+'</dd></div></dl>'+
+     '<button class="ghost" type="button" onclick="confirmCallingImportDelete(\''+id+'\')">'+at('આ ફાઇલનો ડેટા ડિલીટ કરો','इस फ़ाइल का डेटा हटाएँ','Delete this file’s data')+'</button></li>';
+   }).join('')+'</ul>')+'</section>';
 }
 function confirmCallingImportDelete(encoded){
  if(!owner()||previewRole||view!=='masterData')return;
  const id=decodeURIComponent(encoded),phase=team,batch=activeBatch;
  const file=(phase==='mission'?masterView?.imports:D.callingImports)?.find(file=>file.id===id);
  if(!file)return;
- modal('<h2>'+at('Import કાયમ માટે ડિલીટ કરશો?','इंपोर्ट हमेशा के लिए हटाएँ?','Permanently delete import?')+'</h2><p><strong>'+esc(file.name||file.source_tab||file.id)+'</strong></p>'+
+ modal('<h2>'+at('Import કાયમ માટે ડિલીટ કરશો?','इंपोर्ट हमेशा के लिए हटाएँ?','Permanently delete import?')+'</h2><p><strong>'+esc(callingImportName(file))+'</strong><br>'+esc(callingImportDate(file))+' · '+Number(file.count??file.stored??0).toLocaleString('en-IN')+' records</p>'+
   '<p>'+at('આ ફાઇલથી ઉમેરાયેલા રેકોર્ડ, ફાળવણી અને તેમની નોંધો કાઢી નાખવામાં આવશે.','इस फ़ाइल से जोड़े गए रिकॉर्ड, आवंटन और उनके नोट हट जाएँगे।','Records added by this file, their assignments and their notes will be removed.')+'</p>'+
   '<form id="deleteCallingImport"><label>'+at('ખાતરી માટે DELETE લખો','पुष्टि के लिए DELETE लिखें','Type DELETE to confirm')+
   '<input name="confirmation" required autocomplete="off"></label><button type="submit">'+at('Import ડિલીટ કરો','इंपोर्ट हटाएँ','Delete import')+'</button></form>');
