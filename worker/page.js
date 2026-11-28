@@ -190,6 +190,30 @@ th { background: #f5ead1; color: var(--ink); }
  .calling-import-list dl { display: flex; flex-wrap: wrap; column-gap: 24px; row-gap: 8px; margin: 12px 0; }
  .calling-import-list dt { color: var(--muted); font-size: .85rem; }
  .calling-import-list dd { margin: 2px 0 0; font-weight: 650; }
+aside[aria-label="PAW Team Hub Pro"] {
+  --sidebar-blue: #b8d4f5;
+  --sidebar-control: #dbeaff;
+  --sidebar-selected: #8eb9eb;
+  --sidebar-border: #6485af;
+  background: var(--sidebar-blue);
+  border-color: var(--sidebar-border);
+  color: #000;
+}
+aside :is(.brand, .asidefoot, .nav button, .nav button small, .nav button span,
+  .nav-toggle, .language-picker, .language-picker select, .mobile-owner-nav button) {
+  color: #000;
+}
+aside :is(.brand strong, .nav-toggle, .language-picker, .mobile-owner-nav button) {
+  background: var(--sidebar-control);
+  border-color: var(--sidebar-border);
+  color: #000;
+}
+aside .language-picker select { background: var(--sidebar-control); }
+aside :is(.nav button:hover, .nav button.active, .mobile-owner-nav button.active) {
+  background: var(--sidebar-selected);
+  border-color: var(--sidebar-border);
+  color: #000;
+}
 </style><aside aria-label="PAW Team Hub Pro"><div class="app-navigation"><div class="brand"><strong>PAW</strong> Team Hub Pro</div><button type="button" class="nav-toggle" id="navToggle" aria-controls="nav" aria-expanded="false">Menu</button></div><div id="navigationLanguage"></div><div class="mobile-owner-nav" id="mobileOwnerNav" role="navigation" aria-label="Owner shortcuts"></div><nav class="nav is-collapsed" id="nav" aria-label="Main navigation"></nav><div class="asidefoot">Coach For Life</div></aside><main><header><div><div class="mobilebrand">PAW · TEAM HUB</div><h1 id="title">કામનો સારાંશ</h1></div><div class="identity" id="identity">જોડાઈ રહ્યું છે…</div></header><div id="controls"></div><div id="teams" class="teams"></div><div id="app"><div class="card">ડેટા લોડ થઈ રહ્યો છે…</div></div><footer>PAW Team Hub · બધા સમય Asia/Kolkata પ્રમાણે · ફક્ત સોંપાયેલું કામ જ દેખાશે</footer></main><dialog id="modal"></dialog><div id="toast" role="status"></div><script src="/charts.js"></script><script>const navToggle = document.getElementById('navToggle');
 if (navToggle?.addEventListener) {
   const setNavigation = open => {
