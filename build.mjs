@@ -7,6 +7,7 @@ const page = readWorker('page').replace('export const page=', 'const page=')
   .replace("import {teamUI} from './team-ui.js';", () => readWorker('team-ui').replace('export const', 'const'));
 
 const modules = [
+  ['changeBlessings,blessingStandings,blessingPublic', 'blessings'],
   ['backupExport', 'backup'],
   ['staffRosterService', 'staff-roster-import'],
   ['participantApi,workshopStaffApi,assignmentTemplates', 'workshop-system'],
