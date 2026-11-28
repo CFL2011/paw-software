@@ -6,6 +6,7 @@ export const page=String.raw`<!doctype html><html lang="gu"><meta charset="utf-8
 .hierarchy-leader{border-left:4px solid #596b84;padding:4px 0 4px 16px;margin:20px 0}.hierarchy-leader>h3{color:#253c5c;font-size:18px}.hierarchy-member{border:1px solid #dce4ee;border-radius:10px;margin:12px 0;background:#ffffff}.hierarchy-member>summary{padding:14px;cursor:pointer;background:#f1f5f9;border-radius:10px;line-height:1.8}.hierarchy-member table th{white-space:normal;min-width:100px}.paw-presentation-grid{display:grid;grid-template-columns:1fr;gap:24px;margin-top:24px}.paw-slide{background:#ffffff;border:1px solid #bccbdc;border-radius:12px;overflow:hidden;color:#253c5c}.paw-slide-brand{text-align:center;padding:20px;font-weight:800;color:#425673;letter-spacing:1px}.paw-slide-brand span{display:block;font-size:10px;letter-spacing:2px;margin-top:5px}.paw-slide h3{background:#253c5c;color:#f1f5f9;text-align:center;margin:0 4% 18px;padding:14px;font-size:24px;border-radius:8px}.paw-slide-content{padding:0 4% 24px;min-height:320px}.map-layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(160px,1fr);align-items:center;gap:20px}.paw-chart{height:360px;width:100%}.paw-chart-list{max-height:400px;overflow:auto;border:1px solid #65778e}.paw-chart-list>div{display:flex;justify-content:space-between;gap:15px;padding:10px 14px;background:#dce4ee;border-bottom:1px solid #65778e;font-size:18px}.paw-chart-list>div:nth-child(even){background:#bccbdc}.paw-chart-list p{padding:15px}.paw-slide footer{background:#253c5c;color:#f1f5f9;text-align:center;font-weight:800;padding:10px;letter-spacing:1px}#slide-city .paw-chart-list{max-width:550px;margin:auto}#slide-occupation .paw-slide-content{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;align-items:center}@media(max-width:650px){.map-layout,#slide-occupation .paw-slide-content{display:block}.paw-slide h3{font-size:18px}.paw-chart{height:290px}.paw-chart-list>div{font-size:15px}}.calling-sheet-header{background:#dce4ee;color:#253c5c;text-align:center;border:1px solid #65778e;border-radius:9px;padding:18px;margin:14px 0 20px;line-height:1.8}.calling-sheet-header h3{margin:0 0 6px;font-size:18px}#contactTable table th{white-space:normal} /* Shared application surfaces and responsive layout */
 :root {
   color-scheme: light;
+  --sidebar-width: 260px;
   --ink: #151922;
   --muted: #39465b;
   --line: #dce4ee;
@@ -22,17 +23,33 @@ h3 { font-size: 1.05rem; }
 p { max-width: 75ch; }
 .muted,.small { color: var(--muted); }
 a { color: var(--accent); }
-aside { background: var(--surface); border-right: 1px solid var(--line); width: 248px; padding: 28px 16px; overflow-y: auto; }
-.brand { color: var(--ink); font-size: 1.16rem; letter-spacing: -.02em; margin: 0 8px 26px; }
+aside { background: var(--surface); border-right: 1px solid var(--line); width: var(--sidebar-width); padding: 20px 14px; overflow-y: auto; }
+.brand { color: var(--ink); font-size: 1.16rem; letter-spacing: -.02em; margin: 0 4px 18px; }
 .brand strong { display: inline-grid; place-items: center; color:#f1f5f9; background: var(--accent); border-radius: 10px; padding: 7px 9px; margin-right: 5px; }
 .asidefoot { color: var(--muted); padding: 22px 8px 0; }
-.nav { gap: 5px; }
-.nav button { background: transparent; color: var(--ink); min-height: 44px; padding: 10px 12px; }
+.nav { gap: 6px; overflow: visible; }
+.nav button {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  background: transparent;
+  color: var(--ink);
+  min-height: 58px;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  line-height: 1.25;
+  font-size: .97rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.nav button small { font-size: .8rem; font-weight: 400; line-height: 1.3; }
+.nav button small:empty { display: none; }
 .nav button small,.nav button span { color: var(--muted); }
 .nav button:hover { background: var(--background); }
 .nav button.active { background: var(--accent-soft); box-shadow: none; color: var(--accent); font-weight: 700; }
 .nav-toggle,.mobile-owner-nav { display:none; }
-main { margin-left: 248px; padding: 34px clamp(20px,4vw,62px); }
+main { margin-left: var(--sidebar-width); padding: 34px clamp(20px,4vw,62px); }
 header { border-bottom: 1px solid var(--line); padding-bottom: 20px; margin-bottom: 24px; }
 header h1 { font-size: clamp(1.8rem,4vw,2.75rem); margin: 0; }
 .identity { color: var(--muted); overflow-wrap: anywhere; font-size: .875rem; }
@@ -64,7 +81,7 @@ th { background: var(--accent-soft); color: var(--ink); }
   .nav-toggle { display: block; background: var(--accent-soft); color: var(--accent); }
   .nav { display: grid; margin-top: 12px; grid-template-columns: repeat(2,minmax(0,1fr)); }
   .nav.is-collapsed { display: none; }
-  .nav button { white-space: normal; font-size: .875rem; min-width: 0; }
+  .nav button { white-space: normal; font-size: .91rem; min-width: 0; min-height: 52px; }
   .asidefoot,.mobilebrand { display: none; }
   main { margin: 0; padding: 20px 16px; min-width: 0; }
   header { flex-wrap: wrap; gap: 10px; }
@@ -227,7 +244,7 @@ aside .nav button.active { box-shadow: inset 3px 0 0 #93c5fd; }
 aside .nav button[data-blessings] {
   background: var(--sidebar-control);
   border: 1px solid var(--sidebar-border);
-  border-inline-start: 4px solid #93c5fd;
+  box-shadow: inset 3px 0 0 #93c5fd;
   font-weight: 700;
 }
 aside .nav button[data-blessings]:is(:hover, .active) { background: var(--sidebar-selected); }
@@ -268,7 +285,7 @@ function renderMobileOwnerNav(){
   '<button class="'+(view===key?'active':'')+'" '+(view===key?'aria-current="page" ':'')+'onclick="go(\''+key+'\')">'+label+'</button>'
  ).join(''):'';
 }
-function go(v){view=D?.me.role==='member'&&v!=='blessings'?'desk':v;query='';statusFilter='';render()}function switchTeam(t){if(!accessTeams().includes(t))return;team=t;if(view==='contacts'&&owner()&&!previewRole)teamCreationBatch=activeBatch;if(view==='overview')overviewScope=t;render()}function render(){controls();renderMobileOwnerNav();if(!accessTeams().includes(team)&&accessTeams().length)team=accessTeams()[0];let nav=[['masterData','▤  Master Data'],['contacts','⇄  Data Allocation'],['overview',tr('◫  કામનો સારાંશ')],['desk','☎  ICL Calling Desk'],['members',tr('♧  ટીમ અને જવાબદારી')],['workshop','▦  Workshop Materials & Assignments']];if(D.me.role==='member')nav=nav.filter(n=>['overview','contacts','workshop'].includes(n[0]));else if(owner())nav=nav.filter(n=>n[0]!=='members');else nav=nav.filter(n=>!['masterData','contacts','workshop'].includes(n[0]));if(!accessTeams().includes('during'))nav=nav.filter(n=>n[0]!=='workshop');if(owner())nav.push(['assignmentSetup',({gu:'✎ Assignments',hi:'✎ Assignments',en:'✎ Assignments'}[lang])]);nav.push(['guide',tr('મદદ / દરેક Button')]);if(cflRecipient())nav.push(['events',at('આગામી PAW અને Reminders','अगला PAW और Reminders','Next PAW & reminders')]);if(owner())nav.push(['owners',at('Owner ઍક્સેસ','Owner एक्सेस','Owner access')]);if(owner())nav.push(['history',tr('◷  ફેરફારનો ઇતિહાસ')]);if(D.me.role==='member')nav=[['desk','☎  ICL Calling Desk']];if(!previewRole)nav.push(['blessings','Blessings']);$('nav').innerHTML=nav.map(([v,n])=>'<button class="'+(v===view?'active':'')+'" '+(v==='blessings'?'data-blessings ':'')+(owner()&&Object.hasOwn(mobileOwnerPages,v)?'data-mobile-priority ':'')+'onclick="go(\''+v+'\')">'+n+'<small style="display:block;font-size:12px;font-weight:normal;opacity:.85;margin-top:4px">'+navPurpose(v)+'</small></button>').join('');$('title').textContent=nav.find(n=>n[0]===view)?.[1].replace(/^[^A-Za-z\u0900-\u0aff]+/,'')||'PAW';$('identity').innerHTML='<b>'+esc(D.me.name)+'</b><br><span class="muted">'+role[D.me.role]+'</span> · '+(D.localMode?'<span>'+['લોકલ આવૃત્તિ','स्थानीय संस्करण','Local edition'][{gu:0,hi:1,en:2}[lang]]+'</span>':D.auth?.kind==='member-password'?'<a href="#" onclick="logoutMember();return false">Logout</a>':D.auth?.kind==='owner-password'?'<a href="#" onclick="logoutOwner();return false">Logout</a>':'<a target="_top" href="/signout-with-chatgpt?return_to=%2F">Logout</a>');const hideTeamTabs=['blessings','owners','events'].includes(view);$('teams').hidden=hideTeamTabs;$('teams').innerHTML=(hideTeamTabs?'':D.me.role==='member'?memberPhaseTabs():accessTeams().map(t=>'<button class="'+(t===team?'active':'')+'" onclick="switchTeam(\''+t+'\')">'+tn(t)+((view!=='masterData'&&D.teamLocks?.[t])?' 🔒':'')+'</button>').join(''));if(!accessTeams().length&&!hideTeamTabs){
+function go(v){view=D?.me.role==='member'&&v!=='blessings'?'desk':v;query='';statusFilter='';render()}function switchTeam(t){if(!accessTeams().includes(t))return;team=t;if(view==='contacts'&&owner()&&!previewRole)teamCreationBatch=activeBatch;if(view==='overview')overviewScope=t;render()}function render(){controls();renderMobileOwnerNav();if(!accessTeams().includes(team)&&accessTeams().length)team=accessTeams()[0];let nav=[['masterData','▤  Master Data'],['contacts','⇄  Data Allocation'],['overview',tr('◫  કામનો સારાંશ')],['desk','☎  ICL Calling Desk'],['members',tr('♧  ટીમ અને જવાબદારી')],['workshop','▦  Workshop Materials & Assignments']];if(D.me.role==='member')nav=nav.filter(n=>['overview','contacts','workshop'].includes(n[0]));else if(owner())nav=nav.filter(n=>n[0]!=='members');else nav=nav.filter(n=>!['masterData','contacts','workshop'].includes(n[0]));if(!accessTeams().includes('during'))nav=nav.filter(n=>n[0]!=='workshop');if(owner())nav.push(['assignmentSetup',({gu:'✎ Assignments',hi:'✎ Assignments',en:'✎ Assignments'}[lang])]);nav.push(['guide',tr('મદદ / દરેક Button')]);if(cflRecipient())nav.push(['events',at('આગામી PAW અને Reminders','अगला PAW और Reminders','Next PAW & reminders')]);if(owner())nav.push(['owners',at('Owner ઍક્સેસ','Owner एक्सेस','Owner access')]);if(owner())nav.push(['history',tr('◷  ફેરફારનો ઇતિહાસ')]);if(D.me.role==='member')nav=[['desk','☎  ICL Calling Desk']];if(!previewRole)nav.push(['blessings','Blessings']);$('nav').innerHTML=nav.map(([v,n])=>'<button class="'+(v===view?'active':'')+'" '+(v==='blessings'?'data-blessings ':'')+(owner()&&Object.hasOwn(mobileOwnerPages,v)?'data-mobile-priority ':'')+'onclick="go(\''+v+'\')">'+n+'<small>'+navPurpose(v)+'</small></button>').join('');$('title').textContent=nav.find(n=>n[0]===view)?.[1].replace(/^[^A-Za-z\u0900-\u0aff]+/,'')||'PAW';$('identity').innerHTML='<b>'+esc(D.me.name)+'</b><br><span class="muted">'+role[D.me.role]+'</span> · '+(D.localMode?'<span>'+['લોકલ આવૃત્તિ','स्थानीय संस्करण','Local edition'][{gu:0,hi:1,en:2}[lang]]+'</span>':D.auth?.kind==='member-password'?'<a href="#" onclick="logoutMember();return false">Logout</a>':D.auth?.kind==='owner-password'?'<a href="#" onclick="logoutOwner();return false">Logout</a>':'<a target="_top" href="/signout-with-chatgpt?return_to=%2F">Logout</a>');const hideTeamTabs=['blessings','owners','events'].includes(view);$('teams').hidden=hideTeamTabs;$('teams').innerHTML=(hideTeamTabs?'':D.me.role==='member'?memberPhaseTabs():accessTeams().map(t=>'<button class="'+(t===team?'active':'')+'" onclick="switchTeam(\''+t+'\')">'+tn(t)+((view!=='masterData'&&D.teamLocks?.[t])?' 🔒':'')+'</button>').join(''));if(!accessTeams().length&&!hideTeamTabs){
  if(D.me.role==='head'){
   $('title').textContent=at('કામનો સારાંશ','काम का सारांश','Overview');
   $('app').innerHTML='<section class="card"><h2>'+at('હાલ કોઈ Calling Team ખુલ્લી નથી','अभी कोई Calling Team खुली नहीं है','No calling team is open')+'</h2><p>'+at('Owner Mission અથવા During ખોલશે ત્યારે અહીં ટીમ અને તેની પ્રગતિ દેખાશે.','Owner Mission या During खोलेंगे तो यहां टीम और उसकी प्रगति दिखेगी।','The team and its progress appear here when the Owner opens Mission or During.')+'</p></section>';
