@@ -12,7 +12,7 @@ const shortcutManifest = {
   scope: '/',
   display: 'standalone',
   theme_color: '#142642',
-  background_color: '#f5ead1',
+  background_color: '#f1f5f9',
   icons: [192, 512].map(size => ({
     src: '/paw-icon-' + size + '.png',
     sizes: size + 'x' + size,
