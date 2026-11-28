@@ -9,6 +9,7 @@ export function changeBlessings(batch, body, fail) {
       fail('Enter a valid HTTPS registration URL.');
     }
     blessings.url = url.href;
+    if (typeof body.message === 'string') blessings.message = body.message.trim().slice(0, 1500);
     return 'Blessings registration link updated';
   }
 
@@ -30,6 +31,34 @@ export function changeBlessings(batch, body, fail) {
   }
   blessings.registrations.push({ id: registrationId, ref });
   return 'Confirmed registration credited for 10 Blessings';
+}
+
+export function personalBlessing(batch, account, fields, fail) {
+  const blessings = batch.blessings;
+  if (!blessings?.url) fail('The Owner has not opened Blessings registration yet.', 409);
+  const existing = blessings.profiles.find(profile => profile.account === account);
+  if (existing) return existing;
+  const name = String(fields.name || '').trim();
+  const input = String(fields.phone || '').trim();
+  const phone = input.replace(/[^0-9+]/g, '');
+  if (!name || name.length > 120 || !/^[+0-9 ().-]+$/.test(input) || !/^\+?[0-9]{8,15}$/.test(phone)) {
+    fail('Enter your name and a valid mobile number, including the country code for international numbers.');
+  }
+  if (blessings.profiles.length >= 5000) fail('This batch has reached its profile limit.');
+  const profile = { id: crypto.randomUUID(), key: crypto.randomUUID(), name, phone, account };
+  blessings.profiles.push(profile);
+  return profile;
+}
+
+export function blessingReferralPath(batchId, profile) {
+  const name = profile.name.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '');
+  return '/blessings/join/' + encodeURIComponent(batchId) + '/' + (name ? encodeURIComponent(name) + '/' : '') + profile.id;
+}
+
+export function blessingInvite(blessings, batchName, link) {
+  const message = blessings.message || ('You are invited to ' + batchName + ' · Personality Awareness Workshop (PAW).');
+  if (blessings.url && message.includes(blessings.url)) return message.replaceAll(blessings.url, link);
+  return message + '\n\nRegister here: ' + link;
 }
 
 export function blessingStandings(blessings) {
@@ -64,8 +93,8 @@ export async function blessingPublic(req, env, batchId, token, referral) {
   const me = leaders.find(p => p.id === profile.id);
   const rank = me.points ? leaders.findIndex(p => p.points === me.points) + 1 : '—';
   const escape = value => String(value).replace(/[&<>"']/g, mark => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[mark]));
-  const link = new URL('/blessings/join/' + encodeURIComponent(batchId) + '/' + profile.id, req.url).href;
-  const share = 'https://wa.me/?text=' + encodeURIComponent((batch.batchName || 'PAW 29') + ' · Register for PAW: ' + link);
+  const link = new URL(blessingReferralPath(batchId, profile), req.url).href;
+  const share = 'https://wa.me/?text=' + encodeURIComponent(blessingInvite(blessings, batch.batchName || 'PAW 29', link));
   const rows = leaders.filter(p => p.points).map(p => '<li>' + escape(p.name) + ' · ' + p.points + ' points</li>').join('');
   headers['Content-Type'] = 'text/html; charset=utf-8';
   return new Response('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PAW Blessings</title><style>body{background:#f5ead1;color:#142642;font:1rem/1.6 system-ui;margin:0}main{max-width:44rem;margin:auto;padding:1.5rem}section{background:#fff5df;padding:1.25rem;margin:1rem 0;border-radius:.75rem}input{box-sizing:border-box;width:100%;font:inherit;padding:.5rem}button,a{display:inline-block;margin:.75rem .5rem 0 0;padding:.6rem .85rem;background:#b8d4f5;color:#000;font:inherit;border:0;border-radius:.4rem}</style><main><h1>' + escape(batch.batchName || 'PAW 29') + ' · Blessings</h1><p>' + escape(me.name) + '</p><section><h2>My referrals</h2><p>' + me.count + ' registrations · ' + me.points + ' points · Rank ' + rank + '</p><label for="referral-link">Your referral link</label><input id="referral-link" readonly value="' + escape(link) + '"><button id="copy" type="button">Copy link</button><a href="' + escape(share) + '">Share on WhatsApp</a><p id="copy-status" role="status"></p></section><section><h2>Leaderboard</h2>' + (rows ? '<ol>' + rows + '</ol>' : '<p>No confirmed referrals yet.</p>') + '</section></main><script>document.getElementById("copy").onclick=async()=>{const link=document.getElementById("referral-link");const status=document.getElementById("copy-status");try{await navigator.clipboard.writeText(link.value);status.textContent="Link copied."}catch{link.select();status.textContent="Select Copy to copy your link."}};</script></html>', { headers });
