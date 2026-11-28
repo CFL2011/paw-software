@@ -856,17 +856,24 @@ function showHomeShortcut(){
  if(window.top!==window.self)return;
  const apple=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  const android=/Android/i.test(navigator.userAgent);
- if(!apple&&!android)return;
+ const desktop=!apple&&!android;
  const guide=$('home-shortcut');
  const add=$('home-shortcut-add');
  const close=$('home-shortcut-close');
  let prompt;
  const remember=()=>{try{localStorage.setItem('paw-home-shortcut-seen','yes')}catch{}};
- $('home-shortcut-title').textContent=at('PAW હોમ સ્ક્રીન પર ઉમેરો','PAW को होम स्क्रीन पर जोड़ें','Add PAW to Home Screen');
+ $('home-shortcut-title').textContent=desktop
+  ?at('PAWનો ડેસ્કટોપ શૉર્ટકટ બનાવો','PAW का डेस्कटॉप शॉर्टकट बनाएँ','Create a PAW desktop shortcut')
+  :at('PAW હોમ સ્ક્રીન પર ઉમેરો','PAW को होम स्क्रीन पर जोड़ें','Add PAW to Home Screen');
  $('home-shortcut-steps').textContent=apple
   ?at('Safariમાં Share → Add to Home Screen → Add. પછી PAW Hub આઇકન ટૅપ કરો.','Safari में Share → Add to Home Screen → Add चुनें। फिर PAW Hub आइकन दबाएँ।','In Safari, tap Share → Add to Home Screen → Add. Then tap the PAW Hub icon.')
-  :at('Chromeમાં ⋮ → Add to Home screen પસંદ કરો. પછી PAW Hub આઇકન ટૅપ કરો.','Chrome में ⋮ → Add to Home screen चुनें। फिर PAW Hub आइकन दबाएँ।','In Chrome, tap ⋮ → Add to Home screen. Then tap the PAW Hub icon.');
- add.textContent=at('હોમ સ્ક્રીન પર ઉમેરો','होम स्क्रीन पर जोड़ें','Add to Home Screen');
+  :android?at('Chromeમાં ⋮ → Add to Home screen પસંદ કરો. પછી PAW Hub આઇકન ટૅપ કરો.','Chrome में ⋮ → Add to Home screen चुनें। फिर PAW Hub आइकन दबाएँ।','In Chrome, tap ⋮ → Add to Home screen. Then tap the PAW Hub icon.')
+  :at('Chrome: ⋮ → Cast, save and share → Create shortcut. Edge: ⋯ → Apps → Install this site as an app, પછી Create desktop shortcut. Mac Safari: File → Add to Dock.',
+      'Chrome: ⋮ → Cast, save and share → Create shortcut। Edge: ⋯ → Apps → Install this site as an app, फिर Create desktop shortcut। Mac Safari: File → Add to Dock।',
+      'Chrome: ⋮ → Cast, save and share → Create shortcut. Edge: ⋯ → Apps → Install this site as an app, then Create desktop shortcut. Mac Safari: File → Add to Dock.');
+ add.textContent=desktop
+  ?at('PAW Hub ઉમેરો','PAW Hub जोड़ें','Add PAW Hub')
+  :at('હોમ સ્ક્રીન પર ઉમેરો','होम स्क्रीन पर जोड़ें','Add to Home Screen');
  close.textContent=at('હમણાં નહીં','अभी नहीं','Not now');
  guide.hidden=false;
  try{guide.open=localStorage.getItem('paw-home-shortcut-seen')!=='yes'}catch{guide.open=true}
