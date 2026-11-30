@@ -170,11 +170,19 @@ if(url.pathname==='/api/blessings'){
  const account=memberSession?.id?'member:'+memberSession.id:ownerAuthorized?'owner:'+(email||uid):'staff:'+uid;
  const profileResponse=()=>{
   const data=campaign?.blessings;
-  const profile=data&&blessingStandings(data).find(p=>p.account===account);
+  const profiles=data?blessingStandings(data):[];
+  const standings=profiles.filter(p=>p.points>0);
+  const profile=profiles.find(p=>p.account===account);
+  let rank=0;
+  const ranked=standings.map((p,index)=>{
+   if(p.points!==standings[index-1]?.points)rank=index+1;
+   return {name:p.name,points:p.points,rank};
+  });
   const name=campaign?.batchName||'PAW 29';
   const link=profile?new URL(blessingReferralPath(currentId,profile),url).href:'';
-  return {current:campaign?{id:currentId,name,url:data.url}:null,personal:profile?{
-   link,message:blessingInvite(data,name,link),points:profile.points,count:profile.count
+  return {current:campaign?{id:currentId,name,url:data.url}:null,leaderboard:ranked,personal:profile?{
+   link,message:blessingInvite(data,name,link),points:profile.points,count:profile.count,
+   rank:profile.points?standings.findIndex(p=>p.points===profile.points)+1:null
   }:null};
  };
  if(req.method==='GET')return json({...profileResponse(),...(ownerAuthorized?{
