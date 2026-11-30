@@ -46,7 +46,7 @@ assert.equal((await ownerRequest('/api/action', 'blessingsCredit', credit)).stat
 assert.equal((await (await ownerRequest('/api/blessings')).json()).profiles[0].points, 10);
 assert.equal((await (await ownerRequest('/api/blessings', null, {}, 'main')).json()).url, '');
 
-response = await ownerRequest('/api/action', 'blessingsSetup', { url, activate: true, message: 'Join PAW 30!' });
+response = await ownerRequest('/api/action', 'blessingsSetup', { url, activate: true });
 assert.equal(response.status, 200, await response.text());
 for (const role of ['head', 'leader', 'member']) {
   const result = await (await ownerRequest('/api/blessings', null, {}, 'paw30', role)).json();
@@ -57,7 +57,10 @@ for (const role of ['head', 'leader', 'member']) {
   assert.equal(response.status, 200);
   const first = await response.json();
   assert.match(first.personal.link, new RegExp('/test-' + role + '/'));
-  assert.match(first.personal.message, /Join PAW 30!/);
+  assert.match(first.personal.message, /PAW 30/);
+  assert.match(first.personal.message, /रजिस्ट्रेशन/);
+  assert.ok(first.personal.message.includes(first.personal.link));
+  assert.ok(!first.personal.message.includes(url));
   const redirect = await worker.fetch(new Request(first.personal.link), env);
   assert.equal(redirect.status, 302);
   assert.equal(new URL(redirect.headers.get('Location')).pathname, '/register/paw30');

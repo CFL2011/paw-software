@@ -9,7 +9,6 @@ export function changeBlessings(batch, body, fail) {
       fail('Enter a valid HTTPS registration URL.');
     }
     blessings.url = url.href;
-    if (typeof body.message === 'string') blessings.message = body.message.trim().slice(0, 1500);
     return 'Blessings registration link updated';
   }
 
@@ -57,10 +56,14 @@ export function blessingReferralPath(batchId, profile) {
   return '/blessings/join/' + encodeURIComponent(batchId) + '/' + (name ? encodeURIComponent(name) + '/' : '') + profile.id;
 }
 
-export function blessingInvite(blessings, batchName, link) {
-  const message = blessings.message || ('You are invited to ' + batchName + ' · Personality Awareness Workshop (PAW).');
-  if (blessings.url && message.includes(blessings.url)) return message.replaceAll(blessings.url, link);
-  return message + '\n\nRegister here: ' + link;
+export function blessingInvite(batchName, link) {
+  return [
+    '🌟 Personality Awareness Workshop (PAW) · ' + batchName,
+    'Coach For Life की ओर से आपको Personality Awareness Workshop में आमंत्रित करते हैं। इस कार्यशाला में अपने व्यवहार, भावनाओं और रिश्तों को बेहतर समझने का अवसर मिलेगा।',
+    'रजिस्ट्रेशन के लिए इस लिंक पर जाएँ:\n' + link,
+    'यह निमंत्रण अपने दोस्तों और परिवार के साथ भी साझा करें। 🙏',
+    'Coach For Life\nTeam PAW | Coach For Life',
+  ].join('\n\n');
 }
 
 export function blessingCongratulations(blessings, profile, link) {
@@ -109,7 +112,7 @@ export async function blessingPublic(req, env, batchId, token, referral) {
   const rank = me.points ? leaders.findIndex(p => p.points === me.points) + 1 : '—';
   const escape = value => String(value).replace(/[&<>"']/g, mark => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[mark]));
   const link = new URL(blessingReferralPath(batchId, profile), req.url).href;
-  const share = 'https://wa.me/?text=' + encodeURIComponent(blessingInvite(blessings, batch.batchName || 'PAW 29', link));
+  const share = 'https://wa.me/?text=' + encodeURIComponent(blessingInvite(batch.batchName || 'PAW 29', link));
   const congratulations = blessingCongratulations(blessings, me, link);
   const congratulationsBox = congratulations ? '<section lang="hi"><h2>आपका Blessings संदेश</h2><p style="white-space:pre-wrap">' + escape(congratulations) + '</p><a href="https://wa.me/?text=' + encodeURIComponent(congratulations) + '">Share on WhatsApp</a></section>' : '';
   const rows = leaders.filter(p => p.points).map(p => '<li>' + escape(p.name) + ' · ' + p.points + ' points</li>').join('');

@@ -181,12 +181,12 @@ if(url.pathname==='/api/blessings'){
   const name=campaign?.batchName||'PAW 29';
   const link=profile?new URL(blessingReferralPath(currentId,profile),url).href:'';
   return {current:campaign?{id:currentId,name,url:data.url}:null,leaderboard:ranked,personal:profile?{
-   link,message:blessingInvite(data,name,link),congratulations:blessingCongratulations(data,profile,link),points:profile.points,count:profile.count,
+   link,message:blessingInvite(name,link),congratulations:blessingCongratulations(data,profile,link),points:profile.points,count:profile.count,
    rank:profile.points?standings.findIndex(p=>p.points===profile.points)+1:null
   }:null};
  };
  if(req.method==='GET')return json({...profileResponse(),...(ownerAuthorized?{
-  url:s.blessings?.url||'',message:s.blessings?.message||'',active:currentId===batchId,
+  url:s.blessings?.url||'',active:currentId===batchId,
   profiles:s.blessings?blessingStandings(s.blessings).map(({id,key,name,count,points})=>({id,key,name,count,points})):[]
  }:{})});
  if(req.method!=='POST')return json({error:'Method not allowed'},405);
