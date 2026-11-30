@@ -304,6 +304,15 @@ function go(v){view=D?.me.role==='member'&&v!=='blessings'?'desk':v;query='';sta
  }
  lockedScreen();return
 }if(!nav.some(n=>n[0]===view))view=D.me.role==='member'?'desk':'overview';({overview,events:eventsHome,masterData,contacts,desk:callingDesk,members:teamFlowHome,workshop:workshopManager,history,guide,access:accessSettings,owners:ownerAccessSettings,blessings:blessingsHome,assignmentSetup:participantAssignmentLanding})[view]();if(view==='overview')$('app').innerHTML=roleIntro()+$('app').innerHTML}
+function showBlessingNotification(notification){
+ const name=esc(notification.name);
+ modal('<h2>'+name+' · Blessings WhatsApp message</h2><p>10 પોઇન્ટ ઉમેરાયા. નીચેનો હિન્દી મેસેજ referral link શેર કરનાર માટે છે.</p><label>Message<textarea id="blessing-notification" rows="10" readonly>'+esc(notification.message)+'</textarea></label><div class="toolbar">'+(notification.whatsapp?'<a href="'+esc(notification.whatsapp)+'" target="_blank" rel="noreferrer">Open '+name+'’s WhatsApp</a>':'<span>આ પ્રોફાઇલ માટે માન્ય WhatsApp નંબર ઉપલબ્ધ નથી.</span>')+'<button type="button" class="ghost" id="copy-blessing-notification">Copy message</button></div>');
+ $('copy-blessing-notification').onclick=async()=>{
+  const field=$('blessing-notification');
+  try{await navigator.clipboard.writeText(field.value);toast('Message copied.')}
+  catch{field.focus();field.select();}
+ };
+}
 async function blessingsHome(){
  const batch=activeBatch;
  $('app').innerHTML='<p role="status">Loading Blessings…</p>';
@@ -326,7 +335,11 @@ async function blessingsHome(){
    (profiles.length?'<details class="card"><summary><strong>Owner · Verify a completed referral</strong></summary><p>રજિસ્ટ્રેશન રિપોર્ટમાં વ્યક્તિનો referral code અને Registration ID ચકાસો. અહીં કન્ફર્મ કરતાં 10 પોઇન્ટ ઉમેરાશે.</p><form id="blessing-credit"><label>Referral profile<select name="ref" required><option value="">Select a profile</option>'+options+'</select></label><label>Registration reference<input name="registrationId" maxlength="100" placeholder="Unique registration ID" required></label><label>Registered participant name<input name="registrant" maxlength="120" placeholder="Name shown in the congratulations message"></label><button>Confirm registration</button></form><details><summary>Referral codes for matching registrations</summary><ul>'+profiles.map(p=>'<li>'+esc(p.name)+' · <code>'+esc(p.id)+'</code></li>').join('')+'</ul></details></details>':''):'');
   for(const [id,action] of [['blessing-url','blessingsSetup'],['blessing-credit','blessingsCredit']]){
    const form=$(id);
-   if(form)form.onsubmit=event=>{event.preventDefault();save(action,{...Object.fromEntries(new FormData(form)),activate:event.submitter?.value==='activate'})};
+   if(form)form.onsubmit=event=>{
+    event.preventDefault();
+    save(action,{...Object.fromEntries(new FormData(form)),activate:event.submitter?.value==='activate'},
+     result=>{if(result.blessingNotification)showBlessingNotification(result.blessingNotification)});
+   };
   }
   const share=$('blessings-share');
   if(share&&typeof navigator.share==='function'){

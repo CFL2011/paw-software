@@ -68,3 +68,14 @@ for (const role of ['head', 'leader', 'member']) {
   assert.equal((await response.json()).personal.link, first.personal.link);
   assert.equal((await ownerRequest('/api/blessings', 'create', { ...fields, batchId: 'main' }, 'paw30', role)).status, 409);
 }
+
+const withPhone = (await (await ownerRequest('/api/blessings')).json()).profiles.find(person=>person.name==='Test leader');
+response = await ownerRequest('/api/action', 'blessingsCredit', {ref:withPhone.id,registrationId:'registration-2',registrant:'Sample Participant'});
+assert.equal(response.status,200);
+const notification=(await response.json()).blessingNotification;
+assert.equal(notification.name,'Test leader');
+const whatsapp=new URL(notification.whatsapp);
+assert.equal(whatsapp.pathname,'/919000000001');
+assert.match(whatsapp.searchParams.get('text'), /Sample Participant/);
+assert.match(notification.message,/Total Blessings: 10/);
+assert.match(notification.message,/\/test-leader\//);
