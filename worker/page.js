@@ -253,7 +253,26 @@ aside .nav button[data-blessings]:is(:hover, .active) { background: var(--sideba
 .shortcut-guide { margin: 0 0 1rem; padding: .8rem 1rem; }
 .shortcut-guide-controls { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
 .shortcut-guide-controls button { padding: .55rem .75rem; }
-</style><aside aria-label="PAW team"><div class="app-navigation"><div class="brand"><strong>PAW</strong> team</div><button type="button" class="nav-toggle" id="navToggle" aria-controls="nav" aria-expanded="false">Menu</button></div><div id="navigationLanguage"></div><div class="mobile-owner-nav" id="mobileOwnerNav" role="navigation" aria-label="Owner shortcuts"></div><nav class="nav is-collapsed" id="nav" aria-label="Main navigation"></nav><div class="asidefoot">Coach For Life</div></aside><main><header><div><div class="mobilebrand">PAW team</div><h1 id="title">કામનો સારાંશ</h1></div><div class="identity" id="identity">જોડાઈ રહ્યું છે…</div></header><details class="card shortcut-guide" id="home-shortcut" hidden><summary id="home-shortcut-title"></summary><p id="home-shortcut-steps"></p><div class="shortcut-guide-controls"><button id="home-shortcut-add" type="button" hidden></button><button class="ghost" id="home-shortcut-close" type="button"></button></div></details><div id="controls"></div><div id="teams" class="teams"></div><div id="app"><div class="card">ડેટા લોડ થઈ રહ્યો છે…</div></div><footer>PAW Team Hub · બધા સમય Asia/Kolkata પ્રમાણે · ફક્ત સોંપાયેલું કામ જ દેખાશે</footer></main><dialog id="modal"></dialog><div id="toast" role="status"></div><script src="/charts.js"></script><script>const navToggle = document.getElementById('navToggle');
+.blessings-app-bar { display: none; }
+[data-blessings-app] aside[aria-label="PAW team"] { display: none; }
+[data-blessings-app] main {
+  width: min(100%, 1000px);
+  margin: 0 auto;
+  padding: clamp(16px,4vw,36px);
+}
+[data-blessings-app] .blessings-app-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 14px clamp(16px,4vw,40px);
+  background: #0f172a;
+  color: #f8fafc;
+}
+.blessings-app-bar a { color: inherit; }
+.blessings-app-brand { font-size: 1.1rem; font-weight: 750; }
+[data-blessings-app] .mobilebrand { display: none; }
+</style><aside aria-label="PAW team"><div class="app-navigation"><div class="brand"><strong>PAW</strong> team</div><button type="button" class="nav-toggle" id="navToggle" aria-controls="nav" aria-expanded="false">Menu</button></div><div id="navigationLanguage"></div><div class="mobile-owner-nav" id="mobileOwnerNav" role="navigation" aria-label="Owner shortcuts"></div><nav class="nav is-collapsed" id="nav" aria-label="Main navigation"></nav><div class="asidefoot">Coach For Life</div></aside><div class="blessings-app-bar"><span class="blessings-app-brand">PAW Blessings</span><a href="/">Open PAW Team</a></div><main><header><div><div class="mobilebrand">PAW team</div><h1 id="title">કામનો સારાંશ</h1></div><div class="identity" id="identity">જોડાઈ રહ્યું છે…</div></header><details class="card shortcut-guide" id="home-shortcut" hidden><summary id="home-shortcut-title"></summary><p id="home-shortcut-steps"></p><div class="shortcut-guide-controls"><button id="home-shortcut-add" type="button" hidden></button><button class="ghost" id="home-shortcut-close" type="button"></button></div></details><div id="controls"></div><div id="teams" class="teams"></div><div id="app"><div class="card">ડેટા લોડ થઈ રહ્યો છે…</div></div><footer>PAW Team Hub · બધા સમય Asia/Kolkata પ્રમાણે · ફક્ત સોંપાયેલું કામ જ દેખાશે</footer></main><dialog id="modal"></dialog><div id="toast" role="status"></div><script src="/charts.js"></script><script>const navToggle = document.getElementById('navToggle');
 if (navToggle?.addEventListener) {
   const setNavigation = open => {
     document.getElementById('nav').classList.toggle('is-collapsed', !open);
@@ -979,6 +998,6 @@ function showHomeShortcut(){
  };
  window.addEventListener('appinstalled',()=>{remember();guide.hidden=true});
 }
-translateShell();showHomeShortcut();controls();if(location.pathname==='/assignments')participantPortal();else if(location.pathname==='/member-login')openTeamLogin();else if(location.pathname==='/owner-login')showOwnerLogin();else load();if(typeof setInterval==='function')setInterval(()=>{if(D?.me.role==='member'&&$('modal').open){refreshCallingHeader();return}if(D&&!previewRole&&!$('modal').open&&!(view==='assignmentSetup'&&owner()))load()},30000);document.addEventListener?.('visibilitychange',()=>{if(!document.hidden&&D?.me.role==='member'&&$('modal').open){refreshCallingHeader();return}if(!document.hidden&&D&&!previewRole&&!$('modal').open&&!(view==='assignmentSetup'&&owner()))load()});
+if(document.documentElement.dataset?.blessingsApp==='true')document.title='PAW Blessings';translateShell();showHomeShortcut();controls();if(location.pathname==='/assignments')participantPortal();else if(location.pathname==='/member-login')openTeamLogin();else if(location.pathname==='/owner-login')showOwnerLogin();else load();if(typeof setInterval==='function')setInterval(()=>{if(D?.me.role==='member'&&$('modal').open){refreshCallingHeader();return}if(D&&!previewRole&&!$('modal').open&&!(view==='assignmentSetup'&&owner()))load()},30000);document.addEventListener?.('visibilitychange',()=>{if(!document.hidden&&D?.me.role==='member'&&$('modal').open){refreshCallingHeader();return}if(!document.hidden&&D&&!previewRole&&!$('modal').open&&!(view==='assignmentSetup'&&owner()))load()});
 </script></html>
 `;
