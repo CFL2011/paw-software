@@ -735,7 +735,7 @@ function startOverviewExample(){
 
 let lastWelcomeReportState=null;if(typeof setInterval==='function')setInterval(()=>{if(!D||view!=='overview')return;const next=welcomeReportVisible(D.workshop);if(lastWelcomeReportState!==null&&next!==lastWelcomeReportState)render();lastWelcomeReportState=next},15000);
 function welcomeReportVisible(w,now=Date.now()){if(!w?.startsAt)return true;const ts=Date.parse(w.startsAt+'+05:30');return !Number.isFinite(ts)||now<ts}
-function batchToolbar(){if(!D)return '';if(D.me.role==='member'||view==='desk')return '';return '<div class="card batch-toolbar"><label>Batch <select '+(previewRole?'disabled':'')+' onchange="changeBatch(this.value)">'+(D.batches||[{id:'main',name:'PAW 29'}]).map(b=>'<option value="'+esc(b.id)+'" '+(b.id===(D.batchId||'main')?'selected':'')+'>'+esc(b.name)+'</option>').join('')+'</select></label>'+(owner()&&view==='contacts'?'<div class="batch-actions"><button class="ghost" onclick="newBatchForm()">'+at('નવી બૅચ','नया बैच','New batch')+'</button><button class="ghost" onclick="manageBatchesForm()">'+at('બૅચ સંભાળો','बैच प्रबंधित करें','Manage batches')+'</button></div>':'')+'</div>'}
+function batchToolbar(){if(!D)return '';if(D.me.role==='member'||view==='desk')return '';return '<div class="card batch-toolbar"><label>Batch <select '+(previewRole?'disabled':'')+' onchange="changeBatch(this.value)">'+(D.batches||[{id:'main',name:'PAW 29'}]).map(b=>'<option value="'+esc(b.id)+'" '+(b.id===(D.batchId||'main')?'selected':'')+'>'+esc(b.name)+'</option>').join('')+'</select></label>'+(owner()&&view==='contacts'?'<div class="batch-actions"><button type="button" onclick="showBatchLoginLinks()">'+at('ICL લૉગિન લિંક્સ','ICL लॉगिन लिंक','ICL login links')+'</button><button class="ghost" onclick="newBatchForm()">'+at('નવી બૅચ','नया बैच','New batch')+'</button><button class="ghost" onclick="manageBatchesForm()">'+at('બૅચ સંભાળો','बैच प्रबंधित करें','Manage batches')+'</button></div>':'')+'</div>'}
 async function changeBatch(id){if(previewRole||D?.me.role==='member'||view==='desk')return;if(D.activeCall){toast(at('પહેલાં Callની Remark સાચવો.','पहले Call की Remark Save करें।','Save the current call remark first.'));return}teamCreationBatch=null;activeBatch=id;overviewLeader='';overviewMember='';overviewPage=1;overviewResultPage=1;$('modal').close();await load()}
 function togglePasswordVisibility(fieldId,button){
  const field=$(fieldId),show=field.type==='password';
@@ -865,9 +865,10 @@ helpRows.push(['Assignments / Draft સાચવો','Assignments / Draft से
 
 function showBatchLoginLinks(encoded){
  if(!owner()||previewRole)return;
- const batch=D.batches.find(item=>item.id===decodeURIComponent(encoded));
+ const batchId=encoded===undefined?(D.batchId||activeBatch):decodeURIComponent(encoded);
+ const batch=D.batches?.find(item=>item.id===batchId);
  if(!batch)return;
- const labels={head:'ICL Head',leader:'ICL Leader',member:'ICL Member'};
+ const labels={member:'ICL Member',leader:'ICL Leader',head:'ICL Head'};
  modal('<h2>'+at('બૅચની લૉગિન લિંક્સ','बैच की लॉगिन लिंक','Batch login links')+' · '+esc(batch.name)+'</h2>'+
   Object.entries(labels).map(([role,label])=>{
    const url=location.origin+'/member-login?'+new URLSearchParams({role,batch:batch.id});
