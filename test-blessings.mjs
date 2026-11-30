@@ -91,3 +91,18 @@ assert.match(invite,/8:25 PM to 10:45 PM/);
 assert.match(invite,/Alternate Days/);
 assert.match(invite,/Register Now: https:\/\/example.com\/my-link/);
 assert.doesNotMatch(blessingInvite({batchName:'PAW 31'},'https://example.com/next'),/स्टार्ट डेट|Alternate Days|टाइम:/);
+
+const beforeSwitch=(await (await ownerRequest('/api/blessings')).json());
+assert.equal(beforeSwitch.current.id,'paw30');
+assert.equal((await ownerRequest('/api/action','blessingsSetup',{url:'https://example.com/register/paw29'},'main')).status,200);
+assert.equal((await ownerRequest('/api/blessings','create',{batchId:'main',name:'Owner',phone:'9000000001'},'main')).status,200);
+assert.equal((await ownerRequest('/api/blessings','create',{batchId:'paw30',name:'Owner',phone:'9000000001'})).status,200);
+const mainView=await (await ownerRequest('/api/blessings',null,{},'main')).json();
+const nextView=await (await ownerRequest('/api/blessings')).json();
+assert.equal(mainView.active,false);
+assert.equal(nextView.active,true);
+assert.match(mainView.personal.link,/join\/main\//);
+assert.match(nextView.personal.link,/join\/paw30\//);
+assert.match(mainView.personal.message,/PAW 29/);
+assert.match(nextView.personal.message,/PAW 30/);
+assert.equal((await (await ownerRequest('/api/blessings',null,{},'paw30','head')).json()).current.id,'paw30');

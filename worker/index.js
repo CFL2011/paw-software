@@ -164,8 +164,9 @@ if(u.role==='member'&&batchId!==liveMemberBatch(root)){
 if(s.archivedAt&&u.role!=='owner')return json({error:'This batch has been removed by the Owner.'},403);
 if(u.role!=='owner'&&!memberSession){if(env.SHARED_LOGIN_PUBLIC==='true')return json({error:'Sign in with your PAW email and password.',memberLogin:true},401);const account=await env.DB.prepare('SELECT a.id FROM member_accounts a WHERE (a.batch_id=? AND a.member_id=?) OR EXISTS(SELECT 1 FROM staff_account_memberships m WHERE m.account_id=a.id AND m.batch_id=? AND m.member_id=?)').bind(batchId,u.id,batchId,u.id).first();if(account)return json({error:'Use your registered team email and password.',memberLogin:true},401)}
 if(url.pathname==='/api/blessings'){
- const currentId=root.blessingsLiveBatch||liveMemberBatch(root);
- const current=currentId==='main'?root:root.batches?.[currentId];
+ const liveId=root.blessingsLiveBatch||liveMemberBatch(root);
+ const currentId=ownerAuthorized?batchId:liveId;
+ const current=ownerAuthorized?s:currentId==='main'?root:root.batches?.[currentId];
  const campaign=!current?.archivedAt&&current?.blessings?.url?current:null;
  const account=memberSession?.id?'member:'+memberSession.id:ownerAuthorized?'owner:'+(email||uid):'staff:'+uid;
  const profileResponse=()=>{
@@ -186,13 +187,14 @@ if(url.pathname==='/api/blessings'){
   }:null};
  };
  if(req.method==='GET')return json({...profileResponse(),...(ownerAuthorized?{
-  url:s.blessings?.url||'',active:currentId===batchId,
+  url:s.blessings?.url||'',active:liveId===batchId,
+  selectedName:s.batchName||'PAW 29',invitePreview:blessingInvite(s,'[Personal referral link]'),
   profiles:s.blessings?blessingStandings(s.blessings).map(({id,name,count,points})=>({id,name,count,points})):[]
  }:{})});
  if(req.method!=='POST')return json({error:'Method not allowed'},405);
  if(!campaign)return json({error:'The Owner has not opened Blessings registration yet.'},409);
  const body=await req.json();
- if(body.batchId!==currentId)return json({error:'The active Blessings batch changed. Open Blessings again.'},409);
+ if(body.batchId!==currentId)return json({error:'The Blessings batch changed. Open Blessings again.'},409);
  const profileCreated=!campaign.blessings.profiles.some(p=>p.account===account);
  if(profileCreated){
   personalBlessing(campaign,account,body,fail);
