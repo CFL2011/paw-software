@@ -8,7 +8,7 @@ const page = readWorker('page').replace('export const page=', 'const page=')
 
 const modules = [
   ['homeShortcutAsset', 'home-shortcut'],
-  ['changeBlessings,blessingStandings,blessingPublic,personalBlessing,blessingInvite,blessingReferralPath', 'blessings'],
+  ['changeBlessings,blessingStandings,blessingPublic,personalBlessing,blessingInvite,blessingReferralPath,blessingCongratulations', 'blessings'],
   ['backupExport', 'backup'],
   ['staffRosterService', 'staff-roster-import'],
   ['participantApi,workshopStaffApi,assignmentTemplates', 'workshop-system'],

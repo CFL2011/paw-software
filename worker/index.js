@@ -1,5 +1,5 @@
 import {homeShortcutAsset} from './home-shortcut.js';
-import {changeBlessings,blessingStandings,blessingPublic,personalBlessing,blessingInvite,blessingReferralPath} from './blessings.js';
+import {changeBlessings,blessingStandings,blessingPublic,personalBlessing,blessingInvite,blessingReferralPath,blessingCongratulations} from './blessings.js';
 import {spreadsheetAssets} from './spreadsheet-assets.js';
 import {backupExport} from './backup.js';
 import {staffRosterService} from './staff-roster-import.js';
@@ -181,7 +181,7 @@ if(url.pathname==='/api/blessings'){
   const name=campaign?.batchName||'PAW 29';
   const link=profile?new URL(blessingReferralPath(currentId,profile),url).href:'';
   return {current:campaign?{id:currentId,name,url:data.url}:null,leaderboard:ranked,personal:profile?{
-   link,message:blessingInvite(data,name,link),points:profile.points,count:profile.count,
+   link,message:blessingInvite(data,name,link),congratulations:blessingCongratulations(data,profile,link),points:profile.points,count:profile.count,
    rank:profile.points?standings.findIndex(p=>p.points===profile.points)+1:null
   }:null};
  };
