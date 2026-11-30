@@ -56,13 +56,32 @@ export function blessingReferralPath(batchId, profile) {
   return '/blessings/join/' + encodeURIComponent(batchId) + '/' + (name ? encodeURIComponent(name) + '/' : '') + profile.id;
 }
 
-export function blessingInvite(batchName, link) {
+export function blessingInvite(batch, link) {
+  const name = batch.batchName || 'PAW 29';
+  const workshop = batch.workshop || {};
+  const startDate = workshop.startsAt?.slice(0, 10) || workshop.dates?.[0] || '';
+  const date = Date.parse(startDate + 'T00:00:00+05:30');
+  const starts = Date.parse(workshop.startsAt + '+05:30');
+  const ends = Date.parse(workshop.sessionEnds?.[0] + '+05:30');
+  const dateLabel = Number.isFinite(date) ? new Intl.DateTimeFormat('hi-IN', {
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata',
+  }).format(date) : '';
+  const sessions = (workshop.dates || []).filter(Boolean).map(day => Date.parse(day+'T00:00:00+05:30'));
+  const alternate = sessions.length === 4 && sessions.every((day,index) => index === 0 || day - sessions[index-1] === 172800000);
+  const time = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' });
+  const timeLabel = Number.isFinite(starts) ? time.format(starts) + (ends > starts ? ' to ' + time.format(ends) : '') : '';
+
   return [
-    '🌟 Personality Awareness Workshop (PAW) · ' + batchName,
-    'Coach For Life की ओर से आपको Personality Awareness Workshop में आमंत्रित करते हैं। इस कार्यशाला में अपने व्यवहार, भावनाओं और रिश्तों को बेहतर समझने का अवसर मिलेगा।',
-    'रजिस्ट्रेशन के लिए इस लिंक पर जाएँ:\n' + link,
-    'यह निमंत्रण अपने दोस्तों और परिवार के साथ भी साझा करें। 🙏',
-    'Coach For Life\nTeam PAW | Coach For Life',
+    '✨ I’ve already joined the *Personality Awareness Workshop (PAW)* and highly recommend you do too! 🙌',
+    '*' + name + '*',
+    '*🎯 PAW से आप पाएंगे:*\n1️⃣ जीवन में खुशी और स्वतंत्रता।\n2️⃣ रिश्तों में प्यार और तालमेल का निर्माण।\n3️⃣ आत्म-स्वीकार और आत्मविश्वास।',
+    [
+      dateLabel && '📅 स्टार्ट डेट: *' + dateLabel + '*' + (alternate ? ' (Alternate Days)' : ''),
+      timeLabel && '🕒 टाइम: ' + timeLabel + ' (IST)',
+      '💰 इन्वेस्टमेंट: *100% फ्री*',
+    ].filter(Boolean).join('\n'),
+    'सिर्फ 4 ऑनलाइन सेशन से खुद को और अपने प्रियजनों को गहराई से समझें और सभी के साथ प्रेमपूर्ण रिश्ते विकसित करें! 💖',
+    '📌 Register Now: ' + link,
   ].join('\n\n');
 }
 
@@ -112,7 +131,7 @@ export async function blessingPublic(req, env, batchId, token, referral) {
   const rank = me.points ? leaders.findIndex(p => p.points === me.points) + 1 : '—';
   const escape = value => String(value).replace(/[&<>"']/g, mark => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[mark]));
   const link = new URL(blessingReferralPath(batchId, profile), req.url).href;
-  const share = 'https://wa.me/?text=' + encodeURIComponent(blessingInvite(batch.batchName || 'PAW 29', link));
+  const share = 'https://wa.me/?text=' + encodeURIComponent(blessingInvite(batch, link));
   const congratulations = blessingCongratulations(blessings, me, link);
   const congratulationsBox = congratulations ? '<section lang="hi"><h2>आपका Blessings संदेश</h2><p style="white-space:pre-wrap">' + escape(congratulations) + '</p><a href="https://wa.me/?text=' + encodeURIComponent(congratulations) + '">Share on WhatsApp</a></section>' : '';
   const rows = leaders.filter(p => p.points).map(p => '<li>' + escape(p.name) + ' · ' + p.points + ' points</li>').join('');

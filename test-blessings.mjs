@@ -58,7 +58,7 @@ for (const role of ['head', 'leader', 'member']) {
   const first = await response.json();
   assert.match(first.personal.link, new RegExp('/test-' + role + '/'));
   assert.match(first.personal.message, /PAW 30/);
-  assert.match(first.personal.message, /रजिस्ट्रेशन/);
+  assert.match(first.personal.message, /Register Now/);
   assert.ok(first.personal.message.includes(first.personal.link));
   assert.ok(!first.personal.message.includes(url));
   const redirect = await worker.fetch(new Request(first.personal.link), env);
@@ -79,3 +79,15 @@ assert.equal(whatsapp.pathname,'/919000000001');
 assert.match(whatsapp.searchParams.get('text'), /Sample Participant/);
 assert.match(notification.message,/Total Blessings: 10/);
 assert.match(notification.message,/\/test-leader\//);
+
+const inviteBatch = {batchName:'PAW 30',workshop:{
+  dates:['2027-02-13','2027-02-15','2027-02-17','2027-02-19'],
+  startsAt:'2027-02-13T20:25',sessionEnds:['2027-02-13T22:45']
+}};
+const {blessingInvite}=await import('./worker/blessings.js');
+const invite=blessingInvite(inviteBatch,'https://example.com/my-link');
+assert.match(invite,/13 फ़रवरी 2027|13 फरवरी 2027/);
+assert.match(invite,/8:25 PM to 10:45 PM/);
+assert.match(invite,/Alternate Days/);
+assert.match(invite,/Register Now: https:\/\/example.com\/my-link/);
+assert.doesNotMatch(blessingInvite({batchName:'PAW 31'},'https://example.com/next'),/स्टार्ट डेट|Alternate Days|टाइम:/);
