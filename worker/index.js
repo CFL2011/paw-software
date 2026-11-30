@@ -187,7 +187,7 @@ if(url.pathname==='/api/blessings'){
  };
  if(req.method==='GET')return json({...profileResponse(),...(ownerAuthorized?{
   url:s.blessings?.url||'',active:currentId===batchId,
-  profiles:s.blessings?blessingStandings(s.blessings).map(({id,key,name,count,points})=>({id,key,name,count,points})):[]
+  profiles:s.blessings?blessingStandings(s.blessings).map(({id,name,count,points})=>({id,name,count,points})):[]
  }:{})});
  if(req.method!=='POST')return json({error:'Method not allowed'},405);
  if(!campaign)return json({error:'The Owner has not opened Blessings registration yet.'},409);

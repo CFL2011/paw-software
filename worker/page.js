@@ -314,36 +314,20 @@ async function blessingsHome(){
   if(!response.ok)throw new Error(data.error);
   const profiles=data.profiles||[];
   const options=profiles.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join('');
-  const profileRows=profiles.map(p=>{
-   const link=location.origin+'/blessings/profile/'+encodeURIComponent(batch)+'/'+p.key;
-   return '<tr><td>'+esc(p.name)+'</td><td>'+p.count+'</td><td>'+p.points+'</td><td><a href="'+esc(link)+'" target="_blank" rel="noreferrer">Open</a> <button type="button" class="secondary" data-profile-link="'+esc(link)+'">Copy profile link</button></td></tr>';
-  }).join('');
   const current=data.current;
   const personal=data.personal;
   const registration=current?'<section class="card blessings-guide"><h2>'+esc(current.name)+' · PAW Registration</h2><p>પહેલાં આ મુખ્ય લિંકથી રજિસ્ટ્રેશન કરો. પહેલેથી કરી લીધું હોય તો નીચે તમારી વ્યક્તિગત લિંક બનાવો.</p><a href="'+esc(current.url)+'" target="_blank" rel="noreferrer">Open registration form</a></section>':'<section class="card"><p>Owner ચાલુ batchની રજિસ્ટ્રેશન લિંક મૂકશે ત્યારે તે અહીં દેખાશે.</p></section>';
-  const invite=personal?'<section class="card"><h2>Your personal registration link</h2><p>'+personal.count+' verified registrations · '+personal.points+' Blessings points</p><label lang="hi">तैयार रजिस्ट्रेशन संदेश<textarea id="blessings-message" rows="6" readonly>'+esc(personal.message)+'</textarea></label><div class="toolbar"><button type="button" id="blessings-copy">Copy message and link</button><a href="https://wa.me/?text='+encodeURIComponent(personal.message)+'" target="_blank" rel="noreferrer">Share on WhatsApp</a><button class="ghost" type="button" id="blessings-share" hidden>Share to status or other apps</button></div></section>':current?'<section class="card"><details><summary><strong>Create your personal registration link</strong></summary><form id="blessings-self"><label>Your name<input name="name" autocomplete="name" maxlength="120" required></label><label>Mobile number<input name="phone" type="tel" autocomplete="tel" maxlength="25" required></label><button>Generate your link</button></form><p id="blessings-feedback" role="status"></p></details></section>':'';
+  const invite=personal?'<section class="card"><h2>Your personal registration link</h2><label>Personal link<input id="blessings-link" type="url" readonly value="'+esc(personal.link)+'"></label><label lang="hi">तैयार रजिस्ट्रेशन संदेश<textarea id="blessings-message" rows="6" readonly>'+esc(personal.message)+'</textarea></label><div class="toolbar"><button type="button" id="blessings-copy-link">Copy link</button><button type="button" class="ghost" id="blessings-copy">Copy message and link</button><strong>'+personal.points+' Blessings · '+personal.count+' verified registrations</strong><a href="https://wa.me/?text='+encodeURIComponent(personal.message)+'" target="_blank" rel="noreferrer">Share on WhatsApp</a><button class="ghost" type="button" id="blessings-share" hidden>Share to status or other apps</button></div></section>':current?'<section class="card"><h2>Create your personal registration link</h2><form id="blessings-self"><label>Your name<input name="name" autocomplete="name" maxlength="120" required></label><label>Mobile number<input name="phone" type="tel" autocomplete="tel" maxlength="25" required></label><button>Generate your link</button></form><p id="blessings-feedback" role="status"></p></section>':'';
   const congratulations=personal?.congratulations?'<section class="card" lang="hi"><h2>आपका Blessings संदेश</h2><label>बधाई संदेश<textarea id="blessings-congratulations" rows="10" readonly>'+esc(personal.congratulations)+'</textarea></label><div class="toolbar"><button type="button" id="blessings-copy-congratulations">Copy message</button><a href="https://wa.me/?text='+encodeURIComponent(personal.congratulations)+'" target="_blank" rel="noreferrer">Share on WhatsApp</a></div></section>':'';
-  const referrals='<section class="card"><h2>My Referrals</h2>'+(personal?'<p><strong>'+personal.count+'</strong> verified registrations · <strong>'+personal.points+'</strong> Blessings points</p><p>My rank · '+(personal.rank??'—')+'</p><p>Each verified registration earns 10 points.</p>':'<p>Generate your personal link first to start earning Blessings.</p>')+'</section>'+congratulations;
   const leaderboard='<section class="card"><h2>'+esc(current?.name||'PAW')+' · Leaderboard</h2>'+(data.leaderboard.length?'<div class="tablewrap"><table><thead><tr><th>Rank</th><th>Name</th><th>Verified registrations</th><th>Blessings</th></tr></thead><tbody>'+data.leaderboard.map(row=>'<tr><td>'+row.rank+'</td><td>'+esc(row.name)+'</td><td>'+row.count+'</td><td>'+row.points+'</td></tr>').join('')+'</tbody></table></div>':(current?'<p>ચકાસેલું રજિસ્ટ્રેશન ઉમેરાશે ત્યારે સૌથી વધુ રજિસ્ટ્રેશન કરાવનાર અહીં ઉપર દેખાશે.</p>':'<p>Owner batch ચાલુ કરશે ત્યારે તેનું Leaderboard અહીં દેખાશે.</p>'))+'</section>';
-  const guide='<section class="card blessings-guide"><h2>Blessings કેવી રીતે વાપરવું?</h2><ol>'+(owner()?'<li>ઉપર યોગ્ય batch પસંદ કરો. નીચે તેની મુખ્ય રજિસ્ટ્રેશન લિંક મૂકી <strong>Save and make this batch active</strong> દબાવો.</li>':'')+'<li><strong>Create your personal registration link</strong> ખોલો. નામ અને મોબાઇલ નંબર એક વાર નાખીને <strong>Generate your link</strong> દબાવો.</li><li>તૈયાર મેસેજ અને વ્યક્તિગત લિંક <strong>Share on WhatsApp</strong>થી શેર કરો.</li><li><strong>Leaderboard</strong>માં સૌથી વધુ ચકાસેલાં રજિસ્ટ્રેશન કરાવનાર ઉપર દેખાશે. દરેક ચકાસેલા રજિસ્ટ્રેશનના 10 પોઇન્ટ મળે છે.</li></ol></section>';
-  const panels=guide+'<nav class="toolbar" aria-label="Blessings"><button type="button" data-blessing-tab="home" aria-pressed="true">Home</button><button type="button" class="ghost" data-blessing-tab="referrals" aria-pressed="false">My Referrals</button><button type="button" class="ghost" data-blessing-tab="leaderboard" aria-pressed="false">Leaderboard</button></nav><div data-blessing-panel="home">'+registration+invite+'</div><div data-blessing-panel="referrals" hidden>'+referrals+'</div><div data-blessing-panel="leaderboard" hidden>'+leaderboard+'</div>';
+  const guide=owner()?'<p class="small">એક batch માટે દરેક loginની એક જ વ્યક્તિગત લિંક બને છે. નવા batchને ચાલુ કરતાં દરેક વ્યક્તિ પોતાની નવી લિંક બનાવી શકશે.</p>':'';
+  const panels=leaderboard+invite+registration+congratulations+guide;
   $('app').innerHTML=panels+(owner()?'<section class="card"><h2>Owner · Batch registration settings</h2><form id="blessing-url"><label>Registration URL<input name="url" type="url" maxlength="2000" required value="'+esc(data.url)+'"></label><div class="toolbar"><button name="mode" value="save">Save settings</button><button name="mode" value="activate">Save and make this batch active</button></div>'+(data.active&&data.url?'<p>This batch is active for Blessings.</p>':'')+'</form></section>'+
-   (profiles.length?'<details class="card"><summary><strong>Owner · Verify a completed referral</strong></summary><p>રજિસ્ટ્રેશન રિપોર્ટમાં વ્યક્તિનો referral code અને Registration ID ચકાસો. અહીં કન્ફર્મ કરતાં 10 પોઇન્ટ ઉમેરાશે.</p><form id="blessing-credit"><label>Referral profile<select name="ref" required><option value="">Select a profile</option>'+options+'</select></label><label>Registration reference<input name="registrationId" maxlength="100" placeholder="Unique registration ID" required></label><label>Registered participant name<input name="registrant" maxlength="120" placeholder="Name shown in the congratulations message"></label><button>Confirm registration</button></form><details><summary>Referral codes for matching registrations</summary><ul>'+profiles.map(p=>'<li>'+esc(p.name)+' · <code>'+esc(p.id)+'</code></li>').join('')+'</ul></details></details>'+
-   '<section class="card"><h2>Profiles</h2><p>Send the profile link to its owner. They can share their separate referral link from that page.</p><div style="overflow:auto"><table><thead><tr><th>Name</th><th>Referrals</th><th>Points</th><th>Profile</th></tr></thead><tbody>'+profileRows+'</tbody></table></div></section>':''):'');
+   (profiles.length?'<details class="card"><summary><strong>Owner · Verify a completed referral</strong></summary><p>રજિસ્ટ્રેશન રિપોર્ટમાં વ્યક્તિનો referral code અને Registration ID ચકાસો. અહીં કન્ફર્મ કરતાં 10 પોઇન્ટ ઉમેરાશે.</p><form id="blessing-credit"><label>Referral profile<select name="ref" required><option value="">Select a profile</option>'+options+'</select></label><label>Registration reference<input name="registrationId" maxlength="100" placeholder="Unique registration ID" required></label><label>Registered participant name<input name="registrant" maxlength="120" placeholder="Name shown in the congratulations message"></label><button>Confirm registration</button></form><details><summary>Referral codes for matching registrations</summary><ul>'+profiles.map(p=>'<li>'+esc(p.name)+' · <code>'+esc(p.id)+'</code></li>').join('')+'</ul></details></details>':''):'');
   for(const [id,action] of [['blessing-url','blessingsSetup'],['blessing-credit','blessingsCredit']]){
    const form=$(id);
    if(form)form.onsubmit=event=>{event.preventDefault();save(action,{...Object.fromEntries(new FormData(form)),activate:event.submitter?.value==='activate'})};
   }
-  const tabs=$('app').querySelectorAll('[data-blessing-tab]');
-  const sections=$('app').querySelectorAll('[data-blessing-panel]');
-  for(const tab of tabs)tab.onclick=()=>{
-   for(const item of tabs){
-    const selected=item===tab;
-    item.classList.toggle('ghost',!selected);
-    item.setAttribute('aria-pressed',String(selected));
-   }
-   for(const section of sections)section.hidden=section.dataset.blessingPanel!==tab.dataset.blessingTab;
-  };
   const share=$('blessings-share');
   if(share&&typeof navigator.share==='function'){
    share.hidden=false;
@@ -366,7 +350,7 @@ async function blessingsHome(){
    } catch(error){feedback.textContent=error.message;}
    finally{button.disabled=false;}
   };
-  for(const [buttonId,fieldId] of [['blessings-copy','blessings-message'],['blessings-copy-congratulations','blessings-congratulations']]){
+  for(const [buttonId,fieldId] of [['blessings-copy-link','blessings-link'],['blessings-copy','blessings-message'],['blessings-copy-congratulations','blessings-congratulations']]){
    const copy=$(buttonId);
    if(copy)copy.onclick=async()=>{
     const field=$(fieldId);
@@ -374,10 +358,6 @@ async function blessingsHome(){
     catch {field.focus();field.select();}
    };
   }
-  for(const button of $('app').querySelectorAll('[data-profile-link]')) button.onclick=async()=>{
-   try {await navigator.clipboard.writeText(button.dataset.profileLink);button.textContent='Copied';}
-   catch {button.textContent='Open the profile to copy its address';}
-  };
  }catch(error){
   if(view==='blessings'&&activeBatch===batch)$('app').textContent=error.message||'Could not load Blessings.';
  }
