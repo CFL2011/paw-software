@@ -176,7 +176,7 @@ if(url.pathname==='/api/blessings'){
   let rank=0;
   const ranked=standings.map((p,index)=>{
    if(p.points!==standings[index-1]?.points)rank=index+1;
-   return {name:p.name,points:p.points,rank};
+   return {name:p.name,count:p.count,points:p.points,rank};
   });
   const name=campaign?.batchName||'PAW 29';
   const link=profile?new URL(blessingReferralPath(currentId,profile),url).href:'';
