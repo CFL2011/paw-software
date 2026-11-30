@@ -8,6 +8,13 @@ export function changeBlessings(batch, body, fail) {
     if (url.protocol !== 'https:' || url.username || url.password || url.href.length > 2000) {
       fail('Enter a valid HTTPS registration URL.');
     }
+    const { inviteDate = '', inviteStart = '', inviteEnd = '' } = body;
+    if (typeof inviteDate !== 'string' || (inviteDate && (!/^\d{4}-\d{2}-\d{2}$/.test(inviteDate) ||
+        !Number.isFinite(Date.parse(inviteDate)) || new Date(inviteDate).toISOString().slice(0,10) !== inviteDate))) fail('Enter a valid invitation date.');
+    const timeFormat = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
+    if ([inviteStart,inviteEnd].some(value=>typeof value!=='string'||(value&&!timeFormat.test(value))) ||
+        (inviteEnd&&(!inviteStart||inviteEnd<=inviteStart))) fail('Enter a valid invitation start and end time.');
+    if (Object.hasOwn(body,'inviteDate')) blessings.inviteSchedule={date:inviteDate,startTime:inviteStart,endTime:inviteEnd};
     blessings.url = url.href;
     return 'Blessings registration link updated';
   }
@@ -59,15 +66,16 @@ export function blessingReferralPath(batchId, profile) {
 export function blessingInvite(batch, link) {
   const name = batch.batchName || 'PAW 29';
   const workshop = batch.workshop || {};
-  const startDate = workshop.startsAt?.slice(0, 10) || workshop.dates?.[0] || '';
+  const saved = batch.blessings?.inviteSchedule;
+  const startDate = saved?.date || workshop.startsAt?.slice(0, 10) || workshop.dates?.[0] || '';
   const date = Date.parse(startDate + 'T00:00:00+05:30');
-  const starts = Date.parse(workshop.startsAt + '+05:30');
-  const ends = Date.parse(workshop.sessionEnds?.[0] + '+05:30');
+  const starts = Date.parse((saved?.startTime ? startDate+'T'+saved.startTime : workshop.startsAt) + '+05:30');
+  const ends = Date.parse((saved?.startTime ? startDate+'T'+saved.endTime : workshop.sessionEnds?.[0]) + '+05:30');
   const dateLabel = Number.isFinite(date) ? new Intl.DateTimeFormat('hi-IN', {
     weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata',
   }).format(date) : '';
   const sessions = (workshop.dates || []).filter(Boolean).map(day => Date.parse(day+'T00:00:00+05:30'));
-  const alternate = sessions.length === 4 && sessions.every((day,index) => index === 0 || day - sessions[index-1] === 172800000);
+  const alternate = sessions[0] === date && sessions.length === 4 && sessions.every((day,index) => index === 0 || day - sessions[index-1] === 172800000);
   const time = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' });
   const timeLabel = Number.isFinite(starts) ? time.format(starts) + (ends > starts ? ' to ' + time.format(ends) : '') : '';
 

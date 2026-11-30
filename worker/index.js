@@ -188,7 +188,7 @@ if(url.pathname==='/api/blessings'){
  };
  if(req.method==='GET')return json({...profileResponse(),...(ownerAuthorized?{
   url:s.blessings?.url||'',active:liveId===batchId,
-  selectedName:s.batchName||'PAW 29',invitePreview:blessingInvite(s,'[Personal referral link]'),
+  selectedName:s.batchName||'PAW 29',inviteSchedule:s.blessings?.inviteSchedule||{},invitePreview:blessingInvite(s,'[Personal referral link]'),
   profiles:s.blessings?blessingStandings(s.blessings).map(({id,name,count,points})=>({id,name,count,points})):[]
  }:{})});
  if(req.method!=='POST')return json({error:'Method not allowed'},405);
