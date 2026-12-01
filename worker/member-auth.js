@@ -88,8 +88,9 @@ if(env.SHARED_LOGIN_PUBLIC==='true'){
    if(scope&&loginEmail===email)matched.push({account:candidateAccount,membership:scope});
   }
   const {account,membership}=matched.length===1?matched[0]:{};
-  const candidate=await hashPassword(password,account?.salt||'invalid-account-placeholder');
-  if(!account||!equal(candidate,account.password_hash)){
+  const credential=membership?.s.roleLoginPasswords?.[membership.member.role]||account;
+  const candidate=await hashPassword(password,credential?.salt||'invalid-account-placeholder');
+  if(!account||!equal(candidate,credential.hash||credential.password_hash)){
    await failedRate(env,keys,DIRECT_LOGIN_WINDOW);
    authFail(invalid,401);
   }

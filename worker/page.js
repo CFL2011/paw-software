@@ -887,22 +887,18 @@ function showBatchLoginLinks(encoded){
  const batchId=encoded===undefined?(D.batchId||activeBatch):decodeURIComponent(encoded);
  const batch=D.batches?.find(item=>item.id===batchId);
  if(!batch)return;
- const current=(D.batchId||activeBatch)===batch.id;
- const groups=current?['member','leader','head'].map(key=>{
-  const people=D.users.filter(person=>person.active&&person.role===key).sort((a,b)=>a.name.localeCompare(b.name));
-  return people.length?'<optgroup label="'+esc(role[key])+'">'+people.map(person=>'<option value="'+esc(person.id)+'">'+esc(person.name)+(person.team&&person.team!=='both'?' · '+esc(tn(person.team)):'')+'</option>').join('')+'</optgroup>':'';
- }).join(''):'';
+ const fields=['member','leader','head'].map(key=>'<label>'+esc(role[key])+' password<input name="'+key+'" type="password" minlength="12" maxlength="128" autocomplete="new-password" required></label>').join('');
  modal('<h2>ICL login links · '+esc(batch.name)+'</h2>'+batchLoginLinkFields(batch)+
-  '<hr><h3>'+at('ICL લૉગિન અને પાસવર્ડ','ICL लॉगिन और पासवर्ड','ICL login and password')+'</h3>'+
-  (groups?'<form id="batchLoginPerson"><label>'+at('વ્યક્તિ પસંદ કરો','व्यक्ति चुनें','Select a person')+
-   '<select name="person" required><option value="">'+at('નામ પસંદ કરો','नाम चुनें','Choose a name')+'</option>'+groups+'</select></label>'+
-   '<button type="submit">'+at('લૉગિન અને પાસવર્ડ સેટ કરો','लॉगिन और पासवर्ड सेट करें','Set login and password')+'</button></form>':
-   '<p class="small">'+(current?'No active ICL members, leaders or heads in this batch.':'Select this batch in Data Allocation to manage individual logins.')+'</p>')+
+  '<hr><h3>'+at('બૅચના ICL પાસવર્ડ','बैच के ICL पासवर्ड','Batch ICL passwords')+'</h3>'+
+  '<p class="small">'+at('દરેક રોલ માટે એક પાસવર્ડ રાખો. દરેક વ્યક્તિ પોતાની નોંધાયેલી ઈમેઇલ અને પોતાના રોલનો પાસવર્ડ વાપરે. ત્રણેય પાસવર્ડ અલગ રાખો.','हर भूमिका का एक पासवर्ड रखें। हर व्यक्ति अपना पंजीकृत ईमेल और अपनी भूमिका का पासवर्ड इस्तेमाल करे। तीनों पासवर्ड अलग रखें।','Set one password per role. Each person signs in with their registered email and the password for their role. Use three different passwords.')+'</p>'+
+  '<form id="batchRoleLoginForm">'+fields+'<button type="submit">'+at('ત્રણેય પાસવર્ડ સાચવો','तीनों पासवर्ड सेव करें','Save role passwords')+'</button></form>'+
   (encoded!==undefined?'<p><button class="ghost" onclick="manageBatchesForm()">'+at('બૅચની યાદી','बैच सूची','Back to batches')+'</button></p>':''));
- const form=$('batchLoginPerson');
- if(form)form.onsubmit=event=>{
+ $('batchRoleLoginForm').onsubmit=async event=>{
   event.preventDefault();
-  openMemberAccount(new FormData(form).get('person'));
+  const form=event.currentTarget,button=form.querySelector('button[type="submit"]');
+  button.disabled=true;
+  try{await save('batchRoleLoginPasswords',{batchId:batch.id,passwords:Object.fromEntries(new FormData(form))});}
+  finally{button.disabled=false;}
  };
 }
 function batchLoginLinkFields(batch){

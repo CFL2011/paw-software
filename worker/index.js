@@ -251,6 +251,18 @@ if(rolePasswords!==undefined&&(!rolePasswords||passwordRoles.some(role=>typeof r
  fail('Enter a different setup password for ICL Member, Leader and Head.');
 const roleSetupPasswords=rolePasswords?Object.fromEntries(await Promise.all(passwordRoles.map(async role=>[role,await createBatchPassword(rolePasswords[role])]))):null;
 const teamCredential=roleSetupPasswords?.member||await createBatchPassword(b.teamPassword);const id=crypto.randomUUID(),fresh=initial(root.owner,root.users.find(x=>x.id===root.owner)?.email||'');fresh.batchName=name;if(roleSetupPasswords)fresh.roleSetupPasswords=roleSetupPasswords;fresh.callingDates={mission:schedule.mission,during:schedule.during};fresh.createdAt=new Date().toISOString();fresh.workshop={name,dates:[schedule.workshop.start,'','',schedule.workshop.end],startsAt:'',dateRange:schedule.workshop};fresh.rosterImports={[rosterImportKey]:{source:'New batch; no default roster'}};fresh.users=[{...root.users.find(x=>x.id===root.owner)}];if(b.copyTeam===true){const people=s.users.filter(x=>x.active&&x.role!=='owner'),ids=new Map(people.map(x=>[x.id,crypto.randomUUID()]));fresh.users.push(...people.map(x=>({...x,id:ids.get(x.id),leader:ids.get(x.leader)||'',region:memberCallingRegion(s,x)})))}root.batches={...root.batches,[id]:fresh};s.contacts=s.contacts.filter(c=>!c.masterId);const result=await env.DB.batch([env.DB.prepare('UPDATE app_state SET value=?, revision=revision+1 WHERE id=? AND revision=?').bind(JSON.stringify(root),'main',row.revision),env.DB.prepare("INSERT INTO batch_team_passwords(batch_id,password_hash,salt,created_at) SELECT ?,?,?,? WHERE EXISTS(SELECT 1 FROM app_state WHERE id='main' AND revision=? AND json_extract(value,?)=?)").bind(id,teamCredential.hash,teamCredential.salt,fresh.createdAt,row.revision+1,'$.batches.\"'+id+'\".createdAt',fresh.createdAt)]);if(!result[0].meta.changes||!result[1].meta.changes)fail('Refresh કરીને ફરી કરો.',409);return json({ok:true,message:'નવી Batch અને અલગ ટીમ તૈયાર છે.',createdBatchId:id})}
+else if(b.action==='batchRoleLoginPasswords'){
+  admin();
+  const targetId=String(b.batchId||'');
+  const target=targetId==='main'?root:Object.hasOwn(root.batches||{},targetId)&&root.batches[targetId];
+  if(!target||target.archivedAt)fail('Choose an active batch.',404);
+  const roles=['member','leader','head'];
+  const passwords=roles.map(role=>b.passwords?.[role]);
+  if(passwords.some(password=>typeof password!=='string'||password.length<12||password.length>128))fail('Use 12–128 characters for each role password.');
+  if(new Set(passwords).size!==roles.length)fail('Use a different password for each ICL role.');
+  target.roleLoginPasswords=Object.fromEntries(await Promise.all(roles.map(async (role,index)=>[role,await createBatchPassword(passwords[index])])));
+  note='ICL role login passwords saved for '+(target.batchName||'PAW 29');
+}
 else if(b.action==='setMemberLiveBatch'){
   admin();
   const liveId=liveMemberBatch(root),target=b.id===null?null:(b.id==='main'?root:root.batches?.[b.id]);

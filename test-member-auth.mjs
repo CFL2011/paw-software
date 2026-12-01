@@ -141,3 +141,18 @@ for(let attempt=0;attempt<2;attempt++){
  assert.equal((await req('/api/state',null,{cookie:signedIn.cookie})).data.me.id,setupMember.id);
 }
 assert.equal((await req('/api/member-auth/login',{username:'reset-head@example.test',password:permanentPassword,role:'head',batch:'main'})).status,401);
+
+const rolePasswords={member:'Shared-member-test-62',leader:'Shared-leader-test-63',head:'Shared-head-test-64'};
+const rolePasswordRevision=(await req('/api/state',null,{uid:'owner',batch:nextBatch})).data.revision;
+const rolePasswordUpdate={action:'batchRoleLoginPasswords',batchId:nextBatch,passwords:rolePasswords,revision:rolePasswordRevision};
+const rolePasswordMemberSession=await loginAs(handoffEmail,permanentPassword);
+assert.equal(rolePasswordMemberSession.status,200);
+assert.equal((await req('/api/action',rolePasswordUpdate,{cookie:rolePasswordMemberSession.cookie,batch:nextBatch})).status,403);
+assert.equal((await req('/api/action',rolePasswordUpdate,{uid:'owner',batch:nextBatch})).status,200);
+const sharedRoleSession=await loginAs(handoffEmail,rolePasswords.member);
+assert.equal(sharedRoleSession.status,200);
+assert.equal((await req('/api/state',null,{cookie:sharedRoleSession.cookie})).data.me.id,setupMember.id);
+assert.equal((await loginAs(handoffEmail,rolePasswords.leader)).status,401);
+assert.equal((await loginAs(handoffEmail,permanentPassword)).status,401);
+const rolePasswordRow=db.prepare('SELECT value FROM app_state WHERE id=?').get('main').value;
+assert(!rolePasswordRow.includes(rolePasswords.member));
