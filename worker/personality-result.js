@@ -8,9 +8,10 @@ export function personalityScoreCard(score,name,language){
  const safe=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
  const categories={peaceful:'Peaceful',perfect:'Perfect',popular:'Popular',powerful:'Powerful'};
  const total=Object.values(score).reduce((sum,row)=>sum+row.total,0);
+ const cell='padding:9px 8px;border:1px solid #dedfe2;overflow-wrap:anywhere';
  const rows=Object.entries(categories).map(([key,label])=>['strength','weakness','total'].map((field,index)=>
-  '<tr'+(field==='total'?' style="background:#e0dede"':'')+'><th scope="row" style="text-align:left;font-weight:inherit">'+label+'</th><td>'+labels[index+2]+'</td><td>'+score[key][field]+'</td></tr>'
+  '<tr'+(field==='total'?' style="background:#e0dede;font-weight:700"':'')+'><th scope="row" style="text-align:left;font-weight:inherit;'+cell+'">'+label+'</th><td style="'+cell+'">'+labels[index+2]+'</td><td style="text-align:right;font-variant-numeric:tabular-nums;'+cell+'">'+score[key][field]+'</td></tr>'
  ).join('')).join('');
- return '<section aria-label="'+labels[1]+'"><p style="font-size:1.35rem;font-weight:700;color:#ab4138">'+labels[0]+' '+safe(name)+'!</p><h2>'+labels[1]+'</h2><table style="width:100%;border-collapse:collapse;table-layout:auto"><tbody>'+rows+
-  '</tbody><tfoot style="background:#142136;color:white;font-weight:bold"><tr><th scope="row">'+labels[4]+'</th><td>'+labels[4]+'</td><td>'+total+'</td></tr></tfoot></table></section>';
+ return '<section aria-label="'+labels[1]+'"><p style="margin:0 0 8px;font-size:1.35rem;font-weight:700;color:#ab4138">'+labels[0]+' '+safe(name)+'!</p><h2 style="margin:0 0 18px;line-height:1.25">'+labels[1]+'</h2><table style="width:100%;border-collapse:collapse;table-layout:auto;font-size:clamp(.82rem,3.5vw,1rem)"><tbody>'+rows+
+  '</tbody><tfoot style="background:#142136;color:white;font-weight:bold"><tr><th scope="row" style="text-align:left;'+cell+'">'+labels[4]+'</th><td style="'+cell+'">'+labels[4]+'</td><td style="text-align:right;'+cell+'">'+total+'</td></tr></tfoot></table></section>';
 }

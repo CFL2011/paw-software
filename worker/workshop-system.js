@@ -366,24 +366,45 @@ export async function assignmentOneDemo(req,url){
  const questionsStep=name&&Object.hasOwn(languages,requested)&&['questions','score'].includes(step);
  const answers=Object.fromEntries(questions.map(q=>[q.id,form.get(q.id)]));
  const scores=questionsStep&&step==='score'?tallyPersonalityProfile(questions,answers):null;
- let content='<p>Use sample details to test Assignment 1. Your answers are discarded.</p><form method="post" action="'+path+'?step=language"><label>Full name <input name="name" maxlength="100" required></label><label>Mobile number <input type="tel" maxlength="35" required></label><button>Continue</button></form>';
+ let content='<h1>Participant details</h1><p>Enter sample details to try Assignment 1.</p><form method="post" action="'+path+'?step=language"><label>Full name <input name="name" maxlength="100" required></label><label>Mobile number <input type="tel" maxlength="35" required></label><button>Continue</button></form>';
  if(name&&step==='language'){
-  content='<form method="post" action="'+path+'?step=questions">'+identity+'<label>Select language <select name="lang" required><option value="">Choose a language</option>'+Object.entries(languages).map(([code,label])=>'<option value="'+code+'">'+label+'</option>').join('')+'</select></label><button>Continue</button></form>';
+  content='<h1>Choose your language</h1><form method="post" action="'+path+'?step=questions">'+identity+'<label>Select language <select name="lang" required><option value="">Choose a language</option>'+Object.entries(languages).map(([code,label])=>'<option value="'+code+'">'+label+'</option>').join('')+'</select></label><button>Continue</button></form>';
  }
  if(questionsStep){
   const rows=questions.map(q=>'<fieldset><legend>'+safe(q.prompt)+'</legend>'+q.options.map((o,i)=>
    '<label><input type="radio" name="'+safe(q.id)+'" value="'+i+'" required '+(answers[q.id]===String(i)?'checked':'')+'><span><strong>'+safe(o.text)+'</strong><small>'+safe(o.description)+'</small></span></label>'
   ).join('')+'</fieldset>').join('');
-  content=scores?personalityScoreCard(scores,name,language)+'<a href="'+path+'">Start a new demo</a>':
-   '<h2>'+safe(title)+'</h2><p>'+safe(instructions)+'</p>'+(step==='score'?'<p role="alert">Choose one option in all 40 rows to see your score.</p>':'')+
+  content=scores?personalityScoreCard(scores,name,language)+'<a class="restart" href="'+path+'">Start a new demo</a>':
+   '<div class="question-intro"><h1>'+safe(title)+'</h1><p>'+safe(instructions)+'</p></div>'+(step==='score'?'<p role="alert">Choose one option in all 40 rows to see your score.</p>':'')+
    '<form method="post" action="'+path+'?step=score">'+identity+'<input type="hidden" name="lang" value="'+language+'">'+rows+'<button>Calculate demo score</button></form>';
  }
 
  return new Response(`<!doctype html><html lang="${language}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>PAW Team · Assignment 1 Demo</title>
  <style>
- *{box-sizing:border-box}body{margin:0;background:#f0f4f8;color:#142136;font:16px/1.5 system-ui,sans-serif}header{background:#111d33;color:white;padding:16px 24px;font-weight:700}main{max-width:820px;margin:24px auto;padding:0 16px 32px}h1{margin-bottom:4px}nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}nav a,button{border-radius:7px;padding:8px 13px;border:1px solid #c9d6e5;background:white;color:#1946ab}nav a[aria-current],button{background:#1d4ed8;color:white}fieldset,section{margin:16px 0;padding:16px;background:white;border:1px solid #ccd9ea;border-radius:10px}legend{font-weight:bold}label{display:flex;gap:10px;align-items:flex-start;padding:8px;cursor:pointer;border-radius:6px}label:has(input:checked){background:#e6efff}input{margin-top:6px}small{display:block}button{font:inherit;font-weight:bold;cursor:pointer}table{border-collapse:collapse;width:100%;font-size:clamp(.78rem,3vw,1rem)}th,td{padding:6px;text-align:left;border-bottom:1px solid #dce5f1}tbody th{text-transform:capitalize}
- input:not([type=radio]),select{font:inherit;max-width:100%;padding:6px}td,th{border:1px solid #dce5f1}
- </style><header>PAW Team</header><main><h1>Assignment 1 · Demo</h1>${content}</main></html>`,{
+ *{box-sizing:border-box}
+ body{margin:0;background:#f0f4f8;color:#142136;font:16px/1.55 system-ui,sans-serif}
+ header{background:#111d33;color:#fff;padding:14px 0}
+ .bar{width:min(calc(100% - 32px),760px);margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+ .bar span{color:#d4e0f2;font-size:.85rem}
+ main{width:min(calc(100% - 32px),460px);margin:clamp(20px,5vw,52px) auto;padding:clamp(20px,4vw,32px);border:1px solid #d2deec;border-radius:16px;background:#fff}
+ main.questions{width:min(calc(100% - 32px),760px);background:transparent;border:0;padding:0}
+ h1{font-size:clamp(1.45rem,5vw,1.9rem);line-height:1.25;margin:0 0 8px}
+ p{margin:0 0 20px;color:#475873}
+ form>label{display:grid;gap:6px;margin:16px 0;color:#253754;font-size:.92rem;font-weight:600}
+ input:not([type=radio]),select{width:100%;min-height:46px;padding:10px 12px;font:inherit;color:#142136;background:#fff;border:1px solid #aebed3;border-radius:8px}
+ :focus-visible{outline:3px solid #446fd1;outline-offset:2px}
+ button{width:100%;min-height:46px;padding:10px 16px;border:0;border-radius:8px;background:#1d4ed8;color:white;font:inherit;font-weight:700;cursor:pointer}
+ .question-intro{padding:20px;border:1px solid #d2deec;border-radius:14px;background:#fff}
+ .question-intro p{margin:0}
+ fieldset{min-width:0;margin:18px 0;padding:10px 14px 14px;border:1px solid #d2deec;border-radius:12px;background:#fff}
+ legend{padding:0 6px;font-weight:700;color:#233b67}
+ fieldset label{display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px;padding:10px;border:1px solid transparent;border-radius:8px;cursor:pointer}
+ fieldset label:has(input:checked){background:#eaf1fe;border-color:#a9c0f5}
+ input[type=radio]{margin:5px 0 0;align-self:start;accent-color:#1d4ed8}
+ small{display:block;color:#475873;font-size:.88rem;overflow-wrap:anywhere}
+ .restart{display:inline-block;margin-top:18px;color:#1946ab}
+ </style><header><div class="bar"><strong>PAW Team</strong><span>Assignment 1 · Demo</span></div></header>
+ <main class="${questionsStep&&!scores?'questions':'compact'}">${content}</main></html>`,{
   status:questionsStep&&step==='score'&&!scores?422:200,
   headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'"},
  });
