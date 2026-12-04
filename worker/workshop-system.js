@@ -98,14 +98,26 @@ function unpackProfileAnswers(value){
 function isBundledProfileCopy(saved,source){
   if(saved.questions.length!==source.questions.length||saved.instructions!==source.instructions)return false;
   const compact=value=>String(value??'').normalize('NFC').replace(/\s+/gu,'');
-  const formerLabels={Naïve:'Naive','Lord over':'Lord over others','आलसी (Lazy':'आलसी(Lazy)'};
+  const formerLabels={
+    Naive:['Naïve'],
+    'Lord over others':['Lord over'],
+    'समय-सारिणी बनाने वाला (Schedule)':['समय - सारिणी बनाने वाला (Scheduled)'],
+    'आसानी से घुलने-मिलने वाला (Mixes easily)':['आसानी से घुलने - मिलने वाला (Mixer easily)'],
+    'दोहरावपूर्ण (Repetitious)':['दोहरावपूर्ण (Repetitions)'],
+    'दूसरों पर रौब जमाने वाला (Lord over others)':['श्रेष्ठता जताने वाला (Lord over)'],
+    'आलसी (Lazy)':['आलसी (Lazy'],
+    'वेळापत्रक बनवणारा (Schedule)':['नियोजन (Scheduled)'],
+    'तेच पुन्हा पुन्हा करणारा (Repetitious)':['पुनरावृत्ती (Repetitions)'],
+    'आगाऊ (Nervy)':['बेचैन (Nervy)'],
+    'इतरांवर हुकूम गाजवणारा (Lord over others)':['स्वामित्व गाजवणारा (Lord over)'],
+  };
   return source.questions.every((question,i)=>{
     const prior=saved.questions[i];
     return prior?.id===question.id&&prior.section===question.section&&prior.options?.length===question.options.length&&
       question.options.every((option,j)=>{
         const old=prior.options[j];
         return old?.category===option.category&&compact(old.description)===compact(option.description)&&
-          [compact(option.text),compact(formerLabels[option.text])].includes(compact(old.text));
+          [option.text,...(formerLabels[option.text]||[])].map(compact).includes(compact(old.text));
       });
   });
 }

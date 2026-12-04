@@ -792,7 +792,7 @@ export const personalityProfile = {
         "section": "weakness",
         "options": [
           {
-            "text": "Naïve",
+            "text": "Naive",
             "description": "Simple and childlike perspective, lacking sophistication or comprehension of what the deeper levels of life are really about.",
             "category": "popular"
           },
@@ -986,7 +986,7 @@ export const personalityProfile = {
             "category": "perfect"
           },
           {
-            "text": "Lord over",
+            "text": "Lord over others",
             "description": "Doesn't hesitate to let you know that he is right or is in control.",
             "category": "powerful"
           },
@@ -1294,7 +1294,7 @@ export const personalityProfile = {
             "category": "popular"
           },
           {
-            "text": "समय - सारिणी बनाने वाला (Scheduled)",
+            "text": "समय-सारिणी बनाने वाला (Schedule)",
             "description": "दैनिक योजना बनाता है और उसके अनुसार जीता है; योजना में बाधा पड़ने को पसंद नहीं करता है।",
             "category": "perfect"
           },
@@ -1488,7 +1488,7 @@ export const personalityProfile = {
             "category": "powerful"
           },
           {
-            "text": "आसानी से घुलने - मिलने वाला (Mixer easily)",
+            "text": "आसानी से घुलने-मिलने वाला (Mixes easily)",
             "description": "पार्टी से प्रेम करता है और सबसे मिलने के लिए बेताब रहता है। उसके लिए कोई अजनबी नहीं होता है।",
             "category": "popular"
           }
@@ -1704,7 +1704,7 @@ export const personalityProfile = {
             "category": "powerful"
           },
           {
-            "text": "दोहरावपूर्ण (Repetitions)",
+            "text": "दोहरावपूर्ण (Repetitious)",
             "description": "आपको खुश करने के लिए क़िस्सों और घटनाओं को दोहराता है। उसे यह एहसास भी नहीं होता है कि वह आपको कोई किस्सा पहले भी कई बार सुना चुका है। लगातार बातें करना चाहता है।",
             "category": "popular"
           }
@@ -2072,12 +2072,12 @@ export const personalityProfile = {
             "category": "perfect"
           },
           {
-            "text": "श्रेष्ठता जताने वाला (Lord over)",
+            "text": "दूसरों पर रौब जमाने वाला (Lord over others)",
             "description": "आपको यह बताने में नहीं झिझकता है कि सही है या आपसे श्रेष्ठ है।",
             "category": "powerful"
           },
           {
-            "text": "आलसी (Lazy",
+            "text": "आलसी (Lazy)",
             "description": "काम या गतिविधि का मूल्यांकन इस संदर्भ में करता है कि दर कितनी मेहनत लगेगी।",
             "category": "peaceful"
           },
@@ -3466,7 +3466,7 @@ export const personalityProfile = {
             "category": "popular"
           },
           {
-            "text": "नियोजन (Scheduled)",
+            "text": "वेळापत्रक बनवणारा (Schedule)",
             "description": "रोजची दैनंदिनी बनवतो त्यानुसार कामे करतो ठरवलेल्या कामात व्यत्यय चालत नाही.",
             "category": "perfect"
           },
@@ -3876,7 +3876,7 @@ export const personalityProfile = {
             "category": "powerful"
           },
           {
-            "text": "पुनरावृत्ती (Repetitions)",
+            "text": "तेच पुन्हा पुन्हा करणारा (Repetitious)",
             "description": "दुसऱ्याला खुश करण्यासाठी तेच तेच परत बोलतात, त्यांच्या ध्यानीमनीही नसते की हा किस्सा या अगोदर आपण त्यांना ऐकवलेला आहे, सतत बोलत राहतात.",
             "category": "popular"
           }
@@ -4060,7 +4060,7 @@ export const personalityProfile = {
             "category": "perfect"
           },
           {
-            "text": "बेचैन (Nervy)",
+            "text": "आगाऊ (Nervy)",
             "description": "आत्मविश्वास, साहस आणि निडरता ने भरपूर, पण नकारात्मकता युक्त.",
             "category": "powerful"
           },
@@ -4244,7 +4244,7 @@ export const personalityProfile = {
             "category": "perfect"
           },
           {
-            "text": "स्वामित्व गाजवणारा (Lord over)",
+            "text": "इतरांवर हुकूम गाजवणारा (Lord over others)",
             "description": "तुमच्या पेक्षा श्रेष्ठ आहे, हे बेझिझक सांगतो",
             "category": "powerful"
           },
