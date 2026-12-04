@@ -94,13 +94,31 @@ function unpackProfileAnswers(value){
  const {__personalityScore,...answers}=JSON.parse(value);
  return {answers,...(__personalityScore&&{profileScore:__personalityScore})};
 }
+// Earlier saves could copy the bundled questionnaire into a batch while editing another assignment.
+function isBundledProfileCopy(saved,source){
+  if(saved.questions.length!==source.questions.length||saved.instructions!==source.instructions)return false;
+  const compact=value=>String(value??'').normalize('NFC').replace(/\s+/gu,'');
+  const formerLabels={Naïve:'Naive','Lord over':'Lord over others','आलसी (Lazy':'आलसी(Lazy)'};
+  return source.questions.every((question,i)=>{
+    const prior=saved.questions[i];
+    return prior?.id===question.id&&prior.section===question.section&&prior.options?.length===question.options.length&&
+      question.options.every((option,j)=>{
+        const old=prior.options[j];
+        return old?.category===option.category&&compact(old.description)===compact(option.description)&&
+          [compact(option.text),compact(formerLabels[option.text])].includes(compact(old.text));
+      });
+  });
+}
 export function assignmentTemplates(state){
   return [1,2,3,4].map(id=>{
     const saved=state.assignmentTemplates?.find(template=>template.id===id);
     const title=id===1?'Personality Profile':'Assignment '+id;
-    const content=Object.fromEntries((id===1?['gu','hi','en','mr']:['gu','hi','en']).map(language=>[language,
-      (id===1&&!saved?.content?.[language]?.questions?.length?personalityProfile[language]:saved?.content?.[language])||{title,instructions:'',questions:[]}
-    ]));
+    const content=Object.fromEntries((id===1?['gu','hi','en','mr']:['gu','hi','en']).map(language=>{
+      const prior=saved?.content?.[language];
+      const source=personalityProfile[language];
+      const useBundled=id===1&&(!prior?.questions?.length||isBundledProfileCopy(prior,source));
+      return [language,useBundled?source:prior||{title,instructions:'',questions:[]}];
+    }));
     const draft=content.hi;
     if(hindiAssignmentPrompts[id]&&!draft.edited&&!draft.questions?.length&&!draft.instructions&&draft.title===title){
       content.hi={
