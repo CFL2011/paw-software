@@ -647,10 +647,10 @@ let sharedEntrySession=null;
 function showSharedAssignmentEntry(batch,id,message=''){
  const label=(h,e)=>lang==='hi'?h:e;
  authShell('Assignment '+id,
-  '<p>'+label('PAW में दर्ज किया गया नाम, मोबाइल नंबर और ईमेल भरें।','Enter the name, mobile number and email you used to register for PAW.')+'</p>'+
+  '<p>'+label('PAW में दर्ज नाम और पंजीकृत मोबाइल नंबर या ईमेल भरें। दोनों में से एक का मिलान पर्याप्त है।','Enter your registered name and mobile number or email. One matching contact detail is enough.')+'</p>'+
   '<form id="sharedEntryForm"><label>'+label('पूरा नाम','Full name')+'<input name="name" autocomplete="name" required maxlength="100"></label>'+
-  '<label>'+label('पंजीकृत मोबाइल नंबर','Registered mobile number')+'<input type="tel" name="phone" autocomplete="tel" required maxlength="35"></label>'+
-  '<label>'+label('पंजीकृत ईमेल','Registered email')+'<input type="email" name="email" autocomplete="email" required maxlength="254"></label>'+
+  '<label>'+label('पंजीकृत मोबाइल नंबर','Registered mobile number')+'<input type="tel" name="phone" autocomplete="tel" maxlength="35"></label>'+
+  '<label>'+label('पंजीकृत ईमेल','Registered email')+'<input type="text" inputmode="email" name="email" autocomplete="email" maxlength="254"></label>'+
   '<p id="sharedEntryMessage" role="alert">'+esc(message)+'</p><button type="submit">'+label('आगे बढ़ें','Continue')+'</button></form>');
  $('sharedEntryForm').onsubmit=async event=>{
   event.preventDefault();

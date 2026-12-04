@@ -127,11 +127,13 @@ function participantAssignmentWindow(s,setting,contact,id){
   return assignmentWindow(s,setting);
 }
 async function wRoot(env){const row=await env.DB.prepare('SELECT value,revision FROM app_state WHERE id=?').bind('main').first();if(!row)wFail('Workshop not available',404);return{row,root:JSON.parse(row.value)}}
+function hasWorkshopRegistration(contact){
+ return contact.status==='Registered' ||
+   contact.callLog?.some(call=>call.status==='Registered'&&call.placed!==false) ||
+   /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(contact.registrationEmail||'').trim());
+}
 function requireWorkshopRegistration(contact){
-  const registered = contact.status === 'Registered' ||
-    contact.callLog?.some(call => call.status === 'Registered' && call.placed !== false) ||
-    /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(contact.registrationEmail || '').trim());
-  if(!registered)wFail('This assignment requires a confirmed PAW Workshop registration for this batch.',403);
+ if(!hasWorkshopRegistration(contact))wFail('This assignment requires a confirmed PAW Workshop registration for this batch.',403);
 }
 const entryName=value=>String(value||'').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
 const entryEmail=value=>String(value||'').trim().toLowerCase();
@@ -147,23 +149,27 @@ async function verifyAssignmentEntry(req,env){
  if(req.method!=='POST')wFail('Method not allowed',405);
  if(Number(req.headers.get('Content-Length'))>4096)wFail('Request too large.',413);
  const {batch,assignment,name,phone,email}=await req.json(),id=Number(assignment);
- const invalid='Name, phone and email must match your PAW registration. Check your details or contact your ICL Member.';
+ const invalid='Enter your registered name and either your registered mobile number or email for this PAW batch.';
+ const validPhone=typeof phone==='string'&&phone.length<=35&&/^[+\d\s().-]+$/.test(phone)&&/^\d{7,15}$/.test(entryPhone(phone,false));
+ const validEmail=typeof email==='string'&&email.length<=254&&/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(entryEmail(email));
  if(typeof batch!=='string'||!/^[-a-zA-Z0-9_]{1,100}$/.test(batch)||![1,2,3,4].includes(id)||
-  typeof name!=='string'||name.length>100||!entryName(name)||
-  typeof phone!=='string'||phone.length>35||!/^[+\d\s().-]+$/.test(phone)||!/^\d{7,15}$/.test(entryPhone(phone,false))||
-  typeof email!=='string'||email.length>254||!(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(entryEmail(email))))wFail(invalid,400);
+  typeof name!=='string'||name.length>100||!entryName(name)||(!validPhone&&!validEmail))wFail(invalid,400);
  const now=Date.now(),windowMs=15*60*1000;
- const counters=await Promise.all([
-  ['ip',req.headers.get('CF-Connecting-IP')||'local'],['phone',batch+':'+entryPhone(phone,true)],
- ].map(async ([type,value])=>env.DB.prepare(`INSERT INTO member_auth_limits(key,attempts,window_start) VALUES(?,1,?)
+ const keys=[['ip',req.headers.get('CF-Connecting-IP')||'local']];
+ if(validPhone)keys.push(['phone',batch+':'+entryPhone(phone,true)]);
+ if(validEmail)keys.push(['email',batch+':'+entryEmail(email)]);
+ const counters=await Promise.all(keys.map(async ([type,value])=>env.DB.prepare(`INSERT INTO member_auth_limits(key,attempts,window_start) VALUES(?,1,?)
    ON CONFLICT(key) DO UPDATE SET attempts=CASE WHEN window_start<=? THEN 1 ELSE attempts+1 END,
    window_start=CASE WHEN window_start<=? THEN excluded.window_start ELSE window_start END RETURNING attempts`)
    .bind(type+':assignment:'+await wHash(value),now,now-windowMs,now-windowMs).first()));
- if(counters[0].attempts>120||counters[1].attempts>12)wFail('Too many attempts. Try again in 15 minutes.',429);
+ if(counters[0].attempts>120||counters.slice(1).some(counter=>counter.attempts>12))wFail('Too many attempts. Try again in 15 minutes.',429);
  const {root}=await wRoot(env),s=batch==='main'?root:root.batches?.[batch];
- const matches=s&&!s.archivedAt?(s.contacts||[]).filter(contact=>contact.team==='during'&&
-  entryName(contact.name)===entryName(name)&&entryEmail(contact.registrationEmail)===entryEmail(email)&&
-  [contact.phone,contact.registrationPhoneOriginal].filter(Boolean).some(saved=>entryPhone(saved,entryIsIndia(contact))===entryPhone(phone,entryIsIndia(contact)))):[];
+ const matches=s&&!s.archivedAt?(s.contacts||[]).filter(contact=>{
+  if(contact.team!=='during'||entryName(contact.name)!==entryName(name)||!hasWorkshopRegistration(contact))return false;
+  const india=entryIsIndia(contact);
+  return (validEmail&&entryEmail(contact.registrationEmail)===entryEmail(email))||
+   (validPhone&&[contact.phone,contact.registrationPhoneOriginal].some(saved=>saved&&entryPhone(saved,india)===entryPhone(phone,india)));
+ }):[];
  if(matches.length!==1)wFail(invalid,403);
  const [contact]=matches,token=wRandom();
  await env.DB.batch([

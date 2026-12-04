@@ -171,9 +171,16 @@ console.log('Passed: 9 MB notebook multipart upload, 500 MB boundary, participan
 assert.equal((await set(4)).status,200);
 const credentials={batch:'main',assignment:4,name:'  OTHER   participant ',phone:'+91 (70000) 00001',email:'OTHER@example.com'};
 const verify=fields=>call('/api/participant-verify',{body:{...credentials,...fields}});
-assert.equal((await verify({email:'wrong@example.com'})).status,403);
+assert.equal((await verify({email:'wrong@example.com'})).status,200);
+assert.equal((await verify({email:''})).status,200);
+assert.equal((await verify({phone:'',email:''})).status,400);
 assert.equal((await verify({name:'Someone Else'})).status,403);
-assert.equal((await verify({phone:'7000000000'})).status,403);
+assert.equal((await verify({phone:'7000000000'})).status,200);
+assert.equal((await verify({phone:''})).status,200);
+assert.equal((await verify({phone:'7000000000',email:'wrong@example.com'})).status,403);
+updateParticipantRegistration('');
+assert.equal((await verify({name:'Participant',phone:'7000000000',email:''})).status,403);
+updateParticipantRegistration('participant@example.com');
 assert.equal((await verify({batch:'wrong-batch'})).status,403);
 const shared=await verify();
 assert.equal(shared.status,200);
