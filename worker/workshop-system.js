@@ -386,6 +386,7 @@ export async function assignmentOneDemo(req,url){
  header{background:#111d33;color:#fff;padding:14px 0}
  .bar{width:min(calc(100% - 32px),760px);margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
  .bar span{color:#d4e0f2;font-size:.85rem}
+ .bar img{display:block;width:150px;max-width:46%;height:auto;padding:4px 6px;border-radius:6px;background:#fff}
  main{width:min(calc(100% - 32px),460px);margin:clamp(20px,5vw,52px) auto;padding:clamp(20px,4vw,32px);border:1px solid #d2deec;border-radius:16px;background:#fff}
  main.questions{width:min(calc(100% - 32px),760px);background:transparent;border:0;padding:0}
  h1{font-size:clamp(1.45rem,5vw,1.9rem);line-height:1.25;margin:0 0 8px}
@@ -403,9 +404,9 @@ export async function assignmentOneDemo(req,url){
  input[type=radio]{margin:5px 0 0;align-self:start;accent-color:#1d4ed8}
  small{display:block;color:#475873;font-size:.88rem;overflow-wrap:anywhere}
  .restart{display:inline-block;margin-top:18px;color:#1946ab}
- </style><header><div class="bar"><strong>PAW Team</strong><span>Assignment 1 · Demo</span></div></header>
+ </style><header><div class="bar"><img src="/coach-for-life-logo.png" alt="Coach For Life" width="512" height="140"><span>Assignment 1 · Demo</span></div></header>
  <main class="${questionsStep&&!scores?'questions':'compact'}">${content}</main></html>`,{
   status:questionsStep&&step==='score'&&!scores?422:200,
-  headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'"},
+  headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':"default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'"},
  });
 }

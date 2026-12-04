@@ -7,6 +7,7 @@ const page = readWorker('page').replace('export const page=', 'const page=')
   .replace("import {teamUI} from './team-ui.js';", () => readWorker('team-ui').replace('export const', 'const').replace("import {personalityScoreCard} from './personality-result.js';", ''));
 
 const modules = [
+  ['coachForLifeLogo', 'coach-for-life-logo'],
   ['homeShortcutAsset', 'home-shortcut'],
   ['changeBlessings,blessingStandings,blessingPublic,personalBlessing,blessingInvite,blessingReferralPath,blessingCongratulations', 'blessings'],
   ['backupExport', 'backup'],
