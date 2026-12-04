@@ -4,7 +4,7 @@ import { spreadsheetAssets } from './worker/spreadsheet-assets.js';
 
 const readWorker = name => readFileSync('worker/' + name + '.js', 'utf8');
 const page = readWorker('page').replace('export const page=', 'const page=')
-  .replace("import {teamUI} from './team-ui.js';", () => readWorker('team-ui').replace('export const', 'const'));
+  .replace("import {teamUI} from './team-ui.js';", () => readWorker('team-ui').replace('export const', 'const').replace("import {personalityScoreCard} from './personality-result.js';", ''));
 
 const modules = [
   ['homeShortcutAsset', 'home-shortcut'],
@@ -24,6 +24,8 @@ const modules = [
 let server = readWorker('index').replace("import {page} from './page.js';", () => page);
 for (const [imports, name] of modules) {
   const source = readWorker(name)
+    .replace("import {personalityScoreCard} from './personality-result.js';", () =>
+      name==='workshop-system'?readWorker('personality-result').replace(/^export /gm, ''):'')
     .replace("import {personalityProfile} from './personality-profile.js';", () => readWorker('personality-profile').replace(/^export /gm, ''))
     .replace("import {provisionMemberAccount} from './member-auth.js';", '')
     .replace("import {transliterateNameText} from './name-transliteration.js';",

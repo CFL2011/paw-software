@@ -1,3 +1,4 @@
+import {personalityScoreCard} from './personality-result.js';
 import {personalityProfile} from './personality-profile.js';
 const hindiAssignmentPrompts = {
   2: [
@@ -215,7 +216,7 @@ if(files.length){
      JSON.stringify(review.files.map(f=>f.id))!==JSON.stringify(files))wFail('Notebook photos must be approved before submission.',409);
 }else if(b.requestReview)wFail('Attach notebook photos for review.');
 if(contact.assignmentPhotoReviews)delete contact.assignmentPhotoReviews[id];
-const normalized=Object.fromEntries(content.questions.map(q=>[q.id,id===1?answers[q.id]:String(answers[q.id]||'').trim()])),at=new Date().toISOString(),nonce=crypto.randomUUID();const profileScore=id===1?tallyPersonalityProfile(content.questions,normalized):null;if(profileScore)normalized.__personalityScore=profileScore;contact.assignments=contact.assignments||[false,false,false,false];contact.assignments[id-1]=true;if(contact.assignmentReopenedUntil)delete contact.assignmentReopenedUntil[id];contact.assignmentUpdatedAt=at;root.submissionWriteToken=nonce;const rootUpdate=env.DB.prepare('UPDATE app_state SET value=?,revision=revision+1 WHERE id=? AND revision=?').bind(JSON.stringify(root),'main',row.revision),write=env.DB.prepare("INSERT INTO assignment_submissions(batch_id,contact_id,assignment,language,answers_json,files_json,submitted_at,revision) SELECT ?,?,?,?,?,?,?,1 WHERE EXISTS(SELECT 1 FROM app_state WHERE id='main' AND revision=? AND json_extract(value,'$.submissionWriteToken')=?) ON CONFLICT(batch_id,contact_id,assignment) DO UPDATE SET language=excluded.language,answers_json=excluded.answers_json,files_json=excluded.files_json,submitted_at=excluded.submitted_at,revision=assignment_submissions.revision+1").bind(grant.batch_id,contact.id,id,b.language,JSON.stringify(normalized),JSON.stringify(savedFiles),at,row.revision+1,nonce);const result=await env.DB.batch([rootUpdate,write]);if(!result[0].meta.changes||!result[1].meta.changes)wFail('Another update arrived. Retry Submit; your answers are still here.',409);return wJson({ok:true,done:true,submittedAt:at})
+const normalized=Object.fromEntries(content.questions.map(q=>[q.id,id===1?answers[q.id]:String(answers[q.id]||'').trim()])),at=new Date().toISOString(),nonce=crypto.randomUUID();const profileScore=id===1?tallyPersonalityProfile(content.questions,normalized):null;if(profileScore)normalized.__personalityScore=profileScore;contact.assignments=contact.assignments||[false,false,false,false];contact.assignments[id-1]=true;if(contact.assignmentReopenedUntil)delete contact.assignmentReopenedUntil[id];contact.assignmentUpdatedAt=at;root.submissionWriteToken=nonce;const rootUpdate=env.DB.prepare('UPDATE app_state SET value=?,revision=revision+1 WHERE id=? AND revision=?').bind(JSON.stringify(root),'main',row.revision),write=env.DB.prepare("INSERT INTO assignment_submissions(batch_id,contact_id,assignment,language,answers_json,files_json,submitted_at,revision) SELECT ?,?,?,?,?,?,?,1 WHERE EXISTS(SELECT 1 FROM app_state WHERE id='main' AND revision=? AND json_extract(value,'$.submissionWriteToken')=?) ON CONFLICT(batch_id,contact_id,assignment) DO UPDATE SET language=excluded.language,answers_json=excluded.answers_json,files_json=excluded.files_json,submitted_at=excluded.submitted_at,revision=assignment_submissions.revision+1").bind(grant.batch_id,contact.id,id,b.language,JSON.stringify(normalized),JSON.stringify(savedFiles),at,row.revision+1,nonce);const result=await env.DB.batch([rootUpdate,write]);if(!result[0].meta.changes||!result[1].meta.changes)wFail('Another update arrived. Retry Submit; your answers are still here.',409);return wJson({ok:true,done:true,submittedAt:at,...(profileScore&&{profileScore})})
 }catch(e){return wJson({error:e.status?e.message:'Could not complete the assignment request.'},e.status||500)}}
 const workshopPartBytes = 8 * 1024 * 1024;
 const workshopMaxBytes = 4 * 1024 * 1024 * 1024;
@@ -353,29 +354,37 @@ export async function assignmentOneDemo(req,url){
  const path='/assignment-1-demo';
  if(!['GET','POST'].includes(req.method))return new Response(null,{status:405,headers:{Allow:'GET, POST'}});
  const languages={en:'English',gu:'ગુજરાતી',hi:'हिन्दी',mr:'मराठी'};
- const requested=url.searchParams.get('lang');
+ if(req.method==='POST'&&!req.headers.get('content-type')?.startsWith('application/x-www-form-urlencoded'))return new Response('Expected form data',{status:415});
+ const form=req.method==='POST'?new URLSearchParams(await req.text()):new URLSearchParams();
+ const name=(form.get('name')||'').trim().slice(0,100);
+ const requested=form.get('lang');
  const language=Object.hasOwn(languages,requested)?requested:'en';
+ const step=url.searchParams.get('step');
  const {title,instructions,questions}=personalityProfile[language];
  const safe=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
- let answers={};
- if(req.method==='POST'){
-  if(!req.headers.get('content-type')?.startsWith('application/x-www-form-urlencoded'))return new Response('Expected form data',{status:415});
-  const form=new URLSearchParams(await req.text());
-  answers=Object.fromEntries(questions.map(q=>[q.id,form.get(q.id)]));
+ const identity='<input type="hidden" name="name" value="'+safe(name)+'">';
+ const questionsStep=name&&Object.hasOwn(languages,requested)&&['questions','score'].includes(step);
+ const answers=Object.fromEntries(questions.map(q=>[q.id,form.get(q.id)]));
+ const scores=questionsStep&&step==='score'?tallyPersonalityProfile(questions,answers):null;
+ let content='<p>Use sample details to test Assignment 1. Your answers are discarded.</p><form method="post" action="'+path+'?step=language"><label>Full name <input name="name" maxlength="100" required></label><label>Mobile number <input type="tel" maxlength="35" required></label><button>Continue</button></form>';
+ if(name&&step==='language'){
+  content='<form method="post" action="'+path+'?step=questions">'+identity+'<label>Select language <select name="lang" required><option value="">Choose a language</option>'+Object.entries(languages).map(([code,label])=>'<option value="'+code+'">'+label+'</option>').join('')+'</select></label><button>Continue</button></form>';
  }
- const scores=req.method==='POST'?tallyPersonalityProfile(questions,answers):null;
- const result=scores?'<section aria-label="Score"><h2>Your demo score</h2><table><thead><tr><th>Personality</th><th>Strengths</th><th>Weaknesses</th><th>Total</th></tr></thead><tbody>'+Object.entries(scores).map(([name,score])=>'<tr><th scope="row">'+name+'</th><td>'+score.strength+'</td><td>'+score.weakness+'</td><td>'+score.total+'</td></tr>').join('')+'</tbody></table></section>':
-  req.method==='POST'?'<p role="alert">Choose one option in all 40 rows to see your score.</p>':'';
- const rows=questions.map(q=>'<fieldset><legend>'+safe(q.prompt)+'</legend>'+q.options.map((o,i)=>
-  '<label><input type="radio" name="'+safe(q.id)+'" value="'+i+'" required '+(answers[q.id]===String(i)?'checked':'')+'><span><strong>'+safe(o.text)+'</strong><small>'+safe(o.description)+'</small></span></label>'
- ).join('')+'</fieldset>').join('');
+ if(questionsStep){
+  const rows=questions.map(q=>'<fieldset><legend>'+safe(q.prompt)+'</legend>'+q.options.map((o,i)=>
+   '<label><input type="radio" name="'+safe(q.id)+'" value="'+i+'" required '+(answers[q.id]===String(i)?'checked':'')+'><span><strong>'+safe(o.text)+'</strong><small>'+safe(o.description)+'</small></span></label>'
+  ).join('')+'</fieldset>').join('');
+  content=scores?personalityScoreCard(scores,name,language)+'<a href="'+path+'">Start a new demo</a>':
+   '<h2>'+safe(title)+'</h2><p>'+safe(instructions)+'</p>'+(step==='score'?'<p role="alert">Choose one option in all 40 rows to see your score.</p>':'')+
+   '<form method="post" action="'+path+'?step=score">'+identity+'<input type="hidden" name="lang" value="'+language+'">'+rows+'<button>Calculate demo score</button></form>';
+ }
+
  return new Response(`<!doctype html><html lang="${language}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>PAW Team · Assignment 1 Demo</title>
  <style>
  *{box-sizing:border-box}body{margin:0;background:#f0f4f8;color:#142136;font:16px/1.5 system-ui,sans-serif}header{background:#111d33;color:white;padding:16px 24px;font-weight:700}main{max-width:820px;margin:24px auto;padding:0 16px 32px}h1{margin-bottom:4px}nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}nav a,button{border-radius:7px;padding:8px 13px;border:1px solid #c9d6e5;background:white;color:#1946ab}nav a[aria-current],button{background:#1d4ed8;color:white}fieldset,section{margin:16px 0;padding:16px;background:white;border:1px solid #ccd9ea;border-radius:10px}legend{font-weight:bold}label{display:flex;gap:10px;align-items:flex-start;padding:8px;cursor:pointer;border-radius:6px}label:has(input:checked){background:#e6efff}input{margin-top:6px}small{display:block}button{font:inherit;font-weight:bold;cursor:pointer}table{border-collapse:collapse;width:100%;font-size:clamp(.78rem,3vw,1rem)}th,td{padding:6px;text-align:left;border-bottom:1px solid #dce5f1}tbody th{text-transform:capitalize}
- </style><header>PAW Team</header><main><h1>Assignment 1 · Demo</h1><p>Test the questions and scoring. Your answers are discarded.</p>
- <nav aria-label="Assignment language">${Object.entries(languages).map(([code,label])=>'<a href="'+path+'?lang='+code+'" '+(code===language?'aria-current="page"':'')+'>'+label+'</a>').join('')}</nav>
- <h2>${safe(title)}</h2><p>${safe(instructions)}</p>${result}<form method="post" action="${path}?lang=${language}">${rows}<button type="submit">Calculate demo score</button></form></main></html>`,{
-  status:req.method==='POST'&&!scores?422:200,
+ input:not([type=radio]),select{font:inherit;max-width:100%;padding:6px}td,th{border:1px solid #dce5f1}
+ </style><header>PAW Team</header><main><h1>Assignment 1 · Demo</h1>${content}</main></html>`,{
+  status:questionsStep&&step==='score'&&!scores?422:200,
   headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'"},
  });
 }
