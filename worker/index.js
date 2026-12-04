@@ -3,7 +3,7 @@ import {changeBlessings,blessingStandings,blessingPublic,personalBlessing,blessi
 import {spreadsheetAssets} from './spreadsheet-assets.js';
 import {backupExport} from './backup.js';
 import {staffRosterService} from './staff-roster-import.js';
-import {participantApi,workshopStaffApi,assignmentTemplates} from './workshop-system.js';
+import {participantApi,workshopStaffApi,assignmentTemplates,assignmentOneDemo} from './workshop-system.js';
 import {resolveMemberSession,memberAuthPublic,memberAccountsOwner,memberAuthBootstrap,memberLogoutResponse,createBatchPassword,liveMemberBatch,accountForMember,resolveOwnerSession,ownerPasswordAuth} from './member-auth.js';
 import {ocrAssets} from './ocr-assets.js';
 import {addTeamRoster} from './team-roster.js';
@@ -128,7 +128,7 @@ function callingImportSummaries(batch){
  }
  return files;
 }
-export default {async fetch(req,env){const url=new URL(req.url);if(req.method==='GET'){const asset=homeShortcutAsset(url.pathname);if(asset)return asset;}const blessingPath=url.pathname.match(/^\/blessings\/(profile|join)\/([a-zA-Z0-9_-]+)\/(?:[^/]+\/)?([a-z0-9-]+)$/);if(blessingPath)return blessingPublic(req,env,blessingPath[2],blessingPath[3],blessingPath[1]==='join');if(url.pathname==='/owner')return memberLogoutResponse('/signin-with-chatgpt?return_to=%2F');const ocrPath=url.pathname.replace(/^\/ocr\/v2\//,'/ocr/');if(ocrAssets[ocrPath]){
+export default {async fetch(req,env){const url=new URL(req.url);if(url.pathname==='/assignment-1-demo')return assignmentOneDemo(req,url);if(req.method==='GET'){const asset=homeShortcutAsset(url.pathname);if(asset)return asset;}const blessingPath=url.pathname.match(/^\/blessings\/(profile|join)\/([a-zA-Z0-9_-]+)\/(?:[^/]+\/)?([a-z0-9-]+)$/);if(blessingPath)return blessingPublic(req,env,blessingPath[2],blessingPath[3],blessingPath[1]==='join');if(url.pathname==='/owner')return memberLogoutResponse('/signin-with-chatgpt?return_to=%2F');const ocrPath=url.pathname.replace(/^\/ocr\/v2\//,'/ocr/');if(ocrAssets[ocrPath]){
  const asset=ocrAssets[ocrPath],bytes=Uint8Array.from(atob(asset.data),c=>c.charCodeAt(0));
  const body=asset.compressed?new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')):bytes;
  return new Response(body,{headers:{'Content-Type':asset.type,'Cache-Control':'private, max-age=86400','X-Content-Type-Options':'nosniff'}});

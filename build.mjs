@@ -11,7 +11,7 @@ const modules = [
   ['changeBlessings,blessingStandings,blessingPublic,personalBlessing,blessingInvite,blessingReferralPath,blessingCongratulations', 'blessings'],
   ['backupExport', 'backup'],
   ['staffRosterService', 'staff-roster-import'],
-  ['participantApi,workshopStaffApi,assignmentTemplates', 'workshop-system'],
+  ['participantApi,workshopStaffApi,assignmentTemplates,assignmentOneDemo', 'workshop-system'],
   ['resolveMemberSession,memberAuthPublic,memberAccountsOwner,memberAuthBootstrap,memberLogoutResponse,createBatchPassword,liveMemberBatch,accountForMember,resolveOwnerSession,ownerPasswordAuth', 'member-auth'],
   ['ocrAssets', 'ocr-assets'],
   ['addTeamRoster', 'team-roster'],
