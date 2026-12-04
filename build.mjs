@@ -24,6 +24,7 @@ const modules = [
 let server = readWorker('index').replace("import {page} from './page.js';", () => page);
 for (const [imports, name] of modules) {
   const source = readWorker(name)
+    .replace("import {personalityProfile} from './personality-profile.js';", () => readWorker('personality-profile').replace(/^export /gm, ''))
     .replace("import {provisionMemberAccount} from './member-auth.js';", '')
     .replace("import {transliterateNameText} from './name-transliteration.js';",
       () => readWorker('name-transliteration').replace(/^export /gm, ''))

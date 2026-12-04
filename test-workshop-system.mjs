@@ -1,7 +1,7 @@
-import assert from 'node:assert/strict';import {DatabaseSync} from 'node:sqlite';import {readFileSync} from 'node:fs';import {testD1} from './test-db.mjs';import worker,{initial,rosterImportKey} from './worker/index.js';import {assignmentWindow} from './worker/workshop-system.js';
+import assert from 'node:assert/strict';import {DatabaseSync} from 'node:sqlite';import {readFileSync} from 'node:fs';import {testD1} from './test-db.mjs';import worker,{initial,rosterImportKey} from './worker/index.js';import {assignmentWindow,assignmentTemplates,tallyPersonalityProfile} from './worker/workshop-system.js';
 const db=new DatabaseSync(':memory:');db.exec(readFileSync('drizzle/0000_state.sql','utf8'));const objects=new Map(),env={DB:testD1(db),FILES:{put:async(k,v)=>objects.set(k,v),delete:async k=>objects.delete(k),get:async k=>objects.has(k)?{body:objects.get(k)}:null}};const root=initial('owner','owner@test.in');root.rosterImports={[rosterImportKey]:{}};root.teamLocks={mission:true,during:false};root.workshop.sessionEnds=Array(4).fill(new Date(Date.now()-86400000+19800000).toISOString().slice(0,16));root.users.push({id:'head',name:'Head',role:'head',team:'both',active:true},{id:'leader',name:'Leader',role:'leader',team:'during',region:'india',active:true},{id:'member',name:'Member',role:'member',team:'during',leader:'leader',region:'india',active:true},{id:'other',name:'Other',role:'member',team:'during',leader:'leader',region:'india',active:true});root.contacts=[{id:'p',name:'Participant',phone:'7000000000',registrationEmail:'participant@example.com',team:'during',member:'member',region:'india',assignments:[false,false,false,false],status:'બાકી',calls:0},{id:'q',name:'Other Participant',phone:'7000000001',registrationEmail:'other@example.com',team:'during',member:'other',region:'india',assignments:[false,false,false,false],status:'બાકી',calls:0}];db.prepare('INSERT INTO app_state VALUES(?,?,0)').run('main',JSON.stringify(root));
 async function call(path,{uid,token,body,form}={}){const revision=db.prepare('SELECT revision FROM app_state WHERE id=?').get('main').revision;const r=await worker.fetch(new Request('https://paw.test'+path,{method:body||form?'POST':'GET',headers:{Origin:'https://paw.test',...(form?{}:{'Content-Type':'application/json'}),...(uid?{'oai-authenticated-user-id':uid}:{}),...(token?{Authorization:'Bearer '+token}:{})},...(body?{body:JSON.stringify({revision,...body})}:form?{body:form}:{})}),env);if(path.includes('-file'))return{status:r.status,headers:r.headers,data:await r.arrayBuffer()};return{status:r.status,data:await r.json()}}
-let r=await call('/api/workshop-admin',{uid:'head'});assert.equal(r.status,403);const set=async(id,more={})=>call('/api/workshop-admin',{uid:'owner',body:{assignment:id,published:true,opensAt:Date.now()-10000,closesAt:Date.now()+3600000,afterSession:id-1,...more}});assert.equal((await set(1)).status,400);for(const id of [1,2,3,4]){const questions=id===1?[{section:'strength',prompt:'Choose',options:['A','B','C','D'].map(text=>({text}))}]:[{prompt:'Explain your learning'}];assert.equal((await call('/api/action',{uid:'owner',body:{action:'assignmentTemplate',id,language:'en',content:{title:'Assignment '+id,instructions:'Instructions',questions}}})).status,200);assert.equal((await set(id)).status,200)}
+let r=await call('/api/workshop-admin',{uid:'head'});assert.equal(r.status,403);const set=async(id,more={})=>call('/api/workshop-admin',{uid:'owner',body:{assignment:id,published:true,opensAt:Date.now()-10000,closesAt:Date.now()+3600000,afterSession:id-1,...more}});assert.equal((await set(1)).status,200);for(const id of [1,2,3,4]){const questions=id===1?[{section:'strength',prompt:'Choose',options:['A','B','C','D'].map(text=>({text}))}]:[{prompt:'Explain your learning'}];assert.equal((await call('/api/action',{uid:'owner',body:{action:'assignmentTemplate',id,language:'en',content:{title:'Assignment '+id,instructions:'Instructions',questions}}})).status,200);assert.equal((await set(id)).status,200)}
 assert.equal((await call('/api/participant-link',{uid:'other',body:{contactId:'p'}})).status,404);
 const updateParticipantRegistration=email=>{
   const state=JSON.parse(db.prepare('SELECT value FROM app_state WHERE id=?').get('main').value);
@@ -200,3 +200,23 @@ assert.notEqual(again.data.token,session);
 db.prepare('UPDATE assignment_entry_sessions SET expires_at=1').run();
 assert.equal((await call('/api/participant-state',{token:session})).status,401);
 assert.equal((await verify()).status,200);
+
+const profileBank=assignmentTemplates({})[0].content;
+for(const language of ['en','gu','hi','mr']){
+ const questions=profileBank[language].questions;
+ assert.equal(questions.length,40);
+ const answers=Object.fromEntries(questions.map((question,index)=>[question.id,question.options.findIndex(option=>option.category===(index<20?'popular':'peaceful'))]));
+ assert.deepEqual(tallyPersonalityProfile(questions,answers),{
+  popular:{strength:20,weakness:0,total:20},powerful:{strength:0,weakness:0,total:0},
+  perfect:{strength:0,weakness:0,total:0},peaceful:{strength:0,weakness:20,total:20}
+ });
+}
+const profileCredentials={...credentials,assignment:1};
+const mrProfile=await call('/api/participant-verify',{body:profileCredentials});
+assert.equal(mrProfile.status,200);
+const marathi=profileBank.mr.questions;
+const marathiAnswers=Object.fromEntries(marathi.map(q=>[q.id,q.options.findIndex(o=>o.category==='powerful')]));
+assert.equal((await call('/api/participant-submit',{token:mrProfile.data.token,body:{assignment:1,language:'mr',answers:marathiAnswers}})).status,200);
+const scored=await call('/api/participant-state',{token:mrProfile.data.token});
+assert.deepEqual(scored.data.assignments[0].submission.profileScore.powerful,{strength:20,weakness:20,total:40});
+assert.equal(Object.hasOwn(scored.data.assignments[0].submission.answers,'__personalityScore'),false);
