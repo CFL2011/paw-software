@@ -273,6 +273,32 @@ aside .nav button[data-blessings]:is(:hover, .active) { background: var(--sideba
 .blessings-app-brand { font-size: 1.1rem; font-weight: 750; }
 [data-blessings-app] .mobilebrand { display: none; }
 .page-cfl-logo{display:block;width:156px;max-width:100%;height:auto;background:#fff;border-radius:6px;padding:4px 6px;margin-bottom:8px}
+/* Center the workspace within the available area beside the navigation. */
+main { --workspace-width: 1320px; --workspace-gutter: clamp(16px, 3.5vw, 48px); padding-inline: var(--workspace-gutter); min-width: 0; max-width: none; }
+main > :is(header, #controls, #teams, #app, .shortcut-guide, footer) { width: 100%; max-width: var(--workspace-width); margin-inline: auto; min-width: 0; }
+main > header { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,3fr) minmax(0,1fr); align-items: center; gap: 12px; }
+main > header > div:first-child { grid-column: 2; text-align: center; min-width: 0; }
+.page-cfl-logo { margin-inline: auto; }
+main > header .identity { grid-column: 3; justify-self: end; text-align: end; }
+main > footer { text-align: center; }
+#teams,.shortcut-guide-controls { justify-content: center; }
+#app :is(.card,.tablewrap) { min-width: 0; }
+.tablewrap { overscroll-behavior-inline: contain; }
+#modal { width: min(600px, calc(100% - 32px)); max-height: calc(100dvh - 32px); margin: auto; overflow: auto; }
+body:has(#app > .auth-card):not(:has(#navigationLanguage > *)) aside[aria-label="PAW team"] { display: none; }
+body:not(:has(#navigationLanguage > *)) main:has(#app > .auth-card) { margin-inline: auto; }
+main:has(#app > .auth-card) { min-height: 100dvh; display: flex; flex-direction: column; }
+main:has(#app > .auth-card) #app { flex: 1; display: grid; place-items: center; padding-block: clamp(12px, 3vh, 32px); }
+#app > .auth-card { width: min(100%, 500px); margin: 0; }
+#app > .auth-card:has(#participantAnswerForm) { width: min(100%, 760px); }
+.auth-card > h2 { text-align: center; }
+.auth-card :is(input:not([type=radio],[type=checkbox]), select, textarea) { width: 100%; }
+@media (max-width:720px), (max-width:960px) and (max-height:540px) and (orientation:landscape) {
+  main { --workspace-gutter: clamp(12px, 3.5vw, 24px); }
+  main > header { grid-template-columns: minmax(0,1fr); }
+  main > header > div:first-child,main > header .identity { grid-column: 1; }
+  main > header .identity { justify-self: center; text-align: center; }
+}
 </style><aside aria-label="PAW team"><div class="app-navigation"><div class="brand"><strong>PAW</strong> team</div><button type="button" class="nav-toggle" id="navToggle" aria-controls="nav" aria-expanded="false">Menu</button></div><div id="navigationLanguage"></div><div class="mobile-owner-nav" id="mobileOwnerNav" role="navigation" aria-label="Owner shortcuts"></div><nav class="nav is-collapsed" id="nav" aria-label="Main navigation"></nav><div class="asidefoot">Coach For Life</div></aside><div class="blessings-app-bar"><span class="blessings-app-brand">PAW Blessings</span><a href="/">Open PAW Team</a></div><main><header><div><div class="mobilebrand">PAW team</div><img class="page-cfl-logo" src="/coach-for-life-logo.png" alt="Coach For Life" width="512" height="140"><h1 id="title">કામનો સારાંશ</h1></div><div class="identity" id="identity">જોડાઈ રહ્યું છે…</div></header><details class="card shortcut-guide" id="home-shortcut" hidden><summary id="home-shortcut-title"></summary><p id="home-shortcut-steps"></p><div class="shortcut-guide-controls"><button id="home-shortcut-add" type="button" hidden></button><button class="ghost" id="home-shortcut-close" type="button"></button></div></details><div id="controls"></div><div id="teams" class="teams"></div><div id="app"><div class="card">ડેટા લોડ થઈ રહ્યો છે…</div></div><footer>PAW Team Hub · બધા સમય Asia/Kolkata પ્રમાણે · ફક્ત સોંપાયેલું કામ જ દેખાશે</footer></main><dialog id="modal"></dialog><div id="toast" role="status"></div><script src="/charts.js"></script><script>const navToggle = document.getElementById('navToggle');
 if (navToggle?.addEventListener) {
   const setNavigation = open => {

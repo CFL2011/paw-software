@@ -414,10 +414,13 @@ export async function assignmentOneDemo(req,url){
  *{box-sizing:border-box}
  body{margin:0;background:#f0f4f8;color:#142136;font:16px/1.55 system-ui,sans-serif}
  header{background:#111d33;color:#fff;padding:14px 0}
- .bar{width:min(calc(100% - 32px),760px);margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+ .bar{width:min(calc(100% - 32px),760px);margin:auto;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:12px}
  .bar span{color:#d4e0f2;font-size:.85rem}
  .bar img{display:block;width:150px;max-width:46%;height:auto;padding:4px 6px;border-radius:6px;background:#fff}
  main{width:min(calc(100% - 32px),460px);margin:clamp(20px,5vw,52px) auto;padding:clamp(20px,4vw,32px);border:1px solid #d2deec;border-radius:16px;background:#fff}
+ main.compact{margin-block:auto}
+ body{min-height:100dvh;display:flex;flex-direction:column;gap:24px;padding-bottom:24px}
+ main.compact h1,main.compact section>h2,main.compact section>p{text-align:center}
  main.questions{width:min(calc(100% - 32px),760px);background:transparent;border:0;padding:0}
  h1{font-size:clamp(1.45rem,5vw,1.9rem);line-height:1.25;margin:0 0 8px}
  p{margin:0 0 20px;color:#475873}
@@ -425,7 +428,7 @@ export async function assignmentOneDemo(req,url){
  input:not([type=radio]),select{width:100%;min-height:46px;padding:10px 12px;font:inherit;color:#142136;background:#fff;border:1px solid #aebed3;border-radius:8px}
  :focus-visible{outline:3px solid #446fd1;outline-offset:2px}
  button{width:100%;min-height:46px;padding:10px 16px;border:0;border-radius:8px;background:#1d4ed8;color:white;font:inherit;font-weight:700;cursor:pointer}
- .question-intro{padding:20px;border:1px solid #d2deec;border-radius:14px;background:#fff}
+ .question-intro{text-align:center;padding:20px;border:1px solid #d2deec;border-radius:14px;background:#fff}
  .question-intro p{margin:0}
  fieldset{min-width:0;margin:18px 0;padding:10px 14px 14px;border:1px solid #d2deec;border-radius:12px;background:#fff}
  legend{padding:0 6px;font-weight:700;color:#233b67}
