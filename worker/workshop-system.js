@@ -395,18 +395,19 @@ export async function assignmentOneDemo(req,url){
  const identity='<input type="hidden" name="name" value="'+safe(name)+'">';
  const questionsStep=name&&Object.hasOwn(languages,requested)&&['questions','score'].includes(step);
  const answers=Object.fromEntries(questions.map(q=>[q.id,form.get(q.id)]));
+ const phone=(form.get('phone')||'').trim().slice(0,35);
  const scores=questionsStep&&step==='score'?tallyPersonalityProfile(questions,answers):null;
  let content='<h1>Participant details</h1><p>Enter sample details to try Assignment 1.</p><form method="post" action="'+path+'?step=language"><label>Full name <input name="name" maxlength="100" required></label><label>Mobile number <input type="tel" maxlength="35" required></label><button>Continue</button></form>';
  if(name&&step==='language'){
-  content='<h1>Choose your language</h1><form method="post" action="'+path+'?step=questions">'+identity+'<label>Select language <select name="lang" required><option value="">Choose a language</option>'+Object.entries(languages).map(([code,label])=>'<option value="'+code+'">'+label+'</option>').join('')+'</select></label><button>Continue</button></form>';
+  content='<h1>Choose your language</h1><form method="post" action="'+path+'?step=questions">'+identity+'<input type="hidden" name="phone" value="'+safe(phone)+'"><label>Select language <select name="lang" required><option value="">Choose a language</option>'+Object.entries(languages).map(([code,label])=>'<option value="'+code+'">'+label+'</option>').join('')+'</select></label><button>Continue</button></form>';
  }
  if(questionsStep){
   const rows=questions.map(q=>'<fieldset><legend>'+safe(q.prompt)+'</legend>'+q.options.map((o,i)=>
    '<label><input type="radio" name="'+safe(q.id)+'" value="'+i+'" required '+(answers[q.id]===String(i)?'checked':'')+'><span><strong>'+safe(o.text)+'</strong><small>'+safe(o.description)+'</small></span></label>'
   ).join('')+'</fieldset>').join('');
-  content=scores?personalityScoreCard(scores,name,language)+'<a class="restart" href="'+path+'">Start a new demo</a>':
+  content=scores?personalityScoreCard(scores,name,language,phone)+'<a class="restart" href="'+path+'">Start a new demo</a>':
    '<div class="question-intro"><h1>'+safe(title)+'</h1><p>'+safe(instructions)+'</p></div>'+(step==='score'?'<p role="alert">Choose one option in all 40 rows to see your score.</p>':'')+
-   '<form method="post" action="'+path+'?step=score">'+identity+'<input type="hidden" name="lang" value="'+language+'">'+rows+'<button>Calculate demo score</button></form>';
+   '<form method="post" action="'+path+'?step=score">'+identity+'<input type="hidden" name="phone" value="'+safe(phone)+'"><input type="hidden" name="lang" value="'+language+'">'+rows+'<button>Calculate demo score</button></form>';
  }
 
  return new Response(`<!doctype html><html lang="${language}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>PAW Team · Assignment 1 Demo</title>
@@ -436,10 +437,11 @@ export async function assignmentOneDemo(req,url){
  fieldset label:has(input:checked){background:#eaf1fe;border-color:#a9c0f5}
  input[type=radio]{margin:5px 0 0;align-self:start;accent-color:#1d4ed8}
  small{display:block;color:#475873;font-size:.88rem;overflow-wrap:anywhere}
+ .score-actions button{width:auto;min-width:150px}
  .restart{display:inline-block;margin-top:18px;color:#1946ab}
  </style><header><div class="bar"><img src="/coach-for-life-logo.png" alt="Coach For Life" width="512" height="140"><span>Assignment 1 · Demo</span></div></header>
- <main class="${questionsStep&&!scores?'questions':'compact'}">${content}</main></html>`,{
+ <main class="${questionsStep&&!scores?'questions':'compact'}">${content}</main><script>function scorePhone(v){const d=String(v||'').replace(/\\D/g,'');return d.length===10?'91'+d:(d.length>=8&&d.length<=15?d:'')}function downloadPersonalityScore(b){const s=b.closest('.score-report');if(!s)return;const c=s.cloneNode(true);c.querySelector('.score-actions')?.remove();const blob=new Blob(['<!doctype html><meta charset="utf-8"><title>PAW Personality Score</title><style>body{font:16px system-ui;padding:24px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #dce4ee;padding:9px;text-align:left}</style>'+c.outerHTML],{type:'text/html'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='PAW-Personality-Score.html';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}function sharePersonalityScore(b){const n=scorePhone(b.dataset.phone),s=b.closest('.score-report');if(!n||!s)return;window.open('https://wa.me/'+n+'?text='+encodeURIComponent(s.innerText),'_blank')}</script></html>`,{
   status:questionsStep&&step==='score'&&!scores?422:200,
-  headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':"default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'"},
+  headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':"default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'self'; base-uri 'none'"},
  });
 }

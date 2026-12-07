@@ -1,5 +1,9 @@
 import {personalityScoreCard} from './personality-result.js';
 export const teamUI=String.raw`${personalityScoreCard.toString()}
+function scoreReportText(section){return section?.innerText?.trim()||''}
+function scoreWhatsAppNumber(value){const digits=String(value||'').replace(/\D/g,'');if(digits.length===10)return '91'+digits;if(digits.length>=8&&digits.length<=15)return digits;return ''}
+function downloadPersonalityScore(button){const section=button?.closest('.score-report');if(!section)return;const copy=section.cloneNode(true);copy.querySelector('.score-actions')?.remove();const html='<!doctype html><html><meta charset="utf-8"><title>PAW Personality Score</title><style>body{font:16px system-ui;color:#142136;padding:24px}table{border-collapse:collapse;width:100%;max-width:700px}th,td{border:1px solid #dce4ee;padding:9px;text-align:left}tfoot{background:#142136;color:#fff}</style>'+copy.outerHTML+'</html>';const blob=new Blob([html],{type:'text/html;charset=utf-8'}),url=URL.createObjectURL(blob),anchor=document.createElement('a');anchor.href=url;anchor.download='PAW-Personality-Score.html';anchor.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function sharePersonalityScore(button){const section=button?.closest('.score-report'),number=scoreWhatsAppNumber(button?.dataset.phone);if(!section||!number){toast(at('રજિસ્ટર્ડ mobile number મળ્યો નથી.','पंजीकृत मोबाइल नंबर नहीं मिला।','Your registered mobile number was not found.'));return}const message=scoreReportText(section),url='https://wa.me/'+number+'?text='+encodeURIComponent(message);window.open(url,'_blank','noopener,noreferrer')}
 let teamBuildMode='manual',manualStep=1,manualLeader={name:'',phone:'',country:'India'},manualMembers=[],manualCount=1;
 const teamCountryCodes='AF AL DZ AS AD AO AI AQ AG AR AM AW AU AT AZ BS BH BD BB BY BE BZ BJ BM BT BO BA BW BR BN BG BF BI KH CM CA CV KY CF TD CL CN CO KM CG CD CR CI HR CU CY CZ DK DJ DM DO EC EG SV GQ ER EE ET FK FO FJ FI FR GF PF GA GM GE DE GH GI GR GL GD GP GU GT GN GW GY HT HN HK HU IS IN ID IR IQ IE IL IT JM JP JO KZ KE KI KP KR KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MQ MR MU YT MX FM MD MC MN ME MS MA MZ MM NA NR NP NL NC NZ NI NE NG NU NF MK MP NO OM PK PW PS PA PG PY PE PH PL PT PR QA RE RO RU RW KN LC VC WS SM ST SA SN RS SC SL SG SX SK SI SB SO ZA SS ES LK SD SR SZ SE CH SY TW TJ TZ TH TL TG TO TT TN TR TM TC TV UG UA AE GB US UY UZ VU VE VN VG VI YE ZM ZW'.split(' ');
 function teamCountries(){const display=new Intl.DisplayNames(['en'],{type:'region'});return [...new Set(teamCountryCodes.map(c=>display.of(c)))].sort((a,b)=>a.localeCompare(b))}
@@ -666,7 +670,8 @@ function showSharedAssignmentEntry(batch,id,message=''){
      'नाम, मोबाइल नंबर और ईमेल पंजीकरण से मेल खाने चाहिए। विवरण जांचें या अपने ICL Member से संपर्क करें।':result.error;
     return;
    }
-   sharedEntrySession={batch,id,token:result.token,draftKey:result.draftKey};
+   const entered=Object.fromEntries(new FormData(form));
+   sharedEntrySession={batch,id,token:result.token,draftKey:result.draftKey,phone:entered.phone||''};
    await participantPortal(true);
   }catch{status.textContent=label('कनेक्शन नहीं मिला। फिर कोशिश करें।','Connection failed. Please try again.')}
   finally{button.disabled=false}
@@ -694,6 +699,7 @@ async function participantPortal(openAfter=false){
    $('participantMessage').textContent=result.error;return;
   }
   participantData=result;
+  if(sharedLink&&sharedEntrySession?.phone)participantData.participant.phone=sharedEntrySession.phone;
   if(!sharedLink)await draftDb('put',participantCacheKey+':state',result);
   if(openAfter&&result.assignments[0]?.window.open&&!result.assignments[0].done)await openParticipantAssignment(id);
   else if(openAfter&&id===1&&result.assignments[0]?.submission?.profileScore){const {profileScore,language}=result.assignments[0].submission;showParticipantScore(profileScore,language)}
@@ -715,7 +721,7 @@ function personalityResult(score,language){
 function renderParticipantPortal(){if(participantSending)return;authShell(at('તમારા PAW Assignments','आपके PAW Assignments','Your PAW assignments'),(assignmentDemo?'<p>Demo · Sample data only</p><button class="ghost" onclick="exitAssignmentDemo()">Exit demo</button> <button class="ghost" onclick="showAssignmentDemoResult()">See staff views</button>':'')+'<p><b>'+esc(participantData.participant.name)+'</b> · '+esc(participantData.batchName)+'</p>'+participantData.assignments.map(a=>'<section class="card" style="margin:14px 0"><h3>Assignment '+a.id+' · '+(a.done?'Done':'Not done')+'</h3>'+(a.done&&a.submission?.profileScore?'<p><button class="ghost" onclick="showSavedParticipantScore()">View personality score</button></p>':'')+'<p>'+esc(assignmentWindowLabel(a.window.reason))+'</p>'+(a.closesAt?'<p class="small">End: '+esc(new Date(a.closesAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}))+' IST</p>':'')+'<button '+(!a.window.open?'disabled':'')+' onclick="openParticipantAssignment('+a.id+')">'+at('Assignment ખોલો','Assignment खोलें','Open assignment')+'</button></section>').join(''))}
 let participantAnswerMode='type',participantSending=false;
 function showParticipantScore(score,language){
- authShell('Assignment 1',personalityScoreCard(score,participantData.participant.name,language)+'<p><button class="ghost" onclick="renderParticipantPortal()">Back to assignments</button></p>');
+  authShell('Assignment 1',personalityScoreCard(score,participantData.participant.name,language,participantData.participant.phone)+'<p><button class="ghost" onclick="renderParticipantPortal()">Back to assignments</button></p>');
  window.scrollTo(0,0);
 }
 function showSavedParticipantScore(){
