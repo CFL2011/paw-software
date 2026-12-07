@@ -125,7 +125,7 @@ export function assignmentTemplates(state){
   return [1,2,3,4].map(id=>{
     const saved=state.assignmentTemplates?.find(template=>template.id===id);
     const title=id===1?'Personality Profile':'Assignment '+id;
-    const content=Object.fromEntries((id===1?['gu','hi','en','mr']:['gu','hi','en']).map(language=>{
+    const content=Object.fromEntries(['hi','en'].map(language=>{
       const prior=saved?.content?.[language];
       const source=personalityProfile[language];
       const useBundled=id===1&&(!prior?.questions?.length||isBundledProfileCopy(prior,source));
@@ -139,7 +139,7 @@ export function assignmentTemplates(state){
         questions:hindiAssignmentPrompts[id].map((prompt,index)=>({id:'q'+(index+1),prompt})),
       };
     }
-    for(const language of ['en','gu']){
+    for(const language of ['en']){
       const draft=content[language],prompts=writtenAssignmentTranslations[language][id];
       if(prompts&&!draft.edited&&!draft.questions?.length&&!draft.instructions&&draft.title===title){
         content[language]={title,instructions:language==='gu'?'બધા જવાબ લખો અથવા નોટબુકના ફોટા સમીક્ષા માટે મોકલો.':'Answer all questions or send notebook photos for review.',
@@ -383,7 +383,7 @@ if(req.method==='GET'){const files=(await env.DB.prepare('SELECT id,name,size,cr
 export async function assignmentOneDemo(req,url){
  const path='/assignment-1-demo';
  if(!['GET','POST'].includes(req.method))return new Response(null,{status:405,headers:{Allow:'GET, POST'}});
- const languages={en:'English',gu:'ગુજરાતી',hi:'हिन्दी',mr:'मराठी'};
+ const languages={en:'English',hi:'हिन्दी'};
  if(req.method==='POST'&&!req.headers.get('content-type')?.startsWith('application/x-www-form-urlencoded'))return new Response('Expected form data',{status:415});
  const form=req.method==='POST'?new URLSearchParams(await req.text()):new URLSearchParams();
  const name=(form.get('name')||'').trim().slice(0,100);

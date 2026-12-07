@@ -713,7 +713,7 @@ async function participantPortal(openAfter=false){
 }
 function personalityResult(score,language){
  if(!score)return '';
- const labels={en:['Personality scores','Category','Strengths','Weaknesses','Total'],gu:['વ્યક્તિત્વ સ્કોર','કેટેગરી','શક્તિ','નબળાઈ','કુલ'],hi:['व्यक्तित्व स्कोर','श्रेणी','शक्ति','कमज़ोरी','कुल'],mr:['व्यक्तिमत्त्व गुण','प्रकार','सामर्थ्य','कमकुवतपणा','एकूण']}[language]||['Personality scores','Category','Strengths','Weaknesses','Total'];
+ const labels={en:['Personality scores','Category','Strengths','Weaknesses','Total'],hi:['व्यक्तित्व स्कोर','श्रेणी','शक्ति','कमज़ोरी','कुल']}[language]||['Personality scores','Category','Strengths','Weaknesses','Total'];
  const names={popular:'Popular (Sanguine)',powerful:'Powerful (Choleric)',perfect:'Perfect (Melancholy)',peaceful:'Peaceful (Phlegmatic)'};
  return '<h4>'+labels[0]+'</h4><div class="tablewrap"><table><thead><tr>'+labels.slice(1).map(label=>'<th>'+label+'</th>').join('')+'</tr></thead><tbody>'+
  Object.entries(names).map(([key,label])=>'<tr><th>'+label+'</th><td>'+esc(score[key].strength)+'</td><td>'+esc(score[key].weakness)+'</td><td>'+esc(score[key].total)+'</td></tr>').join('')+'</tbody></table></div>';
@@ -729,7 +729,7 @@ function showSavedParticipantScore(){
  showParticipantScore(profileScore,language);
 }
 function showParticipantLanguage(languages){
- authShell('Assignment 1','<form id="participantLanguageForm"><label>Select language<select name="language" required><option value="">Choose a language</option>'+languages.map(code=>'<option value="'+code+'">'+({en:'English',gu:'ગુજરાતી',hi:'हिन्दी',mr:'मराठी'}[code])+'</option>').join('')+'</select></label><button>Continue</button></form>');
+ authShell('Assignment 1','<form id="participantLanguageForm"><label>Select language<select name="language" required><option value="">Choose a language</option>'+languages.map(code=>'<option value="'+code+'">'+({en:'English',hi:'हिन्दी'}[code])+'</option>').join('')+'</select></label><button>Continue</button></form>');
  $('participantLanguageForm').onsubmit=event=>{
   event.preventDefault();
   const selected=new FormData(event.currentTarget).get('language');
@@ -742,7 +742,7 @@ function showParticipantLanguage(languages){
 }
 function participantLanguages(assignment){return assignmentLanguages(assignment.id).filter(language=>assignment.content[language]?.questions?.length)}
 async function openParticipantAssignment(id){const a=participantData.assignments.find(x=>x.id===id);if(!a?.window.open)return;participantAssignment=id;const draft=assignmentDemo?null:await draftDb('get',participantCacheKey+':'+id);const languages=participantLanguages(a);participantLanguage=[draft?.language,a.photoReview?.language,lang].find(l=>languages.includes(l))||languages[0]||'en';participantAnswers=draft?.answers||a.submission?.answers||{};participantPhotos=draft?.photos||(a.photoReview?.files||a.submission?.files)?.map(x=>({remote:x}))||[];participantAnswerMode=draft?.mode||(participantPhotos.length?'photo':'type');if(id===1)showParticipantLanguage(languages);else renderParticipantForm()}
-function renderParticipantForm(){const a=participantData.assignments.find(x=>x.id===participantAssignment),c=a.content[participantLanguage];authShell('Assignment '+a.id,'<button class="ghost" onclick="renderParticipantPortal()">'+at('પાછળ','पीछे','Back')+'</button>'+(a.id===1?'':'<label>Language<select onchange="changeParticipantLanguage(this.value)">'+participantLanguages(a).map(l=>'<option value="'+l+'" '+(l===participantLanguage?'selected':'')+'>'+({en:'English',gu:'ગુજરાતી',hi:'हिन्दी',mr:'मराठी'}[l])+'</option>').join('')+'</select></label>')+'<h3>'+esc(c.title)+'</h3><p style="white-space:pre-wrap">'+esc(c.instructions||'')+'</p><form id="participantAnswerForm">'+(a.id>1?'<div class="row" aria-label="Answer method">'+
+ function renderParticipantForm(){const a=participantData.assignments.find(x=>x.id===participantAssignment),c=a.content[participantLanguage];authShell('Assignment '+a.id,'<button class="ghost" onclick="renderParticipantPortal()">'+at('પાછળ','पीछे','Back')+'</button>'+(a.id===1?'':'<label>Language<select onchange="changeParticipantLanguage(this.value)">'+participantLanguages(a).map(l=>'<option value="'+l+'" '+(l===participantLanguage?'selected':'')+'>'+({en:'English',hi:'हिन्दी'}[l])+'</option>').join('')+'</select></label>')+'<h3>'+esc(c.title)+'</h3><p style="white-space:pre-wrap">'+esc(c.instructions||'')+'</p><form id="participantAnswerForm">'+(a.id>1?'<div class="row" aria-label="Answer method">'+
     '<button type="button" class="'+(participantAnswerMode==='type'?'':'ghost')+'" aria-pressed="'+(participantAnswerMode==='type')+'" onclick="setParticipantAnswerMode(\'type\')">'+at('જવાબ ટાઇપ કરો','जवाब टाइप करें','Type answers')+'</button>'+
     '<button type="button" class="'+(participantAnswerMode==='photo'?'':'ghost')+'" aria-pressed="'+(participantAnswerMode==='photo')+'" onclick="setParticipantAnswerMode(\'photo\')">'+at('નોટબુકના ફોટા અપલોડ કરો','नोटबुक के फोटो अपलोड करें','Upload notebook photos')+'</button></div>':'')+
     (a.id>1&&participantAnswerMode==='photo'?'<p class="small">JPG, PNG, WebP or PDF · up to 500 MB per file, up to 8 files. Keep this page open while large files upload.</p>'+
