@@ -233,10 +233,25 @@ function pawLoginDestination(){
 function authShell(title,html){$('title').textContent=title;$('identity').innerHTML=location.pathname==='/assignments'?'':(pawLoginDestination()==='/blessings'?'<a href="/owner-login?return_to=%2Fblessings">Owner Login</a>':'<a href="/owner" target="_top">Owner Login</a>');$('nav').innerHTML='';$('mobileOwnerNav').innerHTML='';$('controls').innerHTML='';$('teams').innerHTML='';$('app').innerHTML='<section class="card auth-card"><h2>'+title+'</h2>'+html+'</section>'}
 function memberLoginScope(){
  const query=new URLSearchParams(location.search||''),role=query.get('role'),batch=query.get('batch');
- return role||batch?{role,batch}:null;
+ const validRole=['head','leader','member'].includes(role),validBatch=typeof batch==='string'&&/^[-a-zA-Z0-9_]{1,100}$/.test(batch);
+ return validRole&&validBatch?{role,batch}:null;
+}
+function rememberMemberLoginScope(scope=memberLoginScope()){
+ if(!scope)return;
+ try{localStorage.setItem('paw-login-scope',JSON.stringify(scope))}catch{}
+}
+function storedMemberLoginScope(){
+ try{const scope=JSON.parse(localStorage.getItem('paw-login-scope')||'null');return scope&&['head','leader','member'].includes(scope.role)&&typeof scope.batch==='string'&&/^[-a-zA-Z0-9_]{1,100}$/.test(scope.batch)?scope:null}catch{return null}
+}
+function enforceMemberLinkScope(data){
+ const scope=storedMemberLoginScope();
+ if(!scope||location.pathname==='/member-login'||location.pathname==='/owner-login'||location.pathname==='/blessings')return false;
+ if(data?.me?.role==='owner'||data?.me?.role!==scope.role){location.replace('/member-login?'+new URLSearchParams(scope).toString());return true}
+ return false;
 }
 function showDirectMemberLogin(){
  const scope=memberLoginScope();
+ rememberMemberLoginScope(scope);
  const title={head:'ICL Head Login',leader:'ICL Leader Login',member:'ICL Member Login'}[scope?.role]||'ICL Member Login';
  authShell(title,
   '<form id="directMemberLogin"><label>Email<input name="email" type="email" required maxlength="254" autocomplete="username" autocapitalize="none"></label>'+
