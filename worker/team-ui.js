@@ -1,5 +1,32 @@
 import {personalityScoreCard} from './personality-result.js';
 export const teamUI=String.raw`${personalityScoreCard.toString()}
+function easyHindi(value){
+ let text=String(value??'');
+ const replacements=[
+  ['अपनी Personality को जानने के बाद आपने अपने और दूसरों के बारे में क्या नया समझा','Personality समझने के बाद अपने और दूसरों के बारे में क्या नया जाना'],
+  ['अपनी Personality को जानने के बाद अपने और दूसरों के बारे में क्या नया समझा','Personality समझने के बाद अपने और दूसरों के बारे में क्या नया जाना'],
+  ['जिन लोगों ने आपको PAW करने के लिए प्रेरित किया','जिन लोगों ने आपको PAW करने के लिए हिम्मत दी'],
+  ['आवंटित','दिया गया'],['आवंटन','बांटना'],['जिम्मेदारी','भूमिका'],['प्रगति','काम की स्थिति'],
+  ['सारांश','जानकारी'],['विवरण','जानकारी'],['परिणाम','नतीजा'],['स्थिति','हालत'],['आवश्यक','ज़रूरी'],
+  ['महत्वपूर्ण','ज़रूरी'],['कमज़ोरियाँ','कमियाँ'],['कमज़ोरी','कमी'],['स्वीकार','मानना'],
+  ['पंजीकृत','Registered'],['संपर्क','Contact'],['अनुमति','इजाज़त'],['सत्यापित','जाँचा हुआ'],
+  ['पुष्टि','पक्का'],['निर्धारित','तय'],['चयन','चुनना'],['निष्क्रिय','बंद'],['सक्रिय','चालू'],
+  ['प्रस्तुत','भेजें'],['प्रक्रिया','तरीका'],['मार्गदर्शन','मदद'],['वैकल्पिक','जरूरत हो तो'],
+  ['सौंपा गया','दिया गया'],['सौंपे गए','दिए गए'],['सिर्फ','केवल'],['दोबारा','फिर'],['तुरंत','अभी']
+ ];
+ for(const [from,to] of replacements)text=text.split(from).join(to);
+ return text;
+}
+function simplifyHindiPage(){
+ if(typeof document==='undefined'||typeof easyHindi!=='function')return;
+ let isHindi=typeof lang!=='undefined'&&lang==='hi';
+ try{isHindi=isHindi||(typeof participantLanguage!=='undefined'&&participantLanguage==='hi')}catch{}
+ if(!isHindi)return;
+ const root=document.getElementById('app');
+ if(!root)return;
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+ let node;while(node=walker.nextNode())node.nodeValue=easyHindi(node.nodeValue);
+}
 function scoreReportText(section){return section?.innerText?.trim()||''}
 function scoreWhatsAppNumber(value){const digits=String(value||'').replace(/\D/g,'');if(digits.length===10)return '91'+digits;if(digits.length>=8&&digits.length<=15)return digits;return ''}
 function downloadPersonalityScore(button){const section=button?.closest('.score-report');if(!section)return;const copy=section.cloneNode(true);copy.querySelector('.score-actions')?.remove();const html='<!doctype html><html><meta charset="utf-8"><title>PAW Personality Score</title><style>body{font:16px system-ui;color:#142136;padding:24px}table{border-collapse:collapse;width:100%;max-width:700px}th,td{border:1px solid #dce4ee;padding:9px;text-align:left}tfoot{background:#142136;color:#fff}</style>'+copy.outerHTML+'</html>';const blob=new Blob([html],{type:'text/html;charset=utf-8'}),url=URL.createObjectURL(blob),anchor=document.createElement('a');anchor.href=url;anchor.download='PAW-Personality-Score.html';anchor.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
