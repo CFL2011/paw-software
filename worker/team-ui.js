@@ -736,7 +736,8 @@ function personalityResult(score,language){
 function renderParticipantPortal(){if(participantSending)return;authShell(at('તમારા PAW Assignments','आपके PAW Assignments','Your PAW assignments'),(assignmentDemo?'<p>Demo · Sample data only</p><button class="ghost" onclick="exitAssignmentDemo()">Exit demo</button> <button class="ghost" onclick="showAssignmentDemoResult()">See staff views</button>':'')+'<p><b>'+esc(participantData.participant.name)+'</b> · '+esc(participantData.batchName)+'</p>'+participantData.assignments.map(a=>'<section class="card" style="margin:14px 0"><h3>Assignment '+a.id+' · '+(a.done?'Done':'Not done')+'</h3>'+(a.done&&a.submission?.profileScore?'<p><button class="ghost" onclick="showSavedParticipantScore()">View personality score</button></p>':'')+'<p>'+esc(assignmentWindowLabel(a.window.reason))+'</p>'+(a.closesAt?'<p class="small">End: '+esc(new Date(a.closesAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}))+' IST</p>':'')+'<button '+(!a.window.open?'disabled':'')+' onclick="openParticipantAssignment('+a.id+')">'+at('Assignment ખોલો','Assignment खोलें','Open assignment')+'</button></section>').join(''))}
 let participantAnswerMode='type',participantSending=false;
 function showParticipantScore(score,language){
-  authShell('Assignment 1',personalityScoreCard(score,participantData.participant.name,language,participantData.participant.phone)+'<p><button class="ghost" onclick="renderParticipantPortal()">Back to assignments</button></p>');
+  const displayLanguage=language==='hi'?'hi':'en';
+  authShell('Assignment 1',personalityScoreCard(score,participantData.participant.name,displayLanguage,participantData.participant.phone)+'<p><button class="ghost" onclick="renderParticipantPortal()">Back to assignments</button></p>');
  window.scrollTo(0,0);
 }
 function showSavedParticipantScore(){
