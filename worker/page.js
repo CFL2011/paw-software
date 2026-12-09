@@ -208,11 +208,12 @@ th { background: var(--accent-soft); color: var(--ink); }
  .calling-import-list dl { display: flex; flex-wrap: wrap; column-gap: 24px; row-gap: 8px; margin: 12px 0; }
  .calling-import-list dt { color: var(--muted); font-size: .85rem; }
  .calling-import-list dd { margin: 2px 0 0; font-weight: 650; }
-.calling-import-history > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-weight: 700; }
+.calling-import-history { margin-bottom: 20px; }
+.calling-import-history > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: space-between; gap: 10px; max-width: 100%; padding: 10px 14px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--ink); font-weight: 700; box-shadow: 0 2px 8px #1426420d; }
 .calling-import-history > summary::-webkit-details-marker { display: none; }
 .calling-import-history > summary::after { content: '+'; color: var(--accent); font-size: 1.25rem; line-height: 1; }
 .calling-import-history[open] > summary::after { content: '−'; }
-.calling-import-history-body { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 14px; }
+.calling-import-history-body { margin-top: 10px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: 0 2px 8px #1426420d; }
 aside[aria-label="PAW team"] {
   --sidebar-blue: #0f172a;
   --sidebar-control: #1e293b;
@@ -564,7 +565,7 @@ function callingImportList(files){
   at('આ યાદીમાં Missionની India અને International બંને ફાઇલો છે. ઉપરનો Region ફિલ્ટર નીચેના calling records માટે છે.','इस सूची में Mission की India और International दोनों फ़ाइलें हैं। ऊपर का Region फ़िल्टर नीचे के calling records के लिए है।','This list includes Mission files from both regions. The Region filter above applies to the calling records below.'):
   at('આ batchની During calling ફાઇલો.','इस बैच की During calling फ़ाइलें।','During calling files for this batch.');
  const fileCount=files?.length||0;
- return '<details class="card calling-import-history"><summary><span>🗂 '+at('History · Calling ફાઇલો','History · Calling फ़ाइलें','History · Calling files')+'</span><span class="pill">'+fileCount+'</span></summary><div class="calling-import-history-body"><h2>'+at('અપલોડ કરેલી Calling ફાઇલો','अपलोड की गई Calling फ़ाइलें','Uploaded calling files')+'</h2><p class="small">'+description+'</p>'+
+ return '<details class="calling-import-history"><summary><span>🗂 '+at('History · Calling ફાઇલો','History · Calling फ़ाइलें','History · Calling files')+'</span><span class="pill">'+fileCount+'</span></summary><div class="calling-import-history-body"><h2>'+at('અપલોડ કરેલી Calling ફાઇલો','अपलोड की गई Calling फ़ाइलें','Uploaded calling files')+'</h2><p class="small">'+description+'</p>'+
   (!fileCount?'<p>'+at('હજુ કોઈ અપલોડ નથી.','अभी कोई अपलोड नहीं है।','No uploaded files yet.')+'</p>':'<ul class="calling-import-list">'+
    files.map(file=>{
     const id=encodeURIComponent(file.id).replace(/'/g,'%27'),count=Number(file.count??file.stored??0);
