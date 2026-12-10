@@ -391,6 +391,13 @@ aside .nav button:nth-child(11) { --nav-accent:#22d3ee; --nav-bg:#0a3948; --nav-
 aside .nav button:nth-child(12) { --nav-accent:#818cf8; --nav-bg:#20245b; --nav-active:linear-gradient(90deg,#4338ca,#4f46e5); }
 aside .nav button:hover { background: var(--nav-active); border-color: var(--nav-accent); color:#fff; }
 aside .nav button.active { background: var(--nav-active); border-color: var(--nav-accent); box-shadow: 0 5px 16px #02061766; color:#fff; }
+/* Calm sidebar treatment: keep the menu unified instead of rainbow-colored. */
+aside .nav button { --nav-accent:#60a5fa; --nav-bg:rgba(255,255,255,.055); --nav-active:#2563eb; background:var(--nav-bg); border-color:transparent; }
+aside .nav button:nth-child(3n+2) { --nav-accent:#a5b4fc; }
+aside .nav button:nth-child(3n) { --nav-accent:#5eead4; }
+aside .nav button:hover { background:#213b63; border-color:#527bb8; }
+aside .nav button.active { background:#2563eb; border-color:#93c5fd; box-shadow:0 5px 16px #02061766,inset 3px 0 0 #dbeafe; }
+aside .nav button.active small { color:#e0edff; }
 .card,.stat { background: linear-gradient(145deg,var(--surface) 0%,var(--surface-alt) 100%); border-color: var(--line); box-shadow: 0 7px 22px #1e3a8a14; }
 .card:hover { border-color: #93c5fd; box-shadow: 0 10px 26px #1e3a8a1c; }
 .stat { overflow: hidden; position: relative; }
