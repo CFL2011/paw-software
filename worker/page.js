@@ -370,6 +370,7 @@ main > header:after { content: ''; grid-column: 1 / -1; height: 3px; margin-top:
    against the dark sidebar on small installed-app windows as well as desktop. */
 .brand { width: 100%; font-size: 0; letter-spacing: 0; min-height: 84px; }
 .brand::before { content: ''; display: block; width: 100%; max-width: 214px; height: 84px; border-radius: 14px; background-color: #fff; background-image: url('/paw-team-hub-logo.png'); background-position: center; background-repeat: no-repeat; background-size: 92% auto; box-shadow: 0 7px 18px #02061766; }
+.brand strong { display: none; }
 .mobilebrand { font-size: 0; letter-spacing: 0; min-height: 52px; }
 .mobilebrand::before { content: ''; display: block; width: 178px; height: 52px; background: url('/paw-team-hub-logo.png') center/contain no-repeat; filter: drop-shadow(0 4px 8px #1d4ed833); }
 aside[aria-label="PAW team"] { background: linear-gradient(160deg,#0b1730 0%,#172554 56%,#312e81 100%); }
