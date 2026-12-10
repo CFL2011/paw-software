@@ -398,6 +398,10 @@ aside .nav button:nth-child(3n) { --nav-accent:#5eead4; }
 aside .nav button:hover { background:#213b63; border-color:#527bb8; }
 aside .nav button.active { background:#2563eb; border-color:#93c5fd; box-shadow:0 5px 16px #02061766,inset 3px 0 0 #dbeafe; }
 aside .nav button.active small { color:#e0edff; }
+/* One consistent menu color: no red, yellow or green tile backgrounds. */
+aside .nav button:nth-child(n) { --nav-accent:#60a5fa; --nav-bg:#1a2e4d; --nav-active:#2563eb; background:#1a2e4d; border-left-color:#60a5fa; }
+aside .nav button:nth-child(n):hover { background:#213b63; border-color:#7fb4f5; }
+aside .nav button:nth-child(n).active { background:#2563eb; border-color:#93c5fd; box-shadow:0 5px 16px #02061766,inset 3px 0 0 #dbeafe; }
 .card,.stat { background: linear-gradient(145deg,var(--surface) 0%,var(--surface-alt) 100%); border-color: var(--line); box-shadow: 0 7px 22px #1e3a8a14; }
 .card:hover { border-color: #93c5fd; box-shadow: 0 10px 26px #1e3a8a1c; }
 .stat { overflow: hidden; position: relative; }
