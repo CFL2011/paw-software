@@ -78,6 +78,9 @@ const writtenAssignmentTranslations = {
   },
 };
 const profileCategories=['popular','powerful','perfect','peaceful'];
+// Assignment 1 is the multilingual personality profile. Written Assignments
+// 2–4 intentionally stay limited to Hindi and English.
+export function assignmentLanguageCodes(id){return Number(id)===1?['gu','en','hi','mr']:['hi','en']}
 export function tallyPersonalityProfile(questions,answers){
  if(questions.length!==40||questions.filter(q=>q.section==='strength').length!==20||
   !questions.every(q=>['strength','weakness'].includes(q.section)&&
@@ -125,7 +128,7 @@ export function assignmentTemplates(state){
   return [1,2,3,4].map(id=>{
     const saved=state.assignmentTemplates?.find(template=>template.id===id);
     const title=id===1?'Personality Profile':'Assignment '+id;
-    const content=Object.fromEntries(['hi','en'].map(language=>{
+    const content=Object.fromEntries(assignmentLanguageCodes(id).map(language=>{
       const prior=saved?.content?.[language];
       const source=personalityProfile[language];
       const useBundled=id===1&&(!prior?.questions?.length||isBundledProfileCopy(prior,source));
@@ -139,10 +142,10 @@ export function assignmentTemplates(state){
         questions:hindiAssignmentPrompts[id].map((prompt,index)=>({id:'q'+(index+1),prompt})),
       };
     }
-    for(const language of ['en']){
-      const draft=content[language],prompts=writtenAssignmentTranslations[language][id];
+    if(id>1) for(const language of assignmentLanguageCodes(id)){
+      const draft=content[language],prompts=writtenAssignmentTranslations[language]?.[id];
       if(prompts&&!draft.edited&&!draft.questions?.length&&!draft.instructions&&draft.title===title){
-        content[language]={title,instructions:language==='gu'?'બધા જવાબ લખો અથવા નોટબુકના ફોટા સમીક્ષા માટે મોકલો.':'Answer all questions or send notebook photos for review.',
+        content[language]={title,instructions:'Answer all questions or send notebook photos for review.',
           questions:prompts.map((prompt,index)=>({id:'q'+(index+1),prompt}))};
       }
     }
@@ -233,7 +236,7 @@ export async function participantApi(req,env){try{const url=new URL(req.url);if(
 if(req.method==='GET'){const submissions=(await env.DB.prepare('SELECT assignment,language,answers_json,files_json,submitted_at FROM assignment_submissions WHERE batch_id=? AND contact_id=?').bind(grant.batch_id,contact.id).all()).results;return wJson({participant:{name:contact.name},batchName:s.batchName||'PAW 29',assignments:(grant.assignment?[grant.assignment]:[1,2,3,4]).map(id=>{const setting=settings.find(x=>x.assignment===id),template=assignmentTemplates(s)[id-1],submission=submissions.find(x=>x.assignment===id);return{id,type:id===1?'profile':'written',window:participantAssignmentWindow(s,setting,contact,id),opensAt:setting?.opens_at,closesAt:Math.max(setting?.closes_at||0,contact.assignmentReopenedUntil?.[id]||0),templateVersion:template?.updatedAt||null,content:setting?.published?Object.fromEntries(Object.entries(template?.content||{}).filter(([language,content])=>completeAssignmentContent(id,content))):{},photoReview:contact.assignmentPhotoReviews?.[id]||null,done:!contact.assignmentReopenedUntil?.[id]&&(!!submission||!!contact.assignments?.[id-1]),submission:submission?{language:submission.language,...unpackProfileAnswers(submission.answers_json),files:JSON.parse(submission.files_json),at:submission.submitted_at}:null}})})}
 if(req.method!=='POST')wFail('Method not allowed',405);if(url.pathname==='/api/participant-upload'){const action=url.searchParams.get('action');
 const f=action?null:await req.formData(),id=Number(action?url.searchParams.get('assignment'):f.get('assignment')),setting=settings.find(x=>x.assignment===id);if((grant.assignment&&grant.assignment!==id)||![2,3,4].includes(id)||!participantAssignmentWindow(s,setting,contact,id).open)wFail('Assignment is not open.',403);const count=await env.DB.prepare('SELECT COUNT(*) AS n FROM workshop_files WHERE batch_id=? AND contact_id=? AND assignment=?').bind(grant.batch_id,contact.id,id).first();if(count.n>=40&&(!action||action==='start'))wFail('Photo limit reached. Contact your ICL member.');if(action)return await workshopMultipart(req,env,grant.batch_id,url,action,{contactId:contact.id,assignment:id});return wJson(await storeFile(env,f.get('file'),{batch:grant.batch_id,cid:contact.id,assignment:id,kind:'submission'}))}
-const b=await req.json(),id=Number(b.assignment),setting=settings.find(x=>x.assignment===id),window=participantAssignmentWindow(s,setting,contact,id);if(grant.assignment&&grant.assignment!==id)wFail('Open the link for this assignment.',403);if(![1,2,3,4].includes(id)||!window.open)wFail(window.reason||'Assignment is closed.',403);if(!['hi','en'].includes(b.language))wFail('Choose a language.');const template=assignmentTemplates(s)[id-1];if(b.templateVersion!==undefined&&b.templateVersion!==(template?.updatedAt||null))wFail('Assignment questions changed. Reopen the assignment before submitting.',409);const content=template?.content?.[b.language];if(!completeAssignmentContent(id,content))wFail('Assignment content is not ready in this language.');const answers=b.answers&&typeof b.answers==='object'&&!Array.isArray(b.answers)?b.answers:{},files=Array.isArray(b.files)?[...new Set(b.files)]:[];if(files.length>8)wFail('Upload up to 8 photos per submission.');if(id===1&&files.length)wFail('Assignment 1 requires selecting the options.');for(const q of content.questions){if(id===1){if(!Number.isInteger(answers[q.id])||answers[q.id]<0||answers[q.id]>3)wFail('Choose one option for every question.')}else if((!String(answers[q.id]||'').trim()&&!files.length)||String(answers[q.id]||'').length>10000)wFail('Answer every question, or attach your notebook photos.')}const savedFiles=[];for(const fid of files){const f=await env.DB.prepare('SELECT id,name,size FROM workshop_files WHERE id=? AND batch_id=? AND contact_id=? AND assignment=? AND kind=?').bind(fid,grant.batch_id,contact.id,id,'submission').first();if(!f)wFail('A photo does not belong to this assignment.');savedFiles.push(f)}const review=contact.assignmentPhotoReviews?.[id];
+const b=await req.json(),id=Number(b.assignment),setting=settings.find(x=>x.assignment===id),window=participantAssignmentWindow(s,setting,contact,id);if(grant.assignment&&grant.assignment!==id)wFail('Open the link for this assignment.',403);if(![1,2,3,4].includes(id)||!window.open)wFail(window.reason||'Assignment is closed.',403);if(!assignmentLanguageCodes(id).includes(b.language))wFail('Choose a language.');const template=assignmentTemplates(s)[id-1];if(b.templateVersion!==undefined&&b.templateVersion!==(template?.updatedAt||null))wFail('Assignment questions changed. Reopen the assignment before submitting.',409);const content=template?.content?.[b.language];if(!completeAssignmentContent(id,content))wFail('Assignment content is not ready in this language.');const answers=b.answers&&typeof b.answers==='object'&&!Array.isArray(b.answers)?b.answers:{},files=Array.isArray(b.files)?[...new Set(b.files)]:[];if(files.length>8)wFail('Upload up to 8 photos per submission.');if(id===1&&files.length)wFail('Assignment 1 requires selecting the options.');for(const q of content.questions){if(id===1){if(!Number.isInteger(answers[q.id])||answers[q.id]<0||answers[q.id]>3)wFail('Choose one option for every question.')}else if((!String(answers[q.id]||'').trim()&&!files.length)||String(answers[q.id]||'').length>10000)wFail('Answer every question, or attach your notebook photos.')}const savedFiles=[];for(const fid of files){const f=await env.DB.prepare('SELECT id,name,size FROM workshop_files WHERE id=? AND batch_id=? AND contact_id=? AND assignment=? AND kind=?').bind(fid,grant.batch_id,contact.id,id,'submission').first();if(!f)wFail('A photo does not belong to this assignment.');savedFiles.push(f)}const review=contact.assignmentPhotoReviews?.[id];
 if(files.length){
   if(b.requestReview===true){
     if(review?.status==='approved'&&review.version===(template?.updatedAt||null)&&review.language===b.language&&JSON.stringify(review.files.map(f=>f.id))===JSON.stringify(files))wFail('These files are approved. Submit the assignment.');

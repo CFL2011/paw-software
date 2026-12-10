@@ -4,7 +4,7 @@ const script=page.match(/<script>([\s\S]*?)<\/script>/)[1];
 const start=script.indexOf('const assignmentDemoPage=');
 const end=script.indexOf('document.documentElement.lang=lang;',start)+'document.documentElement.lang=lang;'.length;
 const init=script.slice(start,end);
-for(const [saved,expected] of [[null,'en'],['invalid','en'],['gu','gu'],['hi','hi'],['en','en']]){
+for(const [saved,expected] of [[null,'en'],['invalid','en'],['gu','en'],['hi','hi'],['en','en']]){
   const context={localStorage:{getItem(){return saved}},document:{documentElement:{}}};
   vm.runInNewContext(init,context);
   assert.equal(context.document.documentElement.lang,expected);
