@@ -7,7 +7,7 @@ export const page=String.raw`<!doctype html><html lang="gu"><meta charset="utf-8
 :root {
   color-scheme: light;
   --sidebar-width: 260px;
-  --ink: #151922;
+  --ink: #000000;
   --muted: #39465b;
   --line: #dce4ee;
   --surface: #ffffff;
@@ -99,6 +99,7 @@ html[lang="hi"] body { font-family: Arial, "Noto Sans Devanagari", "Nirmala UI",
 html[lang="gu"] body { font-family: Arial, "Noto Sans Gujarati", "Nirmala UI", "Segoe UI", system-ui, sans-serif; }
 h1, h2, h3 { letter-spacing: 0; font-weight: 700; }
 button, input, select, textarea { letter-spacing: 0; }
+main p:not(.muted):not(.small), label, td, th, li, legend { color: var(--ink); }
 .participant-language-content { font-family: Arial, "Noto Sans Gujarati", "Noto Sans Devanagari", "Nirmala UI", "Segoe UI", system-ui, sans-serif; }
 .overview-actions:empty { display:none; }
 .batch-toolbar { display:flex; flex-wrap:wrap; align-items:end; justify-content:space-between; gap:12px; padding:14px; margin-bottom:14px; }
