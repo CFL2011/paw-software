@@ -100,6 +100,8 @@ html[lang="gu"] body { font-family: Arial, "Noto Sans Gujarati", "Nirmala UI", "
 h1, h2, h3 { letter-spacing: 0; font-weight: 700; }
 button, input, select, textarea { letter-spacing: 0; }
 main p:not(.muted):not(.small), label, td, th, li, legend { color: var(--ink); }
+strong, b, th, legend, label, .pill { font-weight: 700; }
+button { font-weight: 700; }
 .participant-language-content { font-family: Arial, "Noto Sans Gujarati", "Noto Sans Devanagari", "Nirmala UI", "Segoe UI", system-ui, sans-serif; }
 .overview-actions:empty { display:none; }
 .batch-toolbar { display:flex; flex-wrap:wrap; align-items:end; justify-content:space-between; gap:12px; padding:14px; margin-bottom:14px; }
