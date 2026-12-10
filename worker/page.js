@@ -707,8 +707,10 @@ function myCallFilter(c,filter){if(!filter)return true;if(filter==='called')retu
 function myCallRows(){return D.contacts.filter(c=>c.member===(D.me.role==='member'?D.me.id:deskMember)&&c.team===team&&accessTeams().includes(c.team)&&(c.name+' '+(c.phone||'')).toLowerCase().includes(query.toLowerCase())&&myCallFilter(c,statusFilter))}
 let deskMember='',headDeskLeader='',headDeskScope='';
 function callingImportName(file){
- const name=file.name||file.source_tab;
- return name&&name!=='Owner upload'?name:at('જૂનો અપલોડ · ફાઇલનું નામ ઉપલબ્ધ નથી','पुराना अपलोड · फ़ाइल का नाम उपलब्ध नहीं','Older upload · file name unavailable');
+ const name=String(file?.name||file?.source_tab||'').trim();
+ if(name&&name!=='Owner upload'&&name!=='Owner CSV upload')return name;
+ const id=String(file?.id||'').replace(/[^a-zA-Z0-9]/g,'').slice(-8);
+ return at('જૂનું CSV અપલોડ','पुराना CSV अपलोड','Older CSV upload')+(id?' · ID '+id:'');
 }
 function callingImportDate(file){
  const date=new Date(file.at||file.started_at);
