@@ -366,18 +366,31 @@ main { background: transparent; }
 main > header { border-bottom-color: #bfdbfe; }
 main > header:after { content: ''; grid-column: 1 / -1; height: 3px; margin-top: -7px; border-radius: 4px; background: linear-gradient(90deg,var(--accent),var(--violet),var(--teal)); opacity: .9; }
 .page-cfl-logo { box-shadow: 0 8px 20px #1d4ed82b; border: 1px solid #bfdbfe; }
-/* Compact PAW brand lockup: icon + PAW + TEAM WORK, with no “Team Hub/SIMPLE” text. */
-.brand { font-size: 0; letter-spacing: 0; min-height: 72px; }
-.brand::before { content: ''; display: block; width: 214px; height: 72px; background: url('/paw-team-hub-logo.png') center/contain no-repeat; filter: drop-shadow(0 5px 10px #02061766); }
+/* Clear PAW brand lockup: the navy logo sits on a white plate so it stays readable
+   against the dark sidebar on small installed-app windows as well as desktop. */
+.brand { width: 100%; font-size: 0; letter-spacing: 0; min-height: 84px; }
+.brand::before { content: ''; display: block; width: 100%; max-width: 214px; height: 84px; border-radius: 14px; background-color: #fff; background-image: url('/paw-team-hub-logo.png'); background-position: center; background-repeat: no-repeat; background-size: 92% auto; box-shadow: 0 7px 18px #02061766; }
 .mobilebrand { font-size: 0; letter-spacing: 0; min-height: 52px; }
 .mobilebrand::before { content: ''; display: block; width: 178px; height: 52px; background: url('/paw-team-hub-logo.png') center/contain no-repeat; filter: drop-shadow(0 4px 8px #1d4ed833); }
 aside[aria-label="PAW team"] { background: linear-gradient(160deg,#0b1730 0%,#172554 56%,#312e81 100%); }
 aside .brand strong { background: linear-gradient(135deg,#2563eb,#7c3aed); box-shadow: 0 5px 14px #2563eb66; }
-aside .nav button { border-radius: 10px; }
-aside .nav button:nth-child(3n+1):not(.active) { box-shadow: inset 3px 0 0 #38bdf8; }
-aside .nav button:nth-child(3n+2):not(.active) { box-shadow: inset 3px 0 0 #a78bfa; }
-aside .nav button:nth-child(3n):not(.active) { box-shadow: inset 3px 0 0 #2dd4bf; }
-aside .nav button.active { background: linear-gradient(90deg,#2563eb,#4f46e5); border-color: #93c5fd; box-shadow: 0 5px 16px #1d4ed866,inset 3px 0 0 #fbbf24; }
+aside .nav button { border-radius: 10px; border: 1px solid transparent; border-left: 3px solid var(--nav-accent); background: var(--nav-bg); color: #f8fafc; }
+aside .nav button small { color: #dbeafe; }
+/* Every menu item has its own accent, while the active item remains unmistakable. */
+aside .nav button:nth-child(1) { --nav-accent:#38bdf8; --nav-bg:#0c2e58; --nav-active:linear-gradient(90deg,#075985,#0369a1); }
+aside .nav button:nth-child(2) { --nav-accent:#a78bfa; --nav-bg:#241950; --nav-active:linear-gradient(90deg,#6d28d9,#7c3aed); }
+aside .nav button:nth-child(3) { --nav-accent:#2dd4bf; --nav-bg:#073c44; --nav-active:linear-gradient(90deg,#0f766e,#0d9488); }
+aside .nav button:nth-child(4) { --nav-accent:#60a5fa; --nav-bg:#102e59; --nav-active:linear-gradient(90deg,#1d4ed8,#2563eb); }
+aside .nav button:nth-child(5) { --nav-accent:#f472b6; --nav-bg:#4a173b; --nav-active:linear-gradient(90deg,#be185d,#db2777); }
+aside .nav button:nth-child(6) { --nav-accent:#fbbf24; --nav-bg:#49300c; --nav-active:linear-gradient(90deg,#b45309,#d97706); }
+aside .nav button:nth-child(7) { --nav-accent:#fb923c; --nav-bg:#4a2414; --nav-active:linear-gradient(90deg,#c2410c,#ea580c); }
+aside .nav button:nth-child(8) { --nav-accent:#4ade80; --nav-bg:#103a2b; --nav-active:linear-gradient(90deg,#15803d,#16a34a); }
+aside .nav button:nth-child(9) { --nav-accent:#c084fc; --nav-bg:#32165a; --nav-active:linear-gradient(90deg,#7e22ce,#9333ea); }
+aside .nav button:nth-child(10) { --nav-accent:#f87171; --nav-bg:#491b2b; --nav-active:linear-gradient(90deg,#b91c1c,#dc2626); }
+aside .nav button:nth-child(11) { --nav-accent:#22d3ee; --nav-bg:#0a3948; --nav-active:linear-gradient(90deg,#0e7490,#0891b2); }
+aside .nav button:nth-child(12) { --nav-accent:#818cf8; --nav-bg:#20245b; --nav-active:linear-gradient(90deg,#4338ca,#4f46e5); }
+aside .nav button:hover { background: var(--nav-active); border-color: var(--nav-accent); color:#fff; }
+aside .nav button.active { background: var(--nav-active); border-color: var(--nav-accent); box-shadow: 0 5px 16px #02061766; color:#fff; }
 .card,.stat { background: linear-gradient(145deg,var(--surface) 0%,var(--surface-alt) 100%); border-color: var(--line); box-shadow: 0 7px 22px #1e3a8a14; }
 .card:hover { border-color: #93c5fd; box-shadow: 0 10px 26px #1e3a8a1c; }
 .stat { overflow: hidden; position: relative; }
@@ -430,7 +443,8 @@ dialog { background:linear-gradient(145deg,#fff,#f8fbff); border:1px solid #bfdb
 .file-download { background:#ecfeff; border-color:#5eead4; color:#0f766e; }
 .file-download:hover { background:#ccfbf1; }
 @media (max-width:720px), (max-width:960px) and (max-height:540px) and (orientation:landscape) {
-  .brand::before { width: 170px; height: 58px; }
+  .brand { min-height: 74px; }
+  .brand::before { width: 100%; max-width: 182px; height: 74px; background-size: 92% auto; }
   main { --workspace-gutter: clamp(12px, 3.5vw, 24px); }
   main > header { grid-template-columns: minmax(0,1fr); }
   main > header > div:first-child,main > header .header-actions { grid-column: 1; }
