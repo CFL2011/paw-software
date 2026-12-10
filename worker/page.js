@@ -94,12 +94,12 @@ th { background: var(--accent-soft); color: var(--ink); }
 .language-picker { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0; padding:8px 9px; border-radius:9px; background:#dce4ee; color:#253c5c; font-weight:700; }
 .language-picker select { width:auto; margin:0; padding:5px; min-width:0; }
 /* Readable typography for English, Hindi, Gujarati and Marathi content. */
-body { font-family: Inter, "Noto Sans Gujarati", "Noto Sans Devanagari", "Nirmala UI", "Segoe UI", system-ui, sans-serif; font-size: 15.5px; line-height: 1.6; letter-spacing: .005em; }
-html[lang="hi"] body { font-family: "Noto Sans Devanagari", "Nirmala UI", "Segoe UI", system-ui, sans-serif; }
-html[lang="gu"] body { font-family: "Noto Sans Gujarati", "Nirmala UI", "Segoe UI", system-ui, sans-serif; }
+body { font-family: Arial, "Noto Sans Gujarati", "Noto Sans Devanagari", "Nirmala UI", "Segoe UI", system-ui, sans-serif; font-size: 15.5px; line-height: 1.6; letter-spacing: .005em; }
+html[lang="hi"] body { font-family: Arial, "Noto Sans Devanagari", "Nirmala UI", "Segoe UI", system-ui, sans-serif; }
+html[lang="gu"] body { font-family: Arial, "Noto Sans Gujarati", "Nirmala UI", "Segoe UI", system-ui, sans-serif; }
 h1, h2, h3 { letter-spacing: 0; font-weight: 700; }
 button, input, select, textarea { letter-spacing: 0; }
-.participant-language-content { font-family: "Noto Sans Gujarati", "Noto Sans Devanagari", "Nirmala UI", "Segoe UI", system-ui, sans-serif; }
+.participant-language-content { font-family: Arial, "Noto Sans Gujarati", "Noto Sans Devanagari", "Nirmala UI", "Segoe UI", system-ui, sans-serif; }
 .overview-actions:empty { display:none; }
 .batch-toolbar { display:flex; flex-wrap:wrap; align-items:end; justify-content:space-between; gap:12px; padding:14px; margin-bottom:14px; }
 .batch-toolbar label { margin:0; min-width:145px; }
