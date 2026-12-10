@@ -1,4 +1,5 @@
 import {coachForLifeLogo} from './coach-for-life-logo.js';
+import {pawTeamHubLogo} from './paw-team-hub-logo.js';
 import {homeShortcutAsset} from './home-shortcut.js';
 import {changeBlessings,blessingStandings,blessingPublic,personalBlessing,blessingInvite,blessingReferralPath,blessingCongratulations} from './blessings.js';
 import {spreadsheetAssets} from './spreadsheet-assets.js';
@@ -129,7 +130,7 @@ function callingImportSummaries(batch){
  }
  return files;
 }
-export default {async fetch(req,env){const url=new URL(req.url);if(url.pathname==='/assignment-1-demo')return assignmentOneDemo(req,url);if(req.method==='GET'){if(url.pathname==='/coach-for-life-logo.png')return coachForLifeLogo();const asset=homeShortcutAsset(url.pathname);if(asset)return asset;}const blessingPath=url.pathname.match(/^\/blessings\/(profile|join)\/([a-zA-Z0-9_-]+)\/(?:[^/]+\/)?([a-z0-9-]+)$/);if(blessingPath)return blessingPublic(req,env,blessingPath[2],blessingPath[3],blessingPath[1]==='join');if(url.pathname==='/owner')return memberLogoutResponse('/signin-with-chatgpt?return_to=%2F');const ocrPath=url.pathname.replace(/^\/ocr\/v2\//,'/ocr/');if(ocrAssets[ocrPath]){
+export default {async fetch(req,env){const url=new URL(req.url);if(url.pathname==='/assignment-1-demo')return assignmentOneDemo(req,url);if(req.method==='GET'){if(url.pathname==='/coach-for-life-logo.png')return coachForLifeLogo();if(url.pathname==='/paw-team-hub-logo.png')return pawTeamHubLogo();const asset=homeShortcutAsset(url.pathname);if(asset)return asset;}const blessingPath=url.pathname.match(/^\/blessings\/(profile|join)\/([a-zA-Z0-9_-]+)\/(?:[^/]+\/)?([a-z0-9-]+)$/);if(blessingPath)return blessingPublic(req,env,blessingPath[2],blessingPath[3],blessingPath[1]==='join');if(url.pathname==='/owner')return memberLogoutResponse('/signin-with-chatgpt?return_to=%2F');const ocrPath=url.pathname.replace(/^\/ocr\/v2\//,'/ocr/');if(ocrAssets[ocrPath]){
  const asset=ocrAssets[ocrPath],bytes=Uint8Array.from(atob(asset.data),c=>c.charCodeAt(0));
  const body=asset.compressed?new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')):bytes;
  return new Response(body,{headers:{'Content-Type':asset.type,'Cache-Control':'private, max-age=86400','X-Content-Type-Options':'nosniff'}});

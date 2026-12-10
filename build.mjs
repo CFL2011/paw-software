@@ -8,6 +8,7 @@ const page = readWorker('page').replace('export const page=', 'const page=')
 
 const modules = [
   ['coachForLifeLogo', 'coach-for-life-logo'],
+  ['pawTeamHubLogo', 'paw-team-hub-logo'],
   ['homeShortcutAsset', 'home-shortcut'],
   ['changeBlessings,blessingStandings,blessingPublic,personalBlessing,blessingInvite,blessingReferralPath,blessingCongratulations', 'blessings'],
   ['backupExport', 'backup'],
