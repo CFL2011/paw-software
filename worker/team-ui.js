@@ -273,7 +273,11 @@ function storedMemberLoginScope(){
 function enforceMemberLinkScope(data){
  const scope=storedMemberLoginScope();
  if(!scope||location.pathname==='/member-login'||location.pathname==='/owner-login'||location.pathname==='/blessings')return false;
- if(data?.me?.role==='owner'||data?.me?.role!==scope.role){location.replace('/member-login?'+new URLSearchParams(scope).toString());return true}
+ if(data?.me?.role==='owner'){
+  try{localStorage.removeItem('paw-login-scope')}catch{}
+  return false;
+ }
+ if(data?.me?.role!==scope.role){location.replace('/member-login?'+new URLSearchParams(scope).toString());return true}
  return false;
 }
 function showDirectMemberLogin(){
