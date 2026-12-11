@@ -257,7 +257,7 @@ let accountLoginSecret='';
 function pawLoginDestination(){
  return location.pathname==='/blessings'||new URLSearchParams(location.search||'').get('return_to')==='/blessings'?'/blessings':'/';
 }
-function authShell(title,html){$('title').textContent=title;$('identity').innerHTML=location.pathname==='/assignments'?'':(pawLoginDestination()==='/blessings'?'<a href="/owner-login?return_to=%2Fblessings">Owner Login</a>':'<a href="/owner" target="_top">Owner Login</a>');$('nav').innerHTML='';$('mobileOwnerNav').innerHTML='';$('controls').innerHTML='';$('teams').innerHTML='';$('app').innerHTML='<section class="card auth-card"><h2>'+title+'</h2>'+html+'</section>'}
+function authShell(title,html){$('title').textContent=title;$('identity').innerHTML='';$('nav').innerHTML='';$('mobileOwnerNav').innerHTML='';$('controls').innerHTML='';$('teams').innerHTML='';$('app').innerHTML='<section class="card auth-card"><h2>'+title+'</h2>'+html+'</section>'}
 function memberLoginScope(){
  const query=new URLSearchParams(location.search||''),role=query.get('role'),batch=query.get('batch');
  const validRole=['head','leader','member'].includes(role),validBatch=typeof batch==='string'&&/^[-a-zA-Z0-9_]{1,100}$/.test(batch);
