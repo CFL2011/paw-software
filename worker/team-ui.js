@@ -1063,7 +1063,7 @@ async function checkAssignedSheet(){if(!await resumeTeamJoin())showMemberLogin()
 function showOwnerLogin(){
  authShell('Owner Login','<form id="ownerLoginForm"><label>Email<input type="email" name="email" autocomplete="username" required maxlength="254"></label>'+
   '<label>'+at('પાસવર્ડ','पासवर्ड','Password')+'<input id="ownerSignInPassword" type="password" name="password" autocomplete="current-password" required maxlength="128"><button class="ghost password-eye" type="button" aria-label="Show password" aria-controls="ownerSignInPassword" onclick="togglePasswordVisibility(\'ownerSignInPassword\',this)">👁</button></label>'+
-  '<p id="ownerLoginError" role="alert"></p><button type="submit">'+at('લૉગિન કરો','लॉगिन करें','Sign in')+'</button></form>');
+  '<p id="ownerLoginError" role="alert"></p><button type="submit">'+at('લૉગિન કરો','लॉगिन करें','Sign in')+'</button></form><button class="ghost" type="button" onclick="location.assign(\'/member-login\')">← '+at('પાછા Login options પર','Login options पर वापस','Back to login options')+'</button>');
  $('identity').innerHTML='';
  $('ownerLoginForm').onsubmit=async event=>{
   event.preventDefault();
