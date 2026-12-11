@@ -72,9 +72,9 @@ if(env.SHARED_LOGIN_PUBLIC==='true'){
   await checkRate(env,keys,DIRECT_LOGIN_WINDOW);
   const {root}=await readRoot(env);
   const scoped=body.role!==undefined||body.batch!==undefined;
-  if(scoped&&(!['head','leader','member'].includes(body.role)||typeof body.batch!=='string'||!/^[-a-zA-Z0-9_]{1,100}$/.test(body.batch)))authFail('Use a valid PAW role and batch link.');
-  const requestedScope=scoped?{role:body.role,batch:body.batch}:null;
-  const liveId=requestedScope?.batch||liveMemberBatch(root);
+  if(scoped&&(!['head','leader','member'].includes(body.role)||(body.batch!==undefined&&(typeof body.batch!=='string'||!/^[-a-zA-Z0-9_]{1,100}$/.test(body.batch)))))authFail('Use a valid PAW role and batch link.');
+  const liveId=body.batch||liveMemberBatch(root);
+  const requestedScope=scoped?{role:body.role,batch:liveId}:null;
   const live=liveId==='main'?root:root.batches?.[liveId];
   const stored=await env.DB.prepare('SELECT * FROM member_accounts WHERE email=?').bind(email).first();
   const accounts=new Map(stored?[[stored.id,stored]]:[]);

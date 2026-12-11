@@ -949,7 +949,55 @@ function eventsHome(){legacyEventsHome();if(D.events?.promotionActive===false)$(
 
 function guideDescription(key,fallback){const x={'Overview':['પોતાની જવાબદારી પ્રમાણે Registration, Calls અને ચારેય Assignmentના Done / Not done જુઓ.','अपनी जिम्मेदारी के Registration, Calls और चारों Assignment के Done / Not done देखें।'],'Data Allocation':['ફક્ત Owner: નવી Batch/ટીમ, India/International Upload, Leader → Member → Calls ફાળવણી અને Mission/During Lock–Unlock.','सिर्फ Owner: नई Batch/टीम, India/International Upload, Leader → Member → Calls आवंटन और Mission/During Lock–Unlock.'],'ICL Calling Desk':['Memberને ફક્ત પોતાની Sheet મળે. દરેક Call પછી પરિણામ અને Remark ભરવું જરૂરી છે. Done Assignment માટે Reminderની જરૂર નથી. Head અને Leader ફક્ત પોતાને સોંપાયેલું કામ જોઈ શકે.','Member को सिर्फ अपनी Sheet मिलेगी। हर Call के बाद परिणाम और Remark जरूरी हैं। Done Assignment का Reminder न दें। Head और Leader अपनी जिम्मेदारी का काम देखेंगे।'],'Team & roles':['Headની નીચે Leader અને તેમની નીચે Members છે. Memberનો Leader બદલશો તો તેનું કામ એ જ ID સાથે નવી ટીમમાં દેખાશે. દૂર કરતાં પહેલાં સોંપાયેલું કામ Transfer કરો.','Head के नीचे Leader और उनके Members हैं। Member का Leader बदलने पर काम उसी ID से नई टीम में दिखेगा। हटाने से पहले काम Transfer करें।'],'Login':['Owner અલગ Email/Password આપે છે. એ જ Passwordથી સીધી Sheet ખોલો; નવો Password બનાવવો જરૂરી નથી. Resetથી જૂની Sessions બંધ થશે. Leader Tag Password નથી.','Owner अलग Email/Password देगा। उसी Password से सीधे Sheet खोलें; नया Password बनाना जरूरी नहीं। Reset से पुराने Session बंद होंगे। Leader Tag Password नहीं है।'],'Assignment Management':['ફક્ત Owner: ખાનગી PPT/Files, ચાર Sessionના સમય, Assignment પ્રશ્નો અને શરૂઆત/છેલ્લી તારીખ. મૂળ પ્રશ્નો ઉમેર્યા પછી જ Publish કરો.','सिर्फ Owner: निजी PPT/Files, चार Session के समय, Assignment प्रश्न और शुरू/अंत तारीख। मूल प्रश्न जोड़ने के बाद ही Publish करें।'],'Assignments':['Participantની વ્યક્તિગત Link. A1માં વિકલ્પો પસંદ કરો; A2–4માં જવાબ લખો અથવા notebookના ફોટા નાખો. સફળ Submit પછી જ Done દેખાશે.','Participant की निजी Link। A1 में विकल्प चुनें; A2–4 में उत्तर लिखें या notebook के फोटो डालें। सफल Submit के बाद Done दिखेगा।'],'Next PAW & reminders':['જાહેર થયેલી PAW તારીખના એક મહિના પહેલાંથી જ Announcement Reminders શરૂ થશે.','घोषित PAW तारीख से एक माह पहले ही Announcement Reminders शुरू होंगे।'],'Activity history':['ફક્ત Owner: કોણે શું બદલ્યું તેની જૂની નોંધો. અગાઉની ફાળવણી ઇતિહાસ તરીકે સચવાય છે.','सिर्फ Owner: किसने क्या बदला उसका रिकॉर्ड। पुराने आवंटन इतिहास में सुरक्षित रहते हैं।']};return x[key]?at(x[key][0],x[key][1],fallback):fallback}
 
-function showLoginChooser(){authShell(at('PAW Login','PAW Login','PAW Login'),'<div style="max-width:860px;margin:0 auto;padding:8px"><div style="text-align:center;margin-bottom:24px"><span style="display:inline-block;padding:6px 12px;border-radius:999px;background:#eff6ff;color:#1d4ed8;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase">Role-Based Access</span><h2 style="margin:10px 0 4px;font-size:26px">Select Your Login Portal</h2><p style="margin:0;color:#64748b">Choose your designated role below to access your workspace</p></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px"><section style="background:#fff;border:1px solid #dbe4f0;border-radius:16px;padding:20px;box-shadow:0 8px 20px rgba(15,23,42,.06)"><div style="width:44px;height:44px;border-radius:12px;background:#dbeafe;color:#2563eb;display:flex;align-items:center;justify-content:center;font-size:22px">☎</div><h3 style="margin:14px 0 6px;font-size:18px">ICL Member Login</h3><p style="color:#64748b;font-size:14px;min-height:40px">Open your assigned calling sheet and manage daily follow-ups.</p><a style="display:inline-block;margin-top:12px;padding:10px 14px;border-radius:10px;background:#2563eb;color:#fff;text-decoration:none;font-weight:700" href="/member-login?role=member&batch=main">ICL Member Login →</a></section><section style="background:#fff;border:1px solid #dbe4f0;border-radius:16px;padding:20px;box-shadow:0 8px 20px rgba(15,23,42,.06)"><div style="width:44px;height:44px;border-radius:12px;background:#cffafe;color:#0891b2;display:flex;align-items:center;justify-content:center;font-size:22px">♟</div><h3 style="margin:14px 0 6px;font-size:18px">ICL Head Login</h3><p style="color:#64748b;font-size:14px;min-height:40px">Open your ICL team overview and guide members.</p><a style="display:inline-block;margin-top:12px;padding:10px 14px;border-radius:10px;background:#0891b2;color:#fff;text-decoration:none;font-weight:700" href="/member-login?role=head&batch=main">ICL Head Login →</a></section><section style="background:#fff;border:1px solid #dbe4f0;border-radius:16px;padding:20px;box-shadow:0 8px 20px rgba(15,23,42,.06)"><div style="width:44px;height:44px;border-radius:12px;background:#ede9fe;color:#7c3aed;display:flex;align-items:center;justify-content:center;font-size:22px">▥</div><h3 style="margin:14px 0 6px;font-size:18px">Leader Login</h3><p style="color:#64748b;font-size:14px;min-height:40px">Open your Leader team reports and performance logs.</p><a style="display:inline-block;margin-top:12px;padding:10px 14px;border-radius:10px;background:#7c3aed;color:#fff;text-decoration:none;font-weight:700" href="/member-login?role=leader&batch=main">Leader Login →</a></section><section style="background:#fff;border:1px solid #dbe4f0;border-radius:16px;padding:20px;box-shadow:0 8px 20px rgba(15,23,42,.06)"><div style="width:44px;height:44px;border-radius:12px;background:#d1fae5;color:#059669;display:flex;align-items:center;justify-content:center;font-size:22px">◆</div><h3 style="margin:14px 0 6px;font-size:18px">Owner Login</h3><p style="color:#64748b;font-size:14px;min-height:40px">Open the Owner admin panel and system controls.</p><a style="display:inline-block;margin-top:12px;padding:10px 14px;border-radius:10px;background:#059669;color:#fff;text-decoration:none;font-weight:700" href="/owner-login">Owner Login →</a></section></div></div>')}
+function showLoginChooser(){
+ D=null;liveData=null;
+ const roles=[
+  ['member',at('ICL મેમ્બર લૉગિન','ICL मेंबर लॉगिन','ICL Member Login')],
+  ['head',at('ICL હેડ લૉગિન','ICL हेड लॉगिन','ICL Head Login')],
+  ['leader',at('લીડર લૉગિન','लीडर लॉगिन','Leader Login')],
+  ['owner',at('Owner લૉગિન','ओनर लॉगिन','Owner Login')]
+ ];
+ authShell('PAW Login',
+  '<div class="paw-glass-login" lang="'+lang+'">'+
+  '<div class="paw-glass-bar"><img src="/paw-team-hub-logo.png" alt="PAW Team Work">'+
+  '<img src="/coach-for-life-logo.png" alt="Coach For Life">'+
+  '<div class="paw-glass-actions"><select aria-label="'+at('ભાષા','भाषा','Language')+'" onchange="setLanguage(this.value)">'+
+  shellLanguages.map(language=>'<option value="'+language+'" '+(lang===language?'selected':'')+'>'+({en:'English',hi:'हिन्दी',gu:'ગુજરાતી',mr:'मराठी'}[language])+'</option>').join('')+
+  '</select><button type="button" onclick="refreshApp()">'+at('રિફ્રેશ','रिफ्रेश','Refresh')+'</button></div></div>'+
+  '<section class="paw-glass-panel" aria-labelledby="pawLoginHeading"><h1 id="pawLoginHeading">'+at('PAW લૉગિન','PAW लॉगिन','PAW Login')+'</h1>'+
+  '<form id="pawGlassForm"><label for="pawGlassRole">'+at('તમારી ભૂમિકા','अपनी भूमिका','Section / Role')+'</label>'+
+  '<select required id="pawGlassRole" name="role"><option value="" selected disabled>'+at('ભૂમિકા પસંદ કરો','भूमिका चुनें','Select your role')+'</option>'+
+  roles.map(([value,label])=>'<option value="'+value+'">'+label+'</option>').join('')+'</select>'+
+  '<label for="pawGlassEmail">'+at('ઈમેલ','ईमेल','Email')+'</label><input id="pawGlassEmail" name="email" type="email" autocomplete="username" maxlength="254" required>'+
+  '<label for="pawGlassPassword">'+at('પાસવર્ડ','पासवर्ड','Password')+'</label>'+
+  '<div class="paw-glass-password"><input id="pawGlassPassword" type="password" name="password" autocomplete="current-password" maxlength="128" required>'+
+  '<button type="button" aria-controls="pawGlassPassword" onclick="togglePasswordVisibility(\'pawGlassPassword\',this)">'+at('બતાવો','दिखाएँ','Show')+'</button></div>'+
+  '<p id="pawGlassError" role="alert"></p><button type="submit">'+at('લૉગિન કરો','लॉगिन करें','Sign in')+'</button></form></section></div>');
+ $('pawGlassForm').onsubmit=async event=>{
+  event.preventDefault();
+  const form=event.currentTarget;
+  const {role,email,password}=Object.fromEntries(new FormData(form));
+  const button=form.querySelector('button[type="submit"]'),message=$('pawGlassError');
+  button.disabled=true;message.textContent='';
+  try{
+   if(role==='owner'){
+    const error=await signInOwner({email,password});
+    if(error){message.textContent=error;return}
+   }else{
+    const {response,data}=await teamAuthFetch('/api/member-auth/login',{username:email,password,role});
+    if(!response.ok){message.textContent=data.error;return}
+    if(data.onboarding){
+     location.replace('/member-login'+(pawLoginDestination()==='/blessings'?'?return_to=%2Fblessings':''));
+     return;
+    }
+   }
+   try{localStorage.removeItem('paw-login-scope')}catch{}
+   location.replace(pawLoginDestination());
+  }catch{
+   message.textContent=at('લૉગિન થઈ શક્યું નથી. ફરી પ્રયત્ન કરો.','लॉगिन नहीं हो पाया। फिर कोशिश करें।','Could not sign in. Please try again.');
+  }finally{button.disabled=false}
+ };
+}
 async function openTeamLogin(){if(memberLoginScope()){showMemberLogin();return}if(await resumeTeamJoin())return;try{const r=await fetch('/api/member-auth/session'),x=await r.json();if(r.ok&&x.ok){location.replace(pawLoginDestination());return}}catch{}showLoginChooser()}
 ;
 
@@ -1060,6 +1108,15 @@ function showSheetNotAllotted(){D=null;authShell(at('હજી Sheet ફાળ�
 async function resumeTeamJoin(){try{const r=await fetch('/api/member-auth/join-status'),x=await r.json();if(!r.ok)return false;if(x.linked){location.replace(pawLoginDestination());return true}if(x.pending)showSheetNotAllotted();else showTeamJoinProfile(x.email);return true}catch{return false}}
 async function checkAssignedSheet(){if(!await resumeTeamJoin())showMemberLogin()}
 
+async function signInOwner(credentials){
+ const response=await fetch('/api/owner-auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(credentials)});
+ const result=await response.json();
+ if(!response.ok)return result.error||'Could not sign in. Please try again.';
+ if(!result.ok)throw Error('Owner sign-in was not confirmed');
+ const logout=await fetch('/api/member-auth/logout',{method:'POST'});
+ if(!logout.ok)throw Error('Unable to clear the staff session');
+ return '';
+}
 function showOwnerLogin(){
  authShell('Owner Login','<button class="ghost" type="button" style="display:block;margin:0 0 14px auto" onclick="location.assign(\'/member-login\')">← '+at('પાછા Login options પર','Login options पर वापस','Back to login options')+'</button><form id="ownerLoginForm"><label>Email<input type="email" name="email" autocomplete="username" required maxlength="254"></label>'+ 
   '<label>'+at('પાસવર્ડ','पासवर्ड','Password')+'<input id="ownerSignInPassword" type="password" name="password" autocomplete="current-password" required maxlength="128"><button class="ghost password-eye" type="button" aria-label="Show password" aria-controls="ownerSignInPassword" onclick="togglePasswordVisibility(\'ownerSignInPassword\',this)">👁</button></label>'+
@@ -1070,14 +1127,9 @@ function showOwnerLogin(){
   const form=event.currentTarget,fields=new FormData(form),button=form.querySelector('button[type="submit"]'),message=$('ownerLoginError');
   button.disabled=true;message.textContent='';
   try{
-   const response=await fetch('/api/owner-auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(fields))});
-   const result=await response.json();
-   if(!response.ok){message.textContent=result.error;return}
-   if(result.ok){
-    const logout=await fetch('/api/member-auth/logout',{method:'POST'});
-    if(!logout.ok)throw Error('Unable to clear the staff session');
-    location.replace(pawLoginDestination());
-   }
+   const error=await signInOwner(Object.fromEntries(fields));
+   if(error){message.textContent=error;return}
+   location.replace(pawLoginDestination());
   }catch{message.textContent='Could not sign in. Please try again.'}finally{button.disabled=false}
  };
 }

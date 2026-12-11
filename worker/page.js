@@ -341,6 +341,43 @@ main:has(#app > .auth-card) #app { flex: 1; display: grid; place-items: center; 
 #app > .auth-card:has(#participantAnswerForm) { width: min(100%, 760px); }
 .auth-card > h2 { text-align: center; }
 .auth-card :is(input:not([type=radio],[type=checkbox]), select, textarea) { width: 100%; }
+body:has(.paw-glass-login) {
+ background: radial-gradient(ellipse at 16% 20%, #1e3a8acc, transparent 48%),
+             radial-gradient(ellipse at 88% 26%, #0d948888, transparent 50%), #0b162c;
+ color: #f8fafc;
+}
+body:has(.paw-glass-login) aside[aria-label="PAW team"],
+main:has(.paw-glass-login) > :is(header,.shortcut-guide,#teams),
+#app > .auth-card:has(.paw-glass-login) > h2 { display: none; }
+main:has(.paw-glass-login) { margin-inline: auto; padding-block: 0; }
+main:has(.paw-glass-login) #app { display: flex; padding-block: 0; }
+main:has(.paw-glass-login) > footer { color: #d5dfef; }
+#app > .auth-card:has(.paw-glass-login) {
+ width: 100%; display: flex; padding: 0; border: 0; background: transparent; box-shadow: none;
+}
+.paw-glass-login { width: 100%; display: flex; flex-direction: column; }
+.paw-glass-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding-block: 20px; }
+.paw-glass-bar img { width: clamp(100px, 15vw, 155px); height: auto; padding: 6px; border-radius: 10px; background: #fff; }
+.paw-glass-actions { display: flex; gap: 8px; align-items: center; }
+.paw-glass-panel {
+ width: min(100%, 440px); margin: auto; padding: clamp(20px, 5vw, 34px);
+ border: 1px solid #ffffff40; border-radius: 24px; backdrop-filter: blur(22px);
+ background: linear-gradient(145deg, #ffffff24, #ffffff0d); box-shadow: 0 20px 55px #02061780;
+}
+.paw-glass-panel h1 { color: #fff; text-align: center; margin: 0 0 20px; font-size: clamp(1.7rem, 5vw, 2.2rem); }
+.paw-glass-panel label { color: #d3f6fa; font-size: .875rem; font-weight: 700; margin: 14px 0 5px; }
+.paw-glass-login :is(input,select,button) {
+ color-scheme: dark; color: #f8fafc; background: #10223a; border: 1px solid #ffffff48;
+ border-radius: 12px; margin: 0; min-height: 44px; font-size: 1rem;
+}
+.paw-glass-login :is(input,select,button):focus-visible { outline: 2px solid #67e8f9; outline-offset: 2px; }
+.paw-glass-password { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; }
+.paw-glass-panel [role="alert"] { color: #ffe0dd; margin: 10px 0; }
+.paw-glass-panel [role="alert"]:empty { display: none; }
+.paw-glass-panel button[type="submit"] {
+ width: 100%; margin-top: 18px; border-radius: 999px;
+ background: linear-gradient(95deg, #174dc6, #075d9e, #087569); box-shadow: 0 8px 24px #14b8a645;
+}
 /* Rich PAW palette: colourful accents while keeping all important text dark and readable. */
 :root {
   --ink: #172033;
