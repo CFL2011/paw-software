@@ -176,6 +176,16 @@ if(url.pathname==='/api/blessings'){
  const current=ownerAuthorized?s:currentId==='main'?root:root.batches?.[currentId];
  const campaign=!current?.archivedAt&&current?.blessings?.url?current:null;
  const account=memberSession?.id?'member:'+memberSession.id:ownerAuthorized?'owner:'+(email||uid):'staff:'+uid;
+ // Staff receive one stable personal profile per batch automatically. The
+ // same approved account can therefore use its referral link without creating
+ // a new profile every time the Owner opens a new batch.
+ if(req.method==='GET'&&campaign&&['member','leader'].includes(u.role)&&!campaign.blessings.profiles.some(profile=>profile.account===account)&&u.phone){
+  try{
+   personalBlessing(campaign,account,{name:u.name,phone:u.phone},message=>{throw Object.assign(new Error(message),{status:400})});
+   const saved=await env.DB.prepare('UPDATE app_state SET value=?, revision=revision+1 WHERE id=? AND revision=?').bind(JSON.stringify(root),'main',row.revision).run();
+   if(saved.meta.changes)row.revision++;
+  }catch{}
+ }
  const profileResponse=()=>{
   const data=campaign?.blessings;
   const profiles=data?blessingStandings(data):[];
@@ -189,7 +199,7 @@ if(url.pathname==='/api/blessings'){
   const name=campaign?.batchName||'PAW 29';
   const link=profile?new URL(blessingReferralPath(currentId,profile),url).href:'';
   return {current:campaign?{id:currentId,name,url:data.url}:null,leaderboard:ranked,personal:profile?{
-   link,message:blessingInvite(campaign,link),congratulations:blessingCongratulations(data,profile,link),points:profile.points,count:profile.count,
+   link,message:blessingInvite(campaign,link),congratulations:blessingCongratulations(data,profile,link),points:profile.points,count:profile.count,referrals:data.registrations.filter(entry=>entry.ref===profile.id).map(entry=>entry.registrant).filter(Boolean),
    rank:profile.points?standings.findIndex(p=>p.points===profile.points)+1:null
   }:null};
  };
