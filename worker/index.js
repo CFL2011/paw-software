@@ -210,7 +210,7 @@ if(url.pathname==='/api/blessings'){
  }
  return json({...profileResponse(),revision:row.revision+(profileCreated?1:0)});
 }
-// Head is an operational administrator; owner-account/security actions remain owner-only.
+if(u.role==='head'&&req.method!=='GET')return json({error:'ICL Head access is read-only.'},403);
 if(url.pathname==='/api/events/refresh'){if(req.method!=='POST')return json({error:'Method not allowed'},405);if(!['owner','head'].includes(u.role))return json({error:'Owner / ICL Head only'},403);const cache=await refreshCflCache(env);return json({ok:true,events:cflEventBoard(cache,root.announcementPlans||{})})}
 if(req.method==='GET'&&u.role==='owner'&&uid===root.owner&&((batchId==='main'&&importScreenshotRoster(s))||defaultNamesChanged)){
  await env.DB.prepare('UPDATE app_state SET value=?, revision=revision+1 WHERE id=? AND revision=?').bind(JSON.stringify(root),'main',row.revision).run();
