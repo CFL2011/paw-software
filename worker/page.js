@@ -431,16 +431,37 @@ main:has(#app > .auth-card) #app { flex: 1; display: grid; place-items: center; 
 .master-records-panel .toolbar { flex-wrap: wrap; }
 .master-records-panel .toolbar input { min-width: min(100%, 200px); }
 .master-records-panel .toolbar select { max-width: 100%; }
-.allocation-command-bar .batch-toolbar { display: contents; }
-.allocation-command-bar .batch-toolbar label { grid-column: 1; grid-row: 1; justify-self: start; }
-.allocation-command-bar .owner-phase-switch { grid-column: 2; grid-row: 1; }
-.allocation-command-bar .batch-actions {
- grid-column: 3; grid-row: 1; display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 5px; margin: 0;
+.owner-command-bar.allocation-command-bar {
+ display: flex; justify-content: center; padding: 0; border: 0; background: transparent;
 }
-#teams .allocation-command-bar .batch-actions button {
- margin: 0; padding: 7px 12px; min-height: 38px; border-radius: 9px; font-size: .875rem;
- color: #1e293b; background: #fff; border: 1px solid #d9e2ed;
+#allocationHeaderBatch:empty, #allocationSidebarOwner { display: none; }
+body:has(.allocation-command-bar) main > header > div:first-child {
+ display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px;
 }
+body:has(.allocation-command-bar) main > header { padding: 16px 18px; gap: 14px; }
+body:has(.allocation-command-bar) aside { background: linear-gradient(150deg,#0e172a,#131f38); }
+body:has(.allocation-command-bar) aside .brand::before { background-image: url('/paw-login-logo.webp'); }
+body:has(.allocation-command-bar) #allocationSidebarOwner {
+ display: grid; gap: 2px; margin-top: 8px; padding: 8px 10px;
+ border: 1px solid #40516f; border-radius: 10px; background: #20304d; color: #fff;
+}
+#allocationSidebarOwner small { color: #c7d7ef; }
+#allocationHeaderBatch label {
+ display: flex; align-items: center; gap: 6px; margin: 0; padding-inline: 9px;
+ border: 1px solid #dcd7ee; border-radius: 10px; background: #f7f5fc; font-weight: 650;
+}
+#allocationHeaderBatch select { width: auto; max-width: 170px; margin: 0; padding: 6px 8px; border: 0; background: transparent; }
+.allocation-batch-menu { position: relative; text-align: left; }
+.allocation-batch-menu summary {
+ display: list-item; padding: 9px 12px; cursor: pointer; border: 1px solid #cbd5e1;
+ border-radius: 9px; background: #fff; color: #203551; font-weight: 700; white-space: nowrap;
+}
+.allocation-batch-menu-items {
+ position: absolute; z-index: 5; inset-inline-end: 0; top: calc(100% + 6px); display: grid; gap: 4px;
+ width: max-content; min-width: 170px; padding: 6px; border-radius: 10px;
+ border: 1px solid #dbe5ef; background: #fff; box-shadow: 0 9px 26px #0f172a26;
+}
+.allocation-batch-menu-items button { text-align: start; }
 #teams .allocation-command-bar .owner-phase-switch button.active,
 .allocation-access-strip .data-actions button:not(.ghost) {
  color: #fff; background: linear-gradient(135deg, #4f46c4, #7645c8);
@@ -448,28 +469,27 @@ main:has(#app > .auth-card) #app { flex: 1; display: grid; place-items: center; 
 }
 .allocation-access-strip {
  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
- gap: 10px; padding: 12px; margin-bottom: 14px; border: 1px solid #dbe5ef;
+ gap: 14px 20px; padding: 14px 16px; margin-bottom: 20px; border: 1px solid #dbe5ef;
  border-radius: 12px; background: #fff;
 }
 .allocation-access-strip :is(.phase-access,.data-actions) { margin: 0; padding: 0; border: 0; box-shadow: none; background: none; align-items: center; }
 .allocation-access-strip .data-actions p { margin: 4px 0 0; }
-.allocation-workspace { display: grid; grid-template-columns: minmax(260px, 360px) minmax(0, 1fr); gap: 16px; align-items: start; margin-bottom: 16px; }
+.allocation-workspace { display: grid; grid-template-columns: minmax(280px, 360px) minmax(0, 1fr); gap: 20px; align-items: start; margin-bottom: 20px; }
 .allocation-workspace :is(.allocation-roster,.allocation-participants) { min-width: 0; }
-.allocation-roster .saved-team summary { background: #f0f5fb; border-radius: 8px; padding: 8px 10px; }
+.allocation-workspace :is(#savedTeamBoard,.allocation-participants) { padding: clamp(16px, 2vw, 24px); background: #fff; }
+.allocation-roster .saved-team summary { background: #f7f9fd; border-radius: 9px; padding: 12px; }
+.allocation-roster .saved-team + .saved-team { margin-top: 8px; }
+.allocation-leader-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 5px; color: #44546a; font-size: .875rem; }
+.allocation-head-row { padding: 10px; background: #f5f8fc; border-radius: 10px; }
+.allocation-head-heading button { color: #4b39a4; background: transparent; border-color: transparent; }
+.allocation-incharge { padding-top: 12px; border-top: 1px solid #dbe5ef; margin-bottom: 0; }
 .allocation-participants .toolbar { flex-wrap: wrap; }
 .allocation-participants .toolbar input { min-width: min(100%, 180px); }
 .allocation-participants thead th { background: #eff5fc; color: #172033; }
 .allocation-participants tbody tr:nth-child(even) { background: #f8fbff; }
-@media (max-width: 1200px) {
- .allocation-command-bar .owner-phase-switch { grid-column: 1 / -1; grid-row: 2; }
- .allocation-command-bar .batch-actions { grid-column: 2; }
-}
+.allocation-participants :is(th,td) { padding: 12px 10px; }
 @media (max-width: 1000px) {
  .allocation-workspace { grid-template-columns: minmax(0, 1fr); }
-}
-@media (max-width: 600px) {
- .allocation-command-bar .owner-phase-switch { grid-column: 1; }
- .allocation-command-bar .batch-actions { grid-column: 1; grid-row: 3; justify-content: flex-start; }
 }
 body:has(.owner-command-bar) main > header {
  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
@@ -670,7 +690,7 @@ dialog { background:linear-gradient(145deg,#fff,#f8fbff); border:1px solid #bfdb
   main > header .header-actions { justify-self: center; align-items: center; }
   main > header .header-actions .identity { text-align: center; }
 }
-</style><aside aria-label="PAW team"><div class="app-navigation"><div class="brand"><strong>PAW</strong> team</div><button type="button" class="nav-toggle" id="navToggle" aria-controls="nav" aria-expanded="false">Menu</button></div><div id="navigationLanguage"></div><div class="mobile-owner-nav" id="mobileOwnerNav" role="navigation" aria-label="Owner shortcuts"></div><nav class="nav is-collapsed" id="nav" aria-label="Main navigation"></nav><div class="asidefoot">Coach For Life</div></aside><div class="blessings-app-bar"><span class="blessings-app-brand">PAW Blessings</span><a href="/">Open PAW Team</a></div><main><header><div><div class="mobilebrand">PAW team</div><img class="page-cfl-logo" src="/coach-for-life-logo.png" alt="Coach For Life" width="512" height="140"><h1 id="title">કામનો સારાંશ</h1></div><div class="header-actions"><button type="button" class="ghost global-refresh" id="globalRefresh" onclick="refreshApp()" title="Reload and show the latest changes">↻ Refresh</button><div class="identity" id="identity">જોડાઈ રહ્યું છે…</div></div></header><details class="card shortcut-guide" id="home-shortcut" hidden><summary id="home-shortcut-title"></summary><p id="home-shortcut-steps"></p><div class="shortcut-guide-controls"><button id="home-shortcut-add" type="button" hidden></button><button class="ghost" id="home-shortcut-close" type="button"></button></div></details><div id="controls"></div><div id="teams" class="teams"></div><div id="app"><div class="card">ડેટા લોડ થઈ રહ્યો છે…</div></div><footer>PAW Team Hub · બધા સમય Asia/Kolkata પ્રમાણે · ફક્ત સોંપાયેલું કામ જ દેખાશે</footer></main><dialog id="modal"></dialog><div id="toast" role="status"></div><script src="/charts.js"></script><script>const navToggle = document.getElementById('navToggle');
+</style><aside aria-label="PAW team"><div class="app-navigation"><div class="brand"><strong>PAW</strong> team</div><button type="button" class="nav-toggle" id="navToggle" aria-controls="nav" aria-expanded="false">Menu</button></div><div id="navigationLanguage"></div><div class="mobile-owner-nav" id="mobileOwnerNav" role="navigation" aria-label="Owner shortcuts"></div><nav class="nav is-collapsed" id="nav" aria-label="Main navigation"></nav><div class="asidefoot">Coach For Life<div id="allocationSidebarOwner"></div></div></aside><div class="blessings-app-bar"><span class="blessings-app-brand">PAW Blessings</span><a href="/">Open PAW Team</a></div><main><header><div><div class="mobilebrand">PAW team</div><img class="page-cfl-logo" src="/coach-for-life-logo.png" alt="Coach For Life" width="512" height="140"><h1 id="title">કામનો સારાંશ</h1><div id="allocationHeaderBatch"></div></div><div class="header-actions"><button type="button" class="ghost global-refresh" id="globalRefresh" onclick="refreshApp()" title="Reload and show the latest changes">↻ Refresh</button><div class="identity" id="identity">જોડાઈ રહ્યું છે…</div></div></header><details class="card shortcut-guide" id="home-shortcut" hidden><summary id="home-shortcut-title"></summary><p id="home-shortcut-steps"></p><div class="shortcut-guide-controls"><button id="home-shortcut-add" type="button" hidden></button><button class="ghost" id="home-shortcut-close" type="button"></button></div></details><div id="controls"></div><div id="teams" class="teams"></div><div id="app"><div class="card">ડેટા લોડ થઈ રહ્યો છે…</div></div><footer>PAW Team Hub · બધા સમય Asia/Kolkata પ્રમાણે · ફક્ત સોંપાયેલું કામ જ દેખાશે</footer></main><dialog id="modal"></dialog><div id="toast" role="status"></div><script src="/charts.js"></script><script>const navToggle = document.getElementById('navToggle');
 if (navToggle?.addEventListener) {
   const setNavigation = open => {
     document.getElementById('nav').classList.toggle('is-collapsed', !open);
@@ -713,7 +733,7 @@ function go(v){view=D?.me.role==='member'&&v!=='blessings'?'desk':v;query='';sta
  if(cflRecipient())nav.push(['events',at('આગામી PAW અને Reminders','अगला PAW और Reminders','Next PAW & reminders')]);
  if(!isMember)nav.push(['guide',tr('મદદ / દરેક Button')]);
  if(isOwner)nav.push(['owners',at('Owner ઍક્સેસ','Owner एक्सेस','Owner access')],['history',tr('◷  ફેરફારનો ઇતિહાસ')]);
- $('nav').innerHTML=nav.map(([v,n])=>'<button class="'+(v===view?'active':'')+'" '+(v==='blessings'?'data-blessings ':'')+(owner()&&Object.hasOwn(mobileOwnerPages,v)?'data-mobile-priority ':'')+'onclick="go(\''+v+'\')">'+n+'<small>'+navPurpose(v)+'</small></button>').join('');$('title').textContent=nav.find(n=>n[0]===view)?.[1].replace(/^[^A-Za-z\u0900-\u0aff]+/,'')||'PAW';$('identity').innerHTML='<b>'+esc(D.me.name)+'</b><br><span class="muted">'+role[D.me.role]+'</span> · '+(D.localMode?'<span>'+['લોકલ આવૃત્તિ','स्थानीय संस्करण','Local edition'][{gu:0,hi:1,en:2}[lang]]+'</span>':D.auth?.kind==='member-password'?'<a href="#" onclick="logoutMember();return false">Logout</a>':D.auth?.kind==='owner-password'?'<a href="#" onclick="logoutOwner();return false">Logout</a>':'<a target="_top" href="/signout-with-chatgpt?return_to=%2F">Logout</a>');if(isOwnerOverview()){ $('title').textContent=at('PAW Owner Dashboard','PAW Owner Dashboard','PAW Team Hub Pro · Owner Dashboard'); $('identity').innerHTML='<button type="button" class="ghost owner-reminder-button" onclick="go(\'events\')">'+at('રિમાઇન્ડર','रिमाइंडर','Reminders')+'</button><span class="owner-profile">'+$('identity').innerHTML+'</span>'; }if((view==='masterData'||view==='contacts')&&owner()&&!previewRole){$('title').textContent=view==='contacts'?at('Data Allocation અને ટીમ','Data Allocation और टीम','Data Allocation & Team Hub'):at('Master Data અને Pool','Master Data और Pool','Master Data & Pool Hub');$('identity').innerHTML='<button type="button" class="ghost" onclick="previewChooser()">'+at('રોલનું પ્રીવ્યૂ','भूमिका का प्रीव्यू','Preview Roles')+'</button>'+(view==='contacts'?'<button type="button" class="ghost owner-reminder-button" onclick="go(\'events\')">'+at('રિમાઇન્ડર','रिमाइंडर','Reminders')+'</button>':'')+'<span class="owner-profile">'+$('identity').innerHTML+'</span>'}const hideTeamTabs=['blessings','owners','events'].includes(view);$('teams').hidden=hideTeamTabs;$('teams').innerHTML=(hideTeamTabs?'':D.me.role==='member'?memberPhaseTabs():accessTeams().map(t=>'<button class="'+(t===team?'active':'')+'" onclick="switchTeam(\''+t+'\')">'+tn(t)+((view!=='masterData'&&D.teamLocks?.[t])?' 🔒':'')+'</button>').join(''));if(!accessTeams().length&&!hideTeamTabs){
+ $('nav').innerHTML=nav.map(([v,n])=>'<button class="'+(v===view?'active':'')+'" '+(v==='blessings'?'data-blessings ':'')+(owner()&&Object.hasOwn(mobileOwnerPages,v)?'data-mobile-priority ':'')+'onclick="go(\''+v+'\')">'+n+'<small>'+navPurpose(v)+'</small></button>').join('');$('title').textContent=nav.find(n=>n[0]===view)?.[1].replace(/^[^A-Za-z\u0900-\u0aff]+/,'')||'PAW';$('identity').innerHTML='<b>'+esc(D.me.name)+'</b><br><span class="muted">'+role[D.me.role]+'</span> · '+(D.localMode?'<span>'+['લોકલ આવૃત્તિ','स्थानीय संस्करण','Local edition'][{gu:0,hi:1,en:2}[lang]]+'</span>':D.auth?.kind==='member-password'?'<a href="#" onclick="logoutMember();return false">Logout</a>':D.auth?.kind==='owner-password'?'<a href="#" onclick="logoutOwner();return false">Logout</a>':'<a target="_top" href="/signout-with-chatgpt?return_to=%2F">Logout</a>');if(isOwnerOverview()){ $('title').textContent=at('PAW Owner Dashboard','PAW Owner Dashboard','PAW Team Hub Pro · Owner Dashboard'); $('identity').innerHTML='<button type="button" class="ghost owner-reminder-button" onclick="go(\'events\')">'+at('રિમાઇન્ડર','रिमाइंडर','Reminders')+'</button><span class="owner-profile">'+$('identity').innerHTML+'</span>'; }renderAllocationHeader();if(view==='masterData'&&owner()&&!previewRole){$('title').textContent=at('Master Data અને Pool','Master Data और Pool','Master Data & Pool Hub');$('identity').innerHTML='<button type="button" class="ghost" onclick="previewChooser()">'+at('રોલનું પ્રીવ્યૂ','भूमिका का प्रीव्यू','Preview Roles')+'</button>'+'<span class="owner-profile">'+$('identity').innerHTML+'</span>'}const hideTeamTabs=['blessings','owners','events'].includes(view);$('teams').hidden=hideTeamTabs;$('teams').innerHTML=(hideTeamTabs?'':D.me.role==='member'?memberPhaseTabs():accessTeams().map(t=>'<button class="'+(t===team?'active':'')+'" onclick="switchTeam(\''+t+'\')">'+tn(t)+((view!=='masterData'&&D.teamLocks?.[t])?' 🔒':'')+'</button>').join(''));if(!accessTeams().length&&!hideTeamTabs){
  if(D.me.role==='head'){
   $('title').textContent=at('કામનો સારાંશ','काम का सारांश','Overview');
   $('app').innerHTML='<section class="card"><h2>'+at('હાલ કોઈ Calling Team ખુલ્લી નથી','अभी कोई Calling Team खुली नहीं है','No calling team is open')+'</h2><p>'+at('Owner Mission અથવા During ખોલશે ત્યારે અહીં ટીમ અને તેની પ્રગતિ દેખાશે.','Owner Mission या During खोलेंगे तो यहां टीम और उसकी प्रगति दिखेगी।','The team and its progress appear here when the Owner opens Mission or During.')+'</p></section>';
@@ -1051,11 +1071,24 @@ function contacts(){
   }
   const tabs=accessTeams().map(phase=>'<button type="button" class="'+(phase===team?'active':'')+
    '" aria-pressed="'+(phase===team)+'" onclick="switchTeam(\''+phase+'\')">'+tn(phase)+(D.teamLocks?.[phase]?' 🔒':'')+'</button>').join('');
-  $('teams').innerHTML='<div class="owner-command-bar allocation-command-bar">'+batchToolbar()+
+  $('teams').innerHTML='<div class="owner-command-bar allocation-command-bar">'+
    '<div class="owner-phase-switch" role="group" aria-label="Calling team">'+tabs+'</div></div>';
   $('app').innerHTML='<div class="allocation-access-strip">'+callingDataLockPanel()+callingDataActions(false)+'</div>'+
    '<div class="allocation-workspace"><div class="allocation-roster">'+teamCreationButton()+savedTeamBoard()+'</div>'+
    allocationParticipantsPanel()+'</div>'+allocationLedgerPanel();
+}
+function renderAllocationHeader(){
+ const batch=$('allocationHeaderBatch'), profile=$('allocationSidebarOwner');
+ const active=view==='contacts'&&owner()&&!previewRole;
+ batch.innerHTML=active?batchToolbar('selector'):'';
+ profile.innerHTML=active?'<b>'+esc(D.me.name)+'</b><small>'+at('Owner Workspace','Owner Workspace','Owner workspace')+'</small>':'';
+ if(!active)return;
+ $('title').textContent=at('Data Allocation અને ટીમ','Data Allocation और टीम','Data Allocation & Team Hub');
+ $('identity').innerHTML='<button type="button" class="ghost" onclick="previewChooser()">'+at('રોલનું પ્રીવ્યૂ','भूमिका का प्रीव्यू','Preview Roles')+'</button>'+
+  '<button type="button" class="ghost" onclick="go(\'events\')">'+at('રિમાઇન્ડર','रिमाइंडर','Reminders')+'</button>'+
+  '<details class="allocation-batch-menu" onclick="if(event.target.closest(\'button\'))this.open=false"><summary>'+at('Batch અને Links','Batch और Links','Batch &amp; Links')+'</summary>'+
+  '<div class="allocation-batch-menu-items">'+batchToolbar('actions')+'</div></details>'+
+  '<span class="owner-profile">'+$('identity').innerHTML+'</span>';
 }
 let interactiveCallingTrial=false;
 function isInteractiveCallingTrial(){return (interactiveCallingTrial||assignedMemberTrial)&&previewRole==='member'&&D?.me.role==='member'}
@@ -1163,7 +1196,7 @@ function nextCallLabel(value){
 }
 function memberCallTable(rows){if(!rows.length)return '<div class="empty">'+at('આ પસંદગીમાં તમારા Participants નથી.','इस चयन में आपके Participants नहीं हैं।','No assigned participants match your filters.')+'</div>';return '<div class="tablewrap"><table role="table"><thead role="rowgroup"><tr role="row">'+(ownerDeskActions()?'<th role="columnheader">'+at('પસંદ કરો','चुनें','Select')+'</th>':'')+'<th role="columnheader">Sr. No.</th><th role="columnheader">Full Name</th><th role="columnheader">Mobile No.</th><th role="columnheader">Call Remark</th>'+(team==='mission'?'<th role="columnheader">After Call Remark</th><th role="columnheader">Registration Remark</th>':'')+'<th role="columnheader">Remark</th><th role="columnheader">Call</th></tr></thead><tbody role="rowgroup">'+rows.map((c,i)=>'<tr role="row" data-call-participant="'+esc(c.id)+'">'+(ownerDeskActions()?'<td role="cell"><input type="checkbox" aria-label="'+esc(c.name)+'" '+(deskSelected.has(c.id)?'checked ':'')+'onchange="selectDeskContact(\''+encodeURIComponent(c.id).replace(/'/g,'%27')+'\',this.checked)"></td>':'')+'<td role="cell" class="desk-row-number">'+(i+1)+'</td><td role="cell" class="name">'+esc(lang==='en'?c.name:c.originalName||c.name)+(team==='during'?'<div style="font-weight:normal;font-size:12px;margin-top:6px"><span class="pill tone-blue">'+participantKindLabel(c.kind)+'</span>'+(c.welcomeImportStatus?'<br>'+at('Welcome Call','Welcome Call','Welcome Call')+' · '+esc(c.welcomeImportStatus):'')+(c.whatsappJoinStatus?'<br>WhatsApp · '+esc(c.whatsappJoinStatus):'')+'<br>'+[1,2,3,4].map(n=>'A'+n+' '+assignmentBadge(c,n)).join('<br>')+'</div>'+(!previewRole&&!owner()&&D.me.role!=='head'?'<button class="ghost" onclick="participantTools(\''+esc(c.id)+'\')">Assignments</button>':''):'')+'</td><td role="cell" class="desk-phone">'+esc(c.phone||c.displayPhone||'—')+'</td><td role="cell" class="desk-status"><span class="pill tone-'+({'વાત થઈ':'green','ફરી કૉલ':'amber','જવાબ નથી':'rose','Registered':'green','રસ નથી':'slate'}[c.status]||'blue')+'">'+esc(tr(c.status))+'</span>'+nextCallLabel(c.next)+deskCallUpdateButton(c)+'</td>'+(team==='mission'?deskNoteCell('After Call Remark',c.afterCallRemark,150)+deskNoteCell('Registration Remark',c.registrationRemark,150):'')+deskNoteCell('Remark',c.notes||c.lastAttemptNote,180)+'<td role="cell" class="desk-dial"><button '+(D.me.role!=='member'||D.activeCall||(!c.phone&&!isInteractiveCallingTrial())?'disabled':'')+' onclick="startMemberCall(\''+c.id+'\')">'+(isInteractiveCallingTrial()?at('Demo Call','Demo Call','Demo call'):at('Call કરો','Call करें','Call'))+'</button></td></tr>').join('')+'</tbody></table></div>'}
 
-function contactTable(c){return c.length?tr('<div class="tablewrap"><table><thead><tr><th>Sr. No.</th><th>PARTICIPANT</th><th>ફોન</th><th>Country</th><th>MEMBER</th><th>Leader</th><th>Assigned (IST)</th><th>STATUS</th><th>કૉલ / ફરી ક્યારે</th>')+(team==='during'?'<th>WELCOME</th><th>A1 · A2 · A3 · A4</th>':'')+'<th></th></tr></thead><tbody>'+c.map((x,i)=>'<tr><td>'+(i+1)+'</td><td class="name">'+esc(x.name)+(team==='during'?'<br><span class="muted">'+(x.kind==='repeater'?'Repeater':x.kind==='first'?'First-time':'Not provided')+'</span>':'')+'</td><td>'+esc(x.phone)+(D.me.role==='member'?' <button class="ghost" '+(D.activeCall?'disabled':'')+' onclick="startMemberCall(\''+x.id+'\')">☎ '+at('Call શરૂ','Call शुरू','Start call')+'</button>':'')+'</td><td>'+esc(x.country||'—')+'</td><td>'+esc(user(x.member))+'</td><td>'+esc(assignmentLeader(x.member))+'</td><td>'+esc(x.assignedAt?new Date(x.assignedAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}):'—')+'</td><td><span class="pill">'+esc(tr(x.status))+'</span></td><td>'+x.calls+' Calls<br><span class="muted">'+esc(x.next.replace('T',' '))+'</span></td>'+(team==='during'?'<td>'+(x.welcome?tr('✓ પૂર્ણ'):tr('બાકી'))+'</td><td>'+[1,2,3,4].map(n=>'<div style="margin:4px 0">A'+n+' '+assignmentBadge(x,n)+'</div>').join('')+'</td>':'')+'<td><button class="ghost" onclick="detail(\''+x.id+'\')">'+(D.me.role==='member'?'Update':tr('જુઓ'))+'</button></td></tr>').join('')+'</tbody></table></div>':tr('<div class="empty">આ પસંદગીમાં Participants મળ્યા નથી.</div>')}
+function contactTable(c){return c.length?tr('<div class="tablewrap"><table><thead><tr><th>Sr. No.</th><th>PARTICIPANT</th><th>ફોન</th><th>Country</th><th>MEMBER</th><th>Leader</th><th>Assigned (IST)</th><th>STATUS</th><th>કૉલ / ફરી ક્યારે</th>')+(team==='during'?'<th>WELCOME</th><th>A1 · A2 · A3 · A4</th>':'')+'<th>'+at('ઍક્શન','कार्रवाई','Action')+'</th></tr></thead><tbody>'+c.map((x,i)=>'<tr><td>'+(i+1)+'</td><td class="name">'+esc(x.name)+(team==='during'?'<br><span class="muted">'+(x.kind==='repeater'?'Repeater':x.kind==='first'?'First-time':'Not provided')+'</span>':'')+'</td><td>'+esc(x.phone)+(D.me.role==='member'?' <button class="ghost" '+(D.activeCall?'disabled':'')+' onclick="startMemberCall(\''+x.id+'\')">☎ '+at('Call શરૂ','Call शुरू','Start call')+'</button>':'')+'</td><td>'+esc(x.country||'—')+'</td><td>'+esc(user(x.member))+'</td><td>'+esc(assignmentLeader(x.member))+'</td><td>'+esc(x.assignedAt?new Date(x.assignedAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}):'—')+'</td><td><span class="pill'+(x.status==='બાકી'?' tone-blue':'')+'">'+esc(tr(x.status))+'</span></td><td>'+x.calls+' Calls<br><span class="muted">'+esc((x.next||'').replace('T',' '))+'</span></td>'+(team==='during'?'<td>'+(x.welcome?tr('✓ પૂર્ણ'):tr('બાકી'))+'</td><td>'+[1,2,3,4].map(n=>'<div style="margin:4px 0">A'+n+' '+assignmentBadge(x,n)+'</div>').join('')+'</td>':'')+'<td><button class="ghost" onclick="detail(\''+x.id+'\')">'+(D.me.role==='member'?'Update':tr('જુઓ'))+'</button></td></tr>').join('')+'</tbody></table></div>':tr('<div class="empty">આ પસંદગીમાં Participants મળ્યા નથી.</div>')}
 function modal(html){$('modal').innerHTML=tr('<button class="close" onclick="document.getElementById(\'modal\').close()" aria-label="બંધ કરો">×</button>')+html;$('modal').showModal()}
 let callFormSession='',callDraft={};
 async function startMemberCall(id,assignment=null,dial=true){if(D.me.role!=='member')return;if(D.activeCall){toast(at('પહેલા બાકી Callનું પરિણામ અને Remark સાચવો.','पहले बाकी Call का परिणाम और Remark सेव करें।','Save the current call outcome and remark first.'));resumePendingCall();return}const c=D.contacts.find(c=>c.id===id);if(!c)return;if(assignment&&assignmentIsDone(c,assignment)){toast(at('આ Assignment Done છે; Reminderની જરૂર નથી.','यह Assignment Done है; Reminder की जरूरत नहीं।','This assignment is Done; no reminder is needed.'));return}const ok=await save('callStart',{id,...(assignment?{assignment}:{})});if(ok&&dial&&!previewRole&&D.activeCall?.contactId===id&&c.phone)location.href='tel:'+(c.dialPhone||c.phone)}
@@ -1239,7 +1272,7 @@ function startOverviewExample(){
 
 let lastWelcomeReportState=null;if(typeof setInterval==='function')setInterval(()=>{if(!D||view!=='overview')return;const next=welcomeReportVisible(D.workshop);if(lastWelcomeReportState!==null&&next!==lastWelcomeReportState)render();lastWelcomeReportState=next},15000);
 function welcomeReportVisible(w,now=Date.now()){if(!w?.startsAt)return true;const ts=Date.parse(w.startsAt+'+05:30');return !Number.isFinite(ts)||now<ts}
-function batchToolbar(){if(!D)return '';if(D.me.role==='member'||view==='desk')return '';return '<div class="card batch-toolbar"><label>Batch <select '+(previewRole?'disabled':'')+' onchange="changeBatch(this.value)">'+(D.batches||[{id:'main',name:'PAW 29'}]).map(b=>'<option value="'+esc(b.id)+'" '+(b.id===(D.batchId||'main')?'selected':'')+'>'+esc(b.name)+'</option>').join('')+'</select></label>'+(owner()&&view==='contacts'?'<div class="batch-actions"><button type="button" onclick="showBatchLoginLinks()">'+at('ICL લૉગિન લિંક્સ','ICL लॉगिन लिंक','ICL login links')+'</button><button class="ghost" onclick="newBatchForm()">'+at('નવી બૅચ','नया बैच','New batch')+'</button><button class="ghost" onclick="manageBatchesForm()">'+at('બૅચ સંભાળો','बैच प्रबंधित करें','Manage batches')+'</button></div>':'')+'</div>'}
+function batchToolbar(part){if(!D)return '';if(D.me.role==='member'||view==='desk')return '';const selector='<label>Batch <select '+(previewRole?'disabled':'')+' onchange="changeBatch(this.value)">'+(D.batches||[{id:'main',name:'PAW 29'}]).map(b=>'<option value="'+esc(b.id)+'" '+(b.id===(D.batchId||'main')?'selected':'')+'>'+esc(b.name)+'</option>').join('')+'</select></label>';const actions=owner()&&view==='contacts'?'<button type="button" onclick="showBatchLoginLinks()">'+at('ICL લૉગિન લિંક્સ','ICL लॉगिन लिंक','ICL login links')+'</button><button class="ghost" onclick="newBatchForm()">'+at('નવી બૅચ','नया बैच','New batch')+'</button><button class="ghost" onclick="manageBatchesForm()">'+at('બૅચ સંભાળો','बैच प्रबंधित करें','Manage batches')+'</button>':'';if(part==='selector')return selector;if(part==='actions')return actions;return '<div class="card batch-toolbar">'+selector+(actions?'<div class="batch-actions">'+actions+'</div>':'')+'</div>'}
 async function changeBatch(id){if(previewRole||D?.me.role==='member'||view==='desk')return;if(D.activeCall){toast(at('પહેલાં Callની Remark સાચવો.','पहले Call की Remark Save करें।','Save the current call remark first.'));return}teamCreationBatch=null;activeBatch=id;overviewLeader='';overviewMember='';overviewPage=1;overviewResultPage=1;$('modal').close();await load()}
 function togglePasswordVisibility(fieldId,button){
  const field=$(fieldId),show=field.type==='password';
