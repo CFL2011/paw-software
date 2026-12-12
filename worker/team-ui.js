@@ -859,14 +859,17 @@ if(p.file.size>8*1024*1024){
 }delete p.file;await saveParticipantDraft()}const r=await fetch('/api/participant-submit',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+participantKey},body:JSON.stringify({assignment:participantAssignment,language:participantLanguage,requestReview,answers:participantAnswers,files:files.map(p=>p.remote.id),templateVersion:participantData.assignments.find(a=>a.id===participantAssignment).templateVersion})}),x=await r.json();if(!r.ok)throw Error(x.error);await draftDb('delete',participantCacheKey+':'+participantAssignment);participantSending=false;if(x.profileScore){const language=participantLanguage;const finished=participantData.assignments.find(a=>a.id===1);finished.done=true;finished.submission={profileScore:x.profileScore,language};showParticipantScore(x.profileScore,language);return}await participantPortal();if(x.reviewPending){toast('Photos sent for Owner review.');return}toast(at('Assignment Submit થયું · Done','Assignment Submit हुआ · Done','Assignment submitted · Done'))}catch(e){$('participantSaveMessage').textContent=(e.message||'Connection failed.')+' '+at('Draft સચવાયેલો છે. ફરી Submit કરો.','Draft सुरक्षित है। फिर Submit करें।','Your draft is retained. Please retry Submit.')}finally{participantSending=false;const form=$('participantAnswerForm');if(form){form.inert=false;renderParticipantSubmitState()}if(participantAssignment===1)button.disabled=false}}
 let callingDataGroup='india';
 function selectCallingGroup(group){callingDataGroup=group;masterPage=0;query='';statusFilter='';if(view==='masterData')masterData();else contacts()}
-function callingDataActions(upload){
-  if(!owner())return '';
-  return '<section class="card data-actions" aria-label="Calling data actions"><label>'+
+function callingRegionControl(){
+  return '<label>'+
     at('વિસ્તાર','क्षेत्र','Region')+'<span class="region-control">'+
     (callingDataGroup==='india'?'<span aria-hidden="true">IN</span>':'<span aria-hidden="true">INTL</span>')+
     '<select onchange="selectCallingGroup(this.value)">'+
     ['india','international'].map(region=>'<option value="'+region+'" '+(callingDataGroup===region?'selected':'')+'>'+ (region==='india'?'India':'International')+'</option>').join('')+
-    '</select></span></label>'+(upload?
+    '</select></span></label>';
+}
+function callingDataActions(upload){
+  if(!owner())return '';
+  return '<section class="card data-actions" aria-label="Calling data actions">'+callingRegionControl()+(upload?
       '<div><button '+(D.teamLocks?.[team]!==false?'disabled ':'')+'onclick="openCallingUpload()">'+at('ફાઇલ અપલોડ કરો','फ़ाइल अपलोड करें','Upload file')+'</button>'+
       (D.teamLocks?.[team]!==false?'<p class="small">'+at('અપલોડ પહેલાં આ ટીમ Unlock કરો.','अपलोड से पहले टीम अनलॉक करें।','Unlock this team to upload data.')+'</p>':'')+'</div>':
       '<div><button '+(D.teamLocks?.[team]!==false?'disabled ':'')+'onclick="'+(team==='mission'&&D.masterSummary?.total>0?'allocateMasterForm()':'allocate()')+'">'+at('ડેટા ફાળવો','डेटा आवंटित करें','Allocate data')+'</button>'+
