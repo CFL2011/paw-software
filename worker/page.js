@@ -379,6 +379,75 @@ main:has(#app > .auth-card) #app { flex: 1; display: grid; place-items: center; 
 @media (max-width: 760px) {
  .owner-progress-grid { grid-template-columns: minmax(0, 1fr); }
 }
+.owner-command-bar {
+ display: grid;
+ grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+ align-items: center;
+ gap: 12px;
+ width: 100%;
+ padding: 11px 12px;
+ background: #fff;
+ border: 1px solid #e2e8f0;
+ border-radius: 12px;
+}
+.owner-command-bar .batch-toolbar {
+ width: fit-content; box-shadow: none; margin: 0; padding: 0;
+ background: transparent; border: 0;
+}
+.owner-command-bar .batch-toolbar label { display: flex; align-items: center; gap: 7px; margin: 0; }
+.owner-command-bar .batch-toolbar select { width: auto; margin: 0; }
+.owner-phase-switch, .owner-command-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.owner-phase-switch { justify-content: center; border: 1px solid #d8e1ed; border-radius: 9px; padding: 3px; background: #f8fafc; }
+.owner-command-actions { justify-self: end; justify-content: end; }
+#teams .owner-phase-switch button, #teams .owner-command-actions button {
+ margin: 0; padding: 7px 10px; min-height: 38px; border-radius: 7px; font-size: .875rem;
+}
+#teams .owner-phase-switch button { color: #283b51; background: transparent; border-color: transparent; }
+#teams .owner-phase-switch button.active {
+ color: #30256f; background: linear-gradient(120deg, #ddf3ff, #ede8fd);
+ border-color: #c3bdef; box-shadow: none;
+}
+.owner-filter-bar {
+ display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center;
+ gap: 10px 16px; margin-bottom: 16px;
+}
+.owner-filter-bar .row { flex-wrap: wrap; gap: 8px; }
+.owner-filter-bar label { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+.owner-filter-bar select { width: auto; max-width: min(100%, 245px); margin: 0; }
+.owner-filter-bar .owner-smart-search { width: min(100%, 300px); margin: 0; }
+body:has(.owner-command-bar) main > header {
+ display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
+ margin-bottom: 12px; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff;
+}
+body:has(.owner-command-bar) main > header > div:first-child { text-align: start; }
+body:has(.owner-command-bar) main > header::after { display: none; }
+body:has(.owner-command-bar) main > header h1 { font-size: clamp(1.05rem, 2vw, 1.4rem); margin: 0; }
+body:has(.owner-command-bar) main > header .header-actions,
+body:has(.owner-command-bar) #identity { display: flex; flex-wrap: wrap; flex-direction: row; align-items: center; gap: 8px; }
+.owner-profile { padding-inline-start: 8px; border-inline-start: 1px solid #d8e1ed; text-align: start; }
+body:has(.owner-command-bar) aside .nav button:nth-child(n) { background: transparent; border-left-color: transparent; }
+body:has(.owner-command-bar) aside .nav button:nth-child(n):hover { background: #233552; }
+body:has(.owner-command-bar) aside .nav button:nth-child(n).active {
+ background: linear-gradient(120deg, #183853, #362c59); border-color: #9e8bd8; box-shadow: none;
+}
+@media (min-width: 761px) {
+ body:has(.owner-command-bar) .page-cfl-logo { display: none; }
+ body:has(.owner-command-bar) aside .app-navigation::after {
+  content: ''; display: block; min-height: 44px; width: 100%; margin-block: 8px;
+  border-radius: 6px; background: #fff url('/coach-for-life-logo.png') center / auto 80% no-repeat;
+ }
+}
+@media (max-width: 1200px) {
+ .owner-command-bar { grid-template-columns: 1fr 1fr; }
+ .owner-phase-switch { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (max-width: 600px) {
+ .owner-command-bar { grid-template-columns: minmax(0, 1fr); }
+ .owner-phase-switch { grid-column: auto; grid-row: auto; }
+ .owner-command-actions { justify-self: start; justify-content: start; }
+ .owner-filter-bar .row { flex-direction: column; width: 100%; }
+ .owner-filter-bar label { justify-content: space-between; white-space: normal; }
+}
 body:has(.paw-glass-login) {
  background: #d8eefb url('/paw-login-background.webp') center right / cover no-repeat fixed;
  color: #0b2638;
@@ -588,14 +657,14 @@ function go(v){view=D?.me.role==='member'&&v!=='blessings'?'desk':v;query='';sta
  if(cflRecipient())nav.push(['events',at('આગામી PAW અને Reminders','अगला PAW और Reminders','Next PAW & reminders')]);
  if(!isMember)nav.push(['guide',tr('મદદ / દરેક Button')]);
  if(isOwner)nav.push(['owners',at('Owner ઍક્સેસ','Owner एक्सेस','Owner access')],['history',tr('◷  ફેરફારનો ઇતિહાસ')]);
- $('nav').innerHTML=nav.map(([v,n])=>'<button class="'+(v===view?'active':'')+'" '+(v==='blessings'?'data-blessings ':'')+(owner()&&Object.hasOwn(mobileOwnerPages,v)?'data-mobile-priority ':'')+'onclick="go(\''+v+'\')">'+n+'<small>'+navPurpose(v)+'</small></button>').join('');$('title').textContent=nav.find(n=>n[0]===view)?.[1].replace(/^[^A-Za-z\u0900-\u0aff]+/,'')||'PAW';$('identity').innerHTML='<b>'+esc(D.me.name)+'</b><br><span class="muted">'+role[D.me.role]+'</span> · '+(D.localMode?'<span>'+['લોકલ આવૃત્તિ','स्थानीय संस्करण','Local edition'][{gu:0,hi:1,en:2}[lang]]+'</span>':D.auth?.kind==='member-password'?'<a href="#" onclick="logoutMember();return false">Logout</a>':D.auth?.kind==='owner-password'?'<a href="#" onclick="logoutOwner();return false">Logout</a>':'<a target="_top" href="/signout-with-chatgpt?return_to=%2F">Logout</a>');const hideTeamTabs=['blessings','owners','events'].includes(view);$('teams').hidden=hideTeamTabs;$('teams').innerHTML=(hideTeamTabs?'':D.me.role==='member'?memberPhaseTabs():accessTeams().map(t=>'<button class="'+(t===team?'active':'')+'" onclick="switchTeam(\''+t+'\')">'+tn(t)+((view!=='masterData'&&D.teamLocks?.[t])?' 🔒':'')+'</button>').join(''));if(!accessTeams().length&&!hideTeamTabs){
+ $('nav').innerHTML=nav.map(([v,n])=>'<button class="'+(v===view?'active':'')+'" '+(v==='blessings'?'data-blessings ':'')+(owner()&&Object.hasOwn(mobileOwnerPages,v)?'data-mobile-priority ':'')+'onclick="go(\''+v+'\')">'+n+'<small>'+navPurpose(v)+'</small></button>').join('');$('title').textContent=nav.find(n=>n[0]===view)?.[1].replace(/^[^A-Za-z\u0900-\u0aff]+/,'')||'PAW';$('identity').innerHTML='<b>'+esc(D.me.name)+'</b><br><span class="muted">'+role[D.me.role]+'</span> · '+(D.localMode?'<span>'+['લોકલ આવૃત્તિ','स्थानीय संस्करण','Local edition'][{gu:0,hi:1,en:2}[lang]]+'</span>':D.auth?.kind==='member-password'?'<a href="#" onclick="logoutMember();return false">Logout</a>':D.auth?.kind==='owner-password'?'<a href="#" onclick="logoutOwner();return false">Logout</a>':'<a target="_top" href="/signout-with-chatgpt?return_to=%2F">Logout</a>');if(isOwnerOverview()){ $('title').textContent=at('PAW Owner Dashboard','PAW Owner Dashboard','PAW Team Hub Pro · Owner Dashboard'); $('identity').innerHTML='<button type="button" class="ghost owner-reminder-button" onclick="go(\'events\')">'+at('રિમાઇન્ડર','रिमाइंडर','Reminders')+'</button><span class="owner-profile">'+$('identity').innerHTML+'</span>'; }const hideTeamTabs=['blessings','owners','events'].includes(view);$('teams').hidden=hideTeamTabs;$('teams').innerHTML=(hideTeamTabs?'':D.me.role==='member'?memberPhaseTabs():accessTeams().map(t=>'<button class="'+(t===team?'active':'')+'" onclick="switchTeam(\''+t+'\')">'+tn(t)+((view!=='masterData'&&D.teamLocks?.[t])?' 🔒':'')+'</button>').join(''));if(!accessTeams().length&&!hideTeamTabs){
  if(D.me.role==='head'){
   $('title').textContent=at('કામનો સારાંશ','काम का सारांश','Overview');
   $('app').innerHTML='<section class="card"><h2>'+at('હાલ કોઈ Calling Team ખુલ્લી નથી','अभी कोई Calling Team खुली नहीं है','No calling team is open')+'</h2><p>'+at('Owner Mission અથવા During ખોલશે ત્યારે અહીં ટીમ અને તેની પ્રગતિ દેખાશે.','Owner Mission या During खोलेंगे तो यहां टीम और उसकी प्रगति दिखेगी।','The team and its progress appear here when the Owner opens Mission or During.')+'</p></section>';
   return;
  }
  lockedScreen();return
-}if(!nav.some(n=>n[0]===view))view=D.me.role==='member'?'desk':'overview';({overview,events:eventsHome,masterData,contacts,desk:callingDesk,members:teamFlowHome,workshop:workshopManager,history,guide,access:accessSettings,owners:ownerAccessSettings,blessings:blessingsHome,assignmentSetup:participantAssignmentLanding})[view]();if(view==='overview')$('app').innerHTML=roleIntro()+$('app').innerHTML}
+}if(!nav.some(n=>n[0]===view))view=D.me.role==='member'?'desk':'overview';({overview,events:eventsHome,masterData,contacts,desk:callingDesk,members:teamFlowHome,workshop:workshopManager,history,guide,access:accessSettings,owners:ownerAccessSettings,blessings:blessingsHome,assignmentSetup:participantAssignmentLanding})[view]();if(view==='overview'&&!isOwnerOverview())$('app').innerHTML=roleIntro()+$('app').innerHTML}
 function showBlessingNotification(notification){
  const name=esc(notification.name);
  modal('<h2>'+name+' · Blessings WhatsApp message</h2><p>10 પોઇન્ટ ઉમેરાયા. નીચેનો હિન્દી મેસેજ referral link શેર કરનાર માટે છે.</p><label>Message<textarea id="blessing-notification" rows="10" readonly>'+esc(notification.message)+'</textarea></label><div class="toolbar">'+(notification.whatsapp?'<a href="'+esc(notification.whatsapp)+'" target="_blank" rel="noreferrer">Open '+name+'’s WhatsApp</a>':'<span>આ પ્રોફાઇલ માટે માન્ય WhatsApp નંબર ઉપલબ્ધ નથી.</span>')+'<button type="button" class="ghost" id="copy-blessing-notification">Copy message</button></div>');
@@ -751,18 +820,27 @@ function setOverviewFilter(key,value){if(key==='leader'||key==='member'){overvie
 function focusOverviewMember(id){overviewMember=id;overviewPending='all';overviewPage=1;overview();$('overviewPendingTable')?.scrollIntoView?.({behavior:'smooth',block:'start'})}
 function focusOverviewLeader(id){overviewLeader=id;overviewMember='';overviewPage=1;overview();$('overviewMemberTable')?.scrollIntoView?.({behavior:'smooth',block:'start'})}
 function pendingName(r){const labels={unassigned:['Member ફાળવવાના બાકી','Member आवंटन बाकी','Member not assigned'],uncalled:['પહેલો Call બાકી','पहला Call बाकी','First call pending'],callback:['ફરી Call કરવાનો','फिर Call करना है','Call back'],noanswer:['જવાબ મળ્યો નથી','जवाब नहीं मिला','No answer'],outcome:['Callનું પરિણામ બાકી','Call का परिणाम बाकी','Call outcome missing'],welcome:['Welcome Call બાકી','Welcome Call बाकी','Welcome call pending'],remark:['Callનું પરિણામ / Remark બાકી','Call का परिणाम / Remark बाकी','Call outcome / remark pending'],overdue:['નક્કી કરેલો Call મોડો','तय Call की तारीख बीती','Scheduled call overdue']};return /^a[1-4]$/.test(r)?'A'+r.slice(1)+' · '+at('Completion નોંધ બાકી','Completion दर्ज नहीं','Completion not recorded'):at(...(labels[r]||['','','']))}
+function updateOverviewSearch(input){
+ overviewSearch=input.value;
+ overviewPage=1;
+ $('app').querySelectorAll?.('[data-overview-search]').forEach(field=>{if(field!==input)field.value=overviewSearch});
+ renderOverviewPending();
+}
 function overview(){
  const allowed=accessTeams();if(!allowed.includes(overviewScope))overviewScope=allowed[0]||'mission';
- $('teams').innerHTML=allowed.map(t=>'<button class="'+(overviewScope===t?'active':'')+'" onclick="setOverviewScope(\''+t+'\')">'+tn(t)+((D.teamLocks?.[t])?' 🔒':'')+'</button>').join('');
+ const phaseButtons=allowed.map(t=>'<button class="'+(overviewScope===t?'active':'')+'" aria-pressed="'+(overviewScope===t)+'" onclick="setOverviewScope(\''+t+'\')">'+tn(t)+((D.teamLocks?.[t])?' 🔒':'')+'</button>').join('');
+ $('teams').innerHTML=isOwnerOverview()?'<div class="owner-command-bar">'+batchToolbar()+
+  '<div class="owner-phase-switch" role="group" aria-label="Calling team">'+phaseButtons+'</div>'+
+  '<div class="owner-command-actions">'+overviewActionButtons()+'</div></div>':phaseButtons;
  const selection=overviewSelection(D.contacts,D.users,allowed,overviewScope,overviewLeader,overviewMember);overviewLeader=selection.leader;overviewMember=selection.member;const reports=batchReports();const {selected,groups,metrics:m,effectiveScope}=selection,ls=selection.leaders,ms=selection.members,during=selected.filter(c=>c.team==='during'),mission=selected.filter(c=>c.team==='mission');
- $('app').innerHTML='<div class="sectionhead"><div><h2>'+at('બધા કામની એક જગ્યાએ સ્થિતિ','सारे काम की स्थिति एक जगह','All work at a glance')+'</h2><span class="muted">'+tn(overviewScope)+'</span></div><button class="ghost" onclick="load()">↻ Refresh</button></div>'+
- '<div class="card" style="padding:16px"><div class="row"><label style="margin:0">ICL Leader<select aria-label="Overview leader" onchange="setOverviewFilter(\'leader\',this.value)"><option value="">'+at('બધા Leaders','सभी Leaders','All leaders')+'</option>'+ls.map(l=>'<option value="'+esc(l.id)+'" '+(overviewLeader===l.id?'selected':'')+'>'+esc(l.name)+' · '+(l.team==='mission'?'Mission':'During')+'</option>').join('')+'</select></label><label style="margin:0">ICL Member<select aria-label="Overview member" onchange="setOverviewFilter(\'member\',this.value)"><option value="">'+at('બધા Members','सभी Members','All members')+'</option>'+ms.map(u=>'<option value="'+esc(u.id)+'" '+(overviewMember===u.id?'selected':'')+'>'+esc(u.name)+'</option>').join('')+'</select></label></div></div>'+
+ $('app').innerHTML=(isOwnerOverview()?'':'<div class="sectionhead"><div><h2>'+at('બધા કામની એક જગ્યાએ સ્થિતિ','सारे काम की स्थिति एक जगह','All work at a glance')+'</h2><span class="muted">'+tn(overviewScope)+'</span></div><button class="ghost" onclick="load()">↻ Refresh</button></div>')+
+ '<div class="'+(isOwnerOverview()?'owner-filter-bar':'card')+'"><div class="row"><label style="margin:0">ICL Leader<select aria-label="Overview leader" onchange="setOverviewFilter(\'leader\',this.value)"><option value="">'+at('બધા Leaders','सभी Leaders','All leaders')+'</option>'+ls.map(l=>'<option value="'+esc(l.id)+'" '+(overviewLeader===l.id?'selected':'')+'>'+esc(l.name)+' · '+(l.team==='mission'?'Mission':'During')+'</option>').join('')+'</select></label><label style="margin:0">ICL Member<select aria-label="Overview member" onchange="setOverviewFilter(\'member\',this.value)"><option value="">'+at('બધા Members','सभी Members','All members')+'</option>'+ms.map(u=>'<option value="'+esc(u.id)+'" '+(overviewMember===u.id?'selected':'')+'>'+esc(u.name)+'</option>').join('')+'</select></label></div>'+(isOwnerOverview()?'<input class="owner-smart-search" type="search" aria-label="Overview participant search" placeholder="'+at('નામ કે ફોન શોધો','नाम या फोन खोजें','Search name or phone')+'" value="'+esc(overviewSearch)+'" data-overview-search oninput="updateOverviewSearch(this)" onkeydown="if(event.key===\'Enter\')$(\'overviewPendingTable\')?.scrollIntoView?.({block:\'start\'})">':'')+'</div>'+
  (owner()&&!previewRole?'<section class="owner-operations"><h2>'+at('કામની હાલની સ્થિતિ','काम की मौजूदा स्थिति','Operations Overview')+'</h2>'+
   '<p class="owner-operations-scope">'+esc(D.batchName||'PAW')+' · '+esc(tn(overviewScope))+'</p>'+
   '<p>'+m.uncalled+' '+at('લોકોના પહેલા કૉલ બાકી છે.','लोगों का पहला कॉल बाकी है।','people are waiting for their first recorded call.')+'</p></section>':'')+
  overviewScopeNote()+overviewCards(m,groups,owner()&&!previewRole)+(owner()&&!previewRole?ownerOverviewProgress(m,groups.leaders):'')+overviewCallBreakdown(m)+
  '<details class="card overview-disclosure"><summary>'+at('ટીમની વિગત','टीम का विवरण','Team details')+'</summary>'+memberOverviewTable(groups.members)+'</details>'+
- overviewPhaseSummary(selected,effectiveScope)+overviewCallResultsSection()+'<section class="card" id="overviewPendingTable" style="margin-top:20px"><h2>'+at('કોનું શું બાકી છે?','किसका क्या बाकी है?','Who needs follow-up?')+'</h2><div class="toolbar"><input aria-label="Overview participant search" placeholder="'+at('Participantનું નામ અથવા ફોન શોધો…','Participant का नाम या फोन खोजें…','Search participant name or phone…')+'" value="'+esc(overviewSearch)+'" oninput="overviewSearch=this.value;overviewPage=1;renderOverviewPending()"><select aria-label="Overview pending type" onchange="setOverviewFilter(\'pending\',this.value)"><option value="all">'+at('બધું બાકી કામ','सारा बाकी काम','All pending work')+'</option>'+['unassigned','uncalled','callback','noanswer','overdue','remark',...(effectiveScope!=='mission'?['welcome','a1','a2','a3','a4']:[])].map(r=>'<option value="'+r+'" '+(overviewPending===r?'selected':'')+'>'+pendingName(r)+'</option>').join('')+'</select></div><div id="overviewPendingRows"></div></section>'+(reports?'<details id="overviewReports" class="card overview-disclosure"><summary>'+at('બૅચ રિપોર્ટ','बैच रिपोर्ट','Batch reports')+'</summary>'+reports+'</details>':'');
+ overviewPhaseSummary(selected,effectiveScope)+overviewCallResultsSection()+'<section class="card" id="overviewPendingTable" style="margin-top:20px"><h2>'+at('કોનું શું બાકી છે?','किसका क्या बाकी है?','Who needs follow-up?')+'</h2><div class="toolbar"><input aria-label="Overview participant search" placeholder="'+at('Participantનું નામ અથવા ફોન શોધો…','Participant का नाम या फोन खोजें…','Search participant name or phone…')+'" value="'+esc(overviewSearch)+'" data-overview-search oninput="updateOverviewSearch(this)"><select aria-label="Overview pending type" onchange="setOverviewFilter(\'pending\',this.value)"><option value="all">'+at('બધું બાકી કામ','सारा बाकी काम','All pending work')+'</option>'+['unassigned','uncalled','callback','noanswer','overdue','remark',...(effectiveScope!=='mission'?['welcome','a1','a2','a3','a4']:[])].map(r=>'<option value="'+r+'" '+(overviewPending===r?'selected':'')+'>'+pendingName(r)+'</option>').join('')+'</select></div><div id="overviewPendingRows"></div></section>'+(reports?'<details id="overviewReports" class="card overview-disclosure"><summary>'+at('બૅચ રિપોર્ટ','बैच रिपोर्ट','Batch reports')+'</summary>'+reports+'</details>':'');
  renderOverviewPending();renderOverviewCallResults();
  const report = $('app').querySelector?.('#overviewReports');
  report?.addEventListener('toggle', () => { if (report.open) requestAnimationFrame(renderPresentationCharts); });
@@ -1114,9 +1192,17 @@ function cflOccurrenceList(rows){if(!rows.length)return '<p class="muted">'+at('
 function editAnnouncement(encoded){if(!D||!owner())return;const e=D.events?.occurrences.find(x=>x.key===decodeURIComponent(encoded));if(!e)return;modal('<h2>'+esc(e.title)+'</h2><p>'+esc(cflDateLabel(e.date))+' · '+esc(e.startTime)+' IST</p><form id="announcementForm"><label>Status<select name="status">'+['opportunity','planned','done','skipped'].map(s=>'<option value="'+s+'" '+(s===e.status?'selected':'')+'>'+cflStatus(s)+'</option>').join('')+'</select></label><label>Remark<textarea name="remark" rows="3" maxlength="1000">'+esc(e.remark||'')+'</textarea></label><button>'+tr('સાચવો')+'</button></form>');$('announcementForm').onsubmit=event=>{event.preventDefault();const form=new FormData(event.target);save('announcement',{key:e.key,status:form.get('status'),remark:form.get('remark')})}}
 if(typeof setInterval==='function')setInterval(()=>{if(!previewRole&&cflRecipient()&&view==='events'&&!$('modal').open)load()},60000);
 
+function isOwnerOverview(){
+ return view==='overview'&&D?.me.role==='owner'&&!previewRole;
+}
+function overviewActionButtons(){
+ if(view!=='overview'||(liveData||D)?.me.role!=='owner')return '';
+ return '<button type="button" class="ghost" onclick="previewChooser()">'+at('રોલનું પ્રીવ્યૂ','भूमिका का प्रीव्यू','Preview Roles')+'</button>'+
+  (liveData?.me.role==='owner'&&!previewRole?'<button type="button" class="ghost" onclick="startOverviewExample()">'+at('આખો Demo ખોલો','पूरा Demo खोलें','Open Full Demo')+'</button>':'');
+}
 function controls(){
  $('navigationLanguage').innerHTML='<label class="language-picker">'+({gu:'ભાષા',hi:'भाषा',en:'Language'}[lang])+' <select aria-label="Language" onchange="setLanguage(this.value)">'+shellLanguages.map(language=>'<option value="'+language+'" '+(lang===language?'selected':'')+'>'+({gu:'ગુજરાતી',hi:'हिन्दी',mr:'मराठी',en:'English'}[language])+'</option>').join('')+'</select></label>';
- $('controls').innerHTML=(['owners','events'].includes(view)||(view==='blessings'&&!owner())?'':batchToolbar())+(view==='overview'?cflReminderBanner():'')+(['blessings','owners','events'].includes(view)?'':callGateBanner())+'<div class="toolbar overview-actions">'+(view==='overview'&&(liveData||D)?.me.role==='owner'?'<button class="ghost" onclick="previewChooser()">'+tr('અલગ View જુઓ')+'</button>':'')+(view==='overview'&&liveData?.me.role==='owner'&&!previewRole?'<button class="ghost" onclick="startOverviewExample()">'+at('આખો Demo ખોલો','पूरा Demo खोलें','Open full demo')+'</button>':'')+'</div>'+(previewRole?'<div class="notice"><b>'+(assignedMemberTrial?at('Owner Trial · Memberનો સાચો ફાળવેલો ડેટા · Demo Calls અને Remarks Save નહીં થાય','Owner Trial · Member का असली आवंटित डेटा · Demo Calls और Remarks सेव नहीं होंगे','Owner trial · actual assigned data · simulated calls and remarks are not saved'):tr('માત્ર ઉદાહરણ · સાચો ડેટા નથી'))+(assignedMemberTrial?(D.trialLockBypassed?' · '+at('Trialમાં વિભાગ ખોલ્યો છે; સાચા Members માટે Lock યથાવત્ છે','Trial में विभाग खोला है; असली Members के लिए Lock जारी है','Section opened for owner trial; real members remain locked'):''):isInteractiveCallingTrial()?' · '+at('નવો ડેટા મળ્યાનો Trial · Demo Call દબાવો · સાચો ફોન કે Save નહીં થાય','नया डेटा मिलने का Trial · Demo Call दबाएं · असली फोन या Save नहीं होगा','Fresh-assignment trial · press Demo call · no real dialing or saved changes'):overviewExample?' · '+at('જોવા માટેનો Demo · ફેરફાર સાચવાતા નથી · સાચા ફોન થતા નથી','देखने का Demo · बदलाव Save नहीं होते · असली फोन नहीं होते','View-only demo · changes are not saved · no real phone calls'):' · '+role[previewRole])+'</b> <button class="ghost" onclick="exitPreview()">'+tr('Preview બંધ કરો')+'</button></div>':'');
+ $('controls').innerHTML=(isOwnerOverview()||['owners','events'].includes(view)||(view==='blessings'&&!owner())?'':batchToolbar())+(view==='overview'?cflReminderBanner():'')+(['blessings','owners','events'].includes(view)?'':callGateBanner())+(isOwnerOverview()?'':'<div class="toolbar overview-actions">'+overviewActionButtons()+'</div>')+(previewRole?'<div class="notice"><b>'+(assignedMemberTrial?at('Owner Trial · Memberનો સાચો ફાળવેલો ડેટા · Demo Calls અને Remarks Save નહીં થાય','Owner Trial · Member का असली आवंटित डेटा · Demo Calls और Remarks सेव नहीं होंगे','Owner trial · actual assigned data · simulated calls and remarks are not saved'):tr('માત્ર ઉદાહરણ · સાચો ડેટા નથી'))+(assignedMemberTrial?(D.trialLockBypassed?' · '+at('Trialમાં વિભાગ ખોલ્યો છે; સાચા Members માટે Lock યથાવત્ છે','Trial में विभाग खोला है; असली Members के लिए Lock जारी है','Section opened for owner trial; real members remain locked'):''):isInteractiveCallingTrial()?' · '+at('નવો ડેટા મળ્યાનો Trial · Demo Call દબાવો · સાચો ફોન કે Save નહીં થાય','नया डेटा मिलने का Trial · Demo Call दबाएं · असली फोन या Save नहीं होगा','Fresh-assignment trial · press Demo call · no real dialing or saved changes'):overviewExample?' · '+at('જોવા માટેનો Demo · ફેરફાર સાચવાતા નથી · સાચા ફોન થતા નથી','देखने का Demo · बदलाव Save नहीं होते · असली फोन नहीं होते','View-only demo · changes are not saved · no real phone calls'):' · '+role[previewRole])+'</b> <button class="ghost" onclick="exitPreview()">'+tr('Preview બંધ કરો')+'</button></div>':'');
 }
 
 function roleIntro(){const idx={gu:0,hi:1,en:2}[lang];const text={owner:['તમારું Owner Dashboard','आपका Owner Dashboard','Your owner dashboard'],head:['ICL Head Dashboard','ICL Head Dashboard','ICL head dashboard'],leader:['મારી ટીમનું Dashboard','मेरी टीम का Dashboard','My team dashboard'],member:['મારું Calling Dashboard','मेरा Calling Dashboard','My calling dashboard'],incharge:['PAW Incharge Dashboard','PAW Incharge Dashboard','PAW incharge dashboard']};const detail={owner:['પસંદ કરેલી ટીમનું કામ અહીં જુઓ.','चुनी हुई टीम का काम यहां देखें।','See the work for your selected team here.'],head:['તમારી જવાબદારીની ટીમો અને Membersની પ્રગતિ જુઓ. Leadersનું Follow-up લો; Calling Members કરશે.','जिम्मेदारी वाली टीमों और Members की प्रगति देखें। Leaders का Follow-up लें; Calling Members करेंगे।','Monitor teams and members within your scope. Follow up with leaders; members handle calls.'],leader:['ફક્ત પોતાના Members અને તેમના Participantsની પ્રગતિ. Follow-up અને Guidance તમારું કામ છે.','सिर्फ अपने Members और उनके Participants की प्रगति। Follow-up और Guidance आपका काम है।','Your members and their participants only. Follow up and help members with participant issues.'],member:['ફક્ત તમને આપેલા Participants. Call કરો, પરિણામ નોંધો અને During PAWમાં Assignmentનું Follow-up લો.','सिर्फ आपको दिए गए Participants। Call करें, परिणाम दर्ज करें और During PAW में Assignment Follow-up लें।','Only participants assigned to you. Make calls, record outcomes and follow up on During PAW assignments.'],incharge:['PAWનું નિરીક્ષણ અને માર્ગદર્શન. રોજના Calls Members કરશે.','PAW की निगरानी और मार्गदर्शन। रोज के Calls Members करेंगे।','Monitor and guide PAW. Members handle daily calling.']};return '<div class="card" style="border-left:4px solid #253c5c;margin-bottom:20px"><h2>'+text[D.me.role][idx]+'</h2><p style="margin:0">'+detail[D.me.role][idx]+'</p></div>'}
