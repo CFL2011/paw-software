@@ -44,4 +44,18 @@ test('unified login submits the selected role and sends failures to the form', a
  assert.equal(message.textContent,'Sign-in failed');
  assert.equal(redirects.length,4);
  assert.equal(button.disabled,false);
+ ctx.location.search='?batch=paw-30';
+ await ctx.openTeamLogin();
+ assert.match(markup, /<option value="owner">Owner Login/);
+ assert.deepEqual(calls.at(-1),['/api/owner-auth/login',{email,password}]);
+ succeed=true;
+ for(const role of ['member','head','leader']){
+  form.values={role,email,password};
+  await form.onsubmit({currentTarget:form,preventDefault(){}});
+  assert.deepEqual(calls.at(-1),['/api/member-auth/login',{username:email,password,role,batch:'paw-30'}]);
+ }
+ form.values={role:'owner',email,password};
+ await form.onsubmit({currentTarget:form,preventDefault(){}});
+ assert.deepEqual(calls.at(-2),['/api/owner-auth/login',{email,password}]);
+ assert.deepEqual(calls.at(-1),['/api/member-auth/logout',undefined]);
 });

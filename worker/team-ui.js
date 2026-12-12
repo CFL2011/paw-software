@@ -259,9 +259,12 @@ function pawLoginDestination(){
 }
 function authShell(title,html){$('title').textContent=title;$('identity').innerHTML='';$('nav').innerHTML='';$('mobileOwnerNav').innerHTML='';$('controls').innerHTML='';$('teams').innerHTML='';$('app').innerHTML='<section class="card auth-card"><h2>'+title+'</h2>'+html+'</section>'}
 function memberLoginScope(){
- const query=new URLSearchParams(location.search||''),role=query.get('role'),batch=query.get('batch');
- const validRole=['head','leader','member'].includes(role),validBatch=typeof batch==='string'&&/^[-a-zA-Z0-9_]{1,100}$/.test(batch);
- return validRole&&validBatch?{role,batch}:null;
+ const role=new URLSearchParams(location.search||'').get('role'),batch=memberLoginBatch();
+ return batch&&['head','leader','member'].includes(role)?{role,batch}:null;
+}
+function memberLoginBatch(){
+ const batch=new URLSearchParams(location.search||'').get('batch');
+ return batch&&/^[-a-zA-Z0-9_]{1,100}$/.test(batch)?batch:null;
 }
 function rememberMemberLoginScope(scope=memberLoginScope()){
  if(!scope)return;
@@ -954,6 +957,7 @@ function guideDescription(key,fallback){const x={'Overview':['પોતાની
 
 function showLoginChooser(){
  D=null;liveData=null;
+ const batch=location.pathname==='/member-login'?memberLoginBatch():null;
  const roles=[
   ['member',at('ICL મેમ્બર લૉગિન','ICL मेंबर लॉगिन','ICL Member Login')],
   ['head',at('ICL હેડ લૉગિન','ICL हेड लॉगिन','ICL Head Login')],
@@ -987,7 +991,7 @@ function showLoginChooser(){
     const error=await signInOwner({email,password});
     if(error){message.textContent=error;return}
    }else{
-    const {response,data}=await teamAuthFetch('/api/member-auth/login',{username:email,password,role});
+    const {response,data}=await teamAuthFetch('/api/member-auth/login',{username:email,password,role,...(batch?{batch}:{})});
     if(!response.ok){message.textContent=data.error;return}
     if(data.onboarding){
      location.replace('/member-login'+(pawLoginDestination()==='/blessings'?'?return_to=%2Fblessings':''));
@@ -1001,7 +1005,16 @@ function showLoginChooser(){
   }finally{button.disabled=false}
  };
 }
-async function openTeamLogin(){if(memberLoginScope()){showMemberLogin();return}if(await resumeTeamJoin())return;try{const r=await fetch('/api/member-auth/session'),x=await r.json();if(r.ok&&x.ok){location.replace(pawLoginDestination());return}}catch{}showLoginChooser()}
+async function openTeamLogin(){
+ if(memberLoginScope()){showMemberLogin();return}
+ if(memberLoginBatch()){showLoginChooser();return}
+ if(await resumeTeamJoin())return;
+ try{
+  const r=await fetch('/api/member-auth/session'),x=await r.json();
+  if(r.ok&&x.ok){location.replace(pawLoginDestination());return}
+ }catch{}
+ showLoginChooser();
+}
 ;
 
 function removeSavedTeam(id){if(!owner())return;const leader=D.users.find(x=>x.id===id&&x.active&&x.role==='leader');if(!leader)return;const members=D.users.filter(x=>x.active&&x.role==='member'&&x.leader===id&&x.team===leader.team),ids=new Set([id,...members.map(x=>x.id)]),assigned=D.contacts.filter(c=>ids.has(c.member));modal('<h2>'+at('આખી ટીમ દૂર કરો','पूरी टीम हटाएं','Remove team')+'</h2><p><b>'+esc(leader.name)+'</b> · '+members.length+' ICL Members</p>'+(assigned.length?'<p>'+at('આ ટીમને Participants ફાળવેલા છે. પહેલાં તેમનું કામ બીજી ટીમમાં Transfer કરો.','इस टीम को Participants आवंटित हैं। पहले उनका काम दूसरी टीम में Transfer करें।','This team has assigned participants. Transfer their work to another team first.')+'</p>':'<p>'+at('આ Leader અને તેમના Members આ ટીમમાંથી દૂર થશે. સાચવેલી જૂની નોંધો રહેશે. ફક્ત હાલની Batch અને Calling teamમાં ફેરફાર થશે.','इस Leader और उनके Members को इस टीम से हटाया जाएगा। पुराने रिकॉर्ड रहेंगे। केवल वर्तमान Batch और Calling team बदलेगी।','This leader and their members will be made inactive. Records are retained. Only the current batch and calling team are affected.')+'</p><button onclick="save(\'teamRemove\',{id:\''+esc(id)+'\'})">'+at('ખાતરી કરો: આખી ટીમ દૂર કરો','पुष्टि करें: पूरी टीम हटाएं','Confirm: remove team')+'</button>'))}

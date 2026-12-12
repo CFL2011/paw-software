@@ -1272,7 +1272,7 @@ function startOverviewExample(){
 
 let lastWelcomeReportState=null;if(typeof setInterval==='function')setInterval(()=>{if(!D||view!=='overview')return;const next=welcomeReportVisible(D.workshop);if(lastWelcomeReportState!==null&&next!==lastWelcomeReportState)render();lastWelcomeReportState=next},15000);
 function welcomeReportVisible(w,now=Date.now()){if(!w?.startsAt)return true;const ts=Date.parse(w.startsAt+'+05:30');return !Number.isFinite(ts)||now<ts}
-function batchToolbar(part){if(!D)return '';if(D.me.role==='member'||view==='desk')return '';const selector='<label>Batch <select '+(previewRole?'disabled':'')+' onchange="changeBatch(this.value)">'+(D.batches||[{id:'main',name:'PAW 29'}]).map(b=>'<option value="'+esc(b.id)+'" '+(b.id===(D.batchId||'main')?'selected':'')+'>'+esc(b.name)+'</option>').join('')+'</select></label>';const actions=owner()&&view==='contacts'?'<button type="button" onclick="showBatchLoginLinks()">'+at('ICL લૉગિન લિંક્સ','ICL लॉगिन लिंक','ICL login links')+'</button><button class="ghost" onclick="newBatchForm()">'+at('નવી બૅચ','नया बैच','New batch')+'</button><button class="ghost" onclick="manageBatchesForm()">'+at('બૅચ સંભાળો','बैच प्रबंधित करें','Manage batches')+'</button>':'';if(part==='selector')return selector;if(part==='actions')return actions;return '<div class="card batch-toolbar">'+selector+(actions?'<div class="batch-actions">'+actions+'</div>':'')+'</div>'}
+function batchToolbar(part){if(!D)return '';if(D.me.role==='member'||view==='desk')return '';const selector='<label>Batch <select '+(previewRole?'disabled':'')+' onchange="changeBatch(this.value)">'+(D.batches||[{id:'main',name:'PAW 29'}]).map(b=>'<option value="'+esc(b.id)+'" '+(b.id===(D.batchId||'main')?'selected':'')+'>'+esc(b.name)+'</option>').join('')+'</select></label>';const actions=owner()&&view==='contacts'?'<button type="button" onclick="showBatchLoginLinks()">'+at('લૉગિન લિંક અને પાસવર્ડ','लॉगिन लिंक और पासवर्ड','Login link &amp; passwords')+'</button><button class="ghost" onclick="newBatchForm()">'+at('નવી બૅચ','नया बैच','New batch')+'</button><button class="ghost" onclick="manageBatchesForm()">'+at('બૅચ સંભાળો','बैच प्रबंधित करें','Manage batches')+'</button>':'';if(part==='selector')return selector;if(part==='actions')return actions;return '<div class="card batch-toolbar">'+selector+(actions?'<div class="batch-actions">'+actions+'</div>':'')+'</div>'}
 async function changeBatch(id){if(previewRole||D?.me.role==='member'||view==='desk')return;if(D.activeCall){toast(at('પહેલાં Callની Remark સાચવો.','पहले Call की Remark Save करें।','Save the current call remark first.'));return}teamCreationBatch=null;activeBatch=id;overviewLeader='';overviewMember='';overviewPage=1;overviewResultPage=1;$('modal').close();await load()}
 function togglePasswordVisibility(fieldId,button){
  const field=$(fieldId),show=field.type==='password';
@@ -1415,10 +1415,11 @@ function showBatchLoginLinks(encoded){
  const batch=D.batches?.find(item=>item.id===batchId);
  if(!batch)return;
  const fields=['member','leader','head'].map(key=>'<label>'+esc(role[key])+' password<input name="'+key+'" type="password" minlength="12" maxlength="128" autocomplete="new-password" required></label>').join('');
- modal('<h2>ICL login links · '+esc(batch.name)+'</h2>'+batchLoginLinkFields(batch)+
+ modal('<h2>'+at('સોફ્ટવેર લૉગિન અને પાસવર્ડ','सॉफ्टवेयर लॉगिन और पासवर्ड','Software login & passwords')+' · '+esc(batch.name)+'</h2>'+batchLoginLinkFields(batch)+
   '<hr><h3>'+at('બૅચના ICL પાસવર્ડ','बैच के ICL पासवर्ड','Batch ICL passwords')+'</h3>'+
   '<p class="small">'+at('દરેક રોલ માટે એક પાસવર્ડ રાખો. દરેક વ્યક્તિ પોતાની નોંધાયેલી ઈમેઇલ અને પોતાના રોલનો પાસવર્ડ વાપરે. ત્રણેય પાસવર્ડ અલગ રાખો.','हर भूमिका का एक पासवर्ड रखें। हर व्यक्ति अपना पंजीकृत ईमेल और अपनी भूमिका का पासवर्ड इस्तेमाल करे। तीनों पासवर्ड अलग रखें।','Set one password per role. Each person signs in with their registered email and the password for their role. Use three different passwords.')+'</p>'+
   '<form id="batchRoleLoginForm">'+fields+'<button type="submit">'+at('ત્રણેય પાસવર્ડ સાચવો','तीनों पासवर्ड सेव करें','Save role passwords')+'</button></form>'+
+  (D.me.email?'<hr><button type="button" class="ghost" onclick="setOwnerLoginPassword(\''+encodeURIComponent(D.me.email).replace(/'/g,'%27')+'\')">'+at('મારો Owner પાસવર્ડ સેટ કરો','मेरा Owner पासवर्ड सेट करें','Set my Owner password')+'</button>':'')+
   (encoded!==undefined?'<p><button class="ghost" onclick="manageBatchesForm()">'+at('બૅચની યાદી','बैच सूची','Back to batches')+'</button></p>':''));
  $('batchRoleLoginForm').onsubmit=async event=>{
   event.preventDefault();
@@ -1429,15 +1430,14 @@ function showBatchLoginLinks(encoded){
  };
 }
 function batchLoginLinkFields(batch){
- const labels={member:'ICL Member',leader:'ICL Leader',head:'ICL Head'};
- return Object.entries(labels).map(([role,label])=>{
-  const url=location.origin+'/member-login?'+new URLSearchParams({role,batch:batch.id});
-  return '<div class="toolbar"><label style="flex:1; min-width:min(100%,240px)">'+label+'<input type="url" id="batchLogin-'+role+'" readonly value="'+esc(url)+'"></label>'+
-   '<button class="ghost" type="button" aria-label="Copy '+label+' login link" onclick="copyBatchLoginLink(\''+role+'\')">'+at('લિંક કૉપી કરો','लिंक कॉपी करें','Copy link')+'</button></div>';
- }).join('');
+ const url=location.origin+'/member-login?'+new URLSearchParams({batch:batch.id});
+ return '<p class="small">'+at('આ જ લિંક બધાને મોકલો. લૉગિન પેજ પર દરેક વ્યક્તિ ICL Member, Leader, Head અથવા Owner પસંદ કરી શકે છે.','यही लिंक सबको भेजें। लॉगिन पेज पर हर व्यक्ति ICL Member, Leader, Head या Owner चुन सकता है।','Share this one link. Everyone can select ICL Member, Leader, Head, or Owner on the login page.')+'</p>'+
+  '<label>'+at('સોફ્ટવેર લૉગિન લિંક','सॉफ्टवेयर लॉगिन लिंक','Software login link')+'<input type="url" id="batchLoginLink" readonly value="'+esc(url)+'"></label>'+
+  '<div class="toolbar"><button class="ghost" type="button" onclick="copyBatchLoginLink()">'+at('લિંક કૉપી કરો','लिंक कॉपी करें','Copy link')+'</button>'+
+  '<a href="'+esc(url)+'" target="_blank" rel="noopener">'+at('લૉગિન પેજ ખોલો','लॉगिन पेज खोलें','Open login page')+'</a></div>';
 }
-async function copyBatchLoginLink(role){
- const field=$('batchLogin-'+role);
+async function copyBatchLoginLink(){
+ const field=$('batchLoginLink');
  if(!owner()||!field)return;
  try{await navigator.clipboard.writeText(field.value);toast(at('લિંક કૉપી થઈ.','लिंक कॉपी हुई।','Link copied.'))}
  catch{field.focus();field.select();toast(at('પસંદ કરેલી લિંક કૉપી કરો.','चुनी हुई लिंक कॉपी करें।','Copy the selected link.'))}
