@@ -1084,9 +1084,7 @@ function renderAllocationHeader(){
  profile.innerHTML=active?'<b>'+esc(D.me.name)+'</b><small>'+at('Owner Workspace','Owner Workspace','Owner workspace')+'</small>':'';
  if(!active)return;
  $('title').textContent=at('Data Allocation અને ટીમ','Data Allocation और टीम','Data Allocation & Team Hub');
- $('identity').innerHTML='<button type="button" class="ghost" onclick="previewChooser()">'+at('રોલનું પ્રીવ્યૂ','भूमिका का प्रीव्यू','Preview Roles')+'</button>'+
-  '<button type="button" class="ghost" onclick="go(\'events\')">'+at('રિમાઇન્ડર','रिमाइंडर','Reminders')+'</button>'+
-  '<details class="allocation-batch-menu" onclick="if(event.target.closest(\'button\'))this.open=false"><summary>'+at('Batch અને Links','Batch और Links','Batch &amp; Links')+'</summary>'+
+ $('identity').innerHTML='<details class="allocation-batch-menu" onclick="if(event.target.closest(\'button\'))this.open=false"><summary>'+at('Batch અને Links','Batch और Links','Batch &amp; Links')+'</summary>'+
   '<div class="allocation-batch-menu-items">'+batchToolbar('actions')+'</div></details>'+
   '<span class="owner-profile">'+$('identity').innerHTML+'</span>';
 }
