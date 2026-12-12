@@ -341,6 +341,44 @@ main:has(#app > .auth-card) #app { flex: 1; display: grid; place-items: center; 
 #app > .auth-card:has(#participantAnswerForm) { width: min(100%, 760px); }
 .auth-card > h2 { text-align: center; }
 .auth-card :is(input:not([type=radio],[type=checkbox]), select, textarea) { width: 100%; }
+.owner-operations {
+ padding: clamp(18px, 3vw, 30px);
+ border: 1px solid #d7ccfa;
+ border-radius: 18px;
+ background: linear-gradient(120deg, #f0e6ff, #eef5ff 55%, #e7fbfb);
+ color: #25194e;
+}
+.owner-operations h2 { font-size: clamp(1.25rem, 2.5vw, 1.65rem); margin: 0 0 6px; }
+.owner-operations p { color: #1e293b; margin: 4px 0 0; }
+.owner-operations-scope { font-weight: 700; }
+#app:has(.owner-operations) .stats { gap: 12px; margin: 14px 0 22px; }
+#app:has(.owner-operations) .stats .stat { min-width: 0; padding: 16px; border-radius: 14px; }
+#app:has(.owner-operations) .stat > span:first-child { color: #172033; font-weight: 700; }
+.owner-queue h2 { margin: 0; }
+.owner-queue button.stat { text-align: start; width: 100%; }
+.owner-queue button.stat:hover { box-shadow: 0 4px 12px #3022891f; }
+.owner-queue button.stat:focus-visible { outline: 2px solid #4338ca; outline-offset: 3px; }
+.owner-progress-grid {
+ display: grid;
+ grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+ gap: 14px;
+ margin-bottom: 20px;
+}
+.owner-progress-grid > .card { margin: 0; }
+.owner-progress-meter { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+.owner-progress-meter p { margin: 0; }
+.owner-progress-ring {
+ display: grid;
+ place-items: center;
+ flex: 0 0 94px;
+ aspect-ratio: 1;
+ border-radius: 50%;
+ background: radial-gradient(circle closest-side, #fff 79%, transparent 80%),
+             conic-gradient(#6d28d9 var(--call-progress), #e5e7f2 0);
+}
+@media (max-width: 760px) {
+ .owner-progress-grid { grid-template-columns: minmax(0, 1fr); }
+}
 body:has(.paw-glass-login) {
  background: #d8eefb url('/paw-login-background.webp') center right / cover no-repeat fixed;
  color: #0b2638;
@@ -668,7 +706,7 @@ function overviewSelection(contacts,users,allowed,scope,leader,member){
  return {selected,phaseUsers,leaders,members,groups:overviewGroups(selected,scopedUsers),metrics:overviewMetrics(selected),effectiveScope:chosen?.team||chosenLeader?.team||scope,leader,member}
 }
 function overviewScopeNote(){let l=D.users.find(u=>u.id===overviewLeader),u=D.users.find(u=>u.id===overviewMember);let phase=u?.team||l?.team||overviewScope;const path=[phase==='all'?tr('બંને ટીમ'):tn(phase),l?.name||(u?.leader?D.users.find(x=>x.id===u.leader)?.name:'')||at('બધા Leaders','सभी Leaders','All leaders'),u?.name||at('બધા Members','सभी Members','All members')];return '<div class="notice" id="overviewScopeNote" style="margin-top:16px"><b>'+path.map(esc).join(' → ')+'</b><br>'+at('નીચેના બધા Box, પ્રગતિ અને બાકી કામ ફક્ત આ પસંદગીનાં છે.','नीचे के सभी Box, प्रगति और बाकी काम सिर्फ इस चयन के हैं।','Every card, progress figure and pending-work list below applies only to this selection.')+'</div>'}
-function overviewCards(m,groups){const scope=overviewMember?at('આ Member','इस Member','this member'):overviewLeader?at('આ Leaderની ટીમ','इस Leader की टीम','this leader’s team'):at('પસંદ કરેલી ટીમ','चुनी हुई टीम','the selected team');const rows=[
+function overviewCards(m,groups,ownerDesign=false){const rows=[
  [at('કુલ Participants','कुल Participants','Participants'),m.total,at('આ પસંદગીમાં કુલ લોકો.','इस चयन में कुल लोग।','Total people in this selection.')],
  [at('ICL Leaders','ICL Leaders','ICL leaders'),groups.leaders.length,at('આ પસંદગી સાથે જોડાયેલા Leaders.','इस चयन से जुड़े Leaders।','Leaders associated with this selection.')],
  [at('ICL Members','ICL Members','ICL members'),groups.members.length,at('આ પસંદગીમાં કામ કરતા Members.','इस चयन में काम करने वाले Members।','Members included in this selection.')],
@@ -677,7 +715,37 @@ function overviewCards(m,groups){const scope=overviewMember?at('આ Member','इ
  [at('ફરી Call કરવાનો','फिर Call करना है','Callbacks'),m.callbacks,at('હાલનો Status “ફરી Call” છે.','जिनका वर्तमान Status “फिर Call” है।','People whose current status is Call back.')],
  [at('જવાબ મળ્યો નથી','जवाब नहीं मिला','No answer'),m.noanswer,at('Call કર્યો, પણ છેલ્લી નોંધ મુજબ જવાબ મળ્યો નથી.','Call किया, पर आखिरी नोट के अनुसार जवाब नहीं मिला।','Called, but the latest status records no answer.')],
  [at('Member ફાળવવાના બાકી','Member आवंटन बाकी','Unassigned participants'),overviewLeader||overviewMember?'—':m.unassigned,overviewLeader||overviewMember?at('ફક્ત આખી ટીમ પસંદ હોય ત્યારે લાગુ પડે છે.','सिर्फ पूरी टीम चुनी हो तब लागू है।','Applies only when viewing the whole team.'):at('હજી કોઈ Memberને સોંપ્યા નથી.','अभी किसी Member को नहीं दिए हैं।','People not assigned to any member yet.')]
- ];return '<div class="stats">'+rows.map(([label,value,description],index)=>'<div class="card stat tone-'+['blue','purple','indigo','green','orange','amber','rose','slate'][index]+'" data-overview-card="'+esc(label)+'"><span>'+label+'</span><strong>'+value+'</strong><span style="display:block;line-height:1.6">'+description+'</span></div>').join('')+'</div>'}
+ ];
+ const queue=['uncalled','callback','noanswer','unassigned'];
+ const card=([label,value,description],index)=>{
+  const kind=queue[index-4], interactive=ownerDesign&&kind&&value!=='—';
+  const style='class="card stat tone-'+['blue','purple','indigo','green','orange','amber','rose','slate'][index]+'" data-overview-card="'+esc(label)+'"';
+  const contents='<span>'+label+'</span><strong>'+value+'</strong><span style="display:block;line-height:1.6">'+description+'</span>';
+  return interactive?'<button type="button" '+style+' onclick="openOverviewQueue(\''+kind+'\')">'+contents+'</button>':'<div '+style+'>'+contents+'</div>';
+ };
+ if(!ownerDesign)return '<div class="stats">'+rows.map(card).join('')+'</div>';
+ return '<div class="stats">'+rows.slice(0,4).map(card).join('')+'</div>'+
+  '<section class="owner-queue"><h2>'+at('બાકી કૉલ અને આગળનું કામ','बाकी कॉल और अगला काम','Calling Queue &amp; Next Actions')+'</h2>'+
+  '<div class="stats">'+rows.slice(4).map((row,index)=>card(row,index+4)).join('')+'</div></section>';
+}
+function openOverviewQueue(kind){
+ setOverviewFilter('pending',kind);
+ $('overviewPendingTable')?.scrollIntoView?.({block:'start'});
+}
+function ownerOverviewProgress(metrics,leaders){
+ const percent=metrics.total?Math.round(100*metrics.called/metrics.total):0;
+ const label=at('કૉલની પ્રગતિ','कॉल की प्रगति','Calling progress');
+ const columns=[at('લીડર','लीडर','Leader'),at('ફાળવેલા','आवंटित','Assigned'),at('કૉલ કરેલા','कॉल किए','Called'),at('પહેલો કૉલ બાકી','पहला कॉल बाकी','First call pending'),at('પ્રગતિ','प्रगति','Progress')];
+ return '<div class="owner-progress-grid"><section class="card"><h2>'+label+'</h2>'+
+  (metrics.total?'<div class="owner-progress-meter"><div class="owner-progress-ring" style="--call-progress:'+percent+'%" aria-hidden="true"><strong>'+percent+'%</strong></div>'+
+  '<div><strong>'+metrics.called+' / '+metrics.total+'</strong><p>'+at('એક કે વધુ કૉલ નોંધાયા','एक या अधिक कॉल दर्ज','At least one call recorded')+'</p></div></div>':
+  '<p>'+at('આ પસંદગીમાં કોઈ Participant નથી.','इस चयन में कोई Participant नहीं है।','No participants in this selection.')+'</p>')+'</section>'+
+  '<section class="card"><h2>'+at('ટીમની કૉલ પ્રગતિ','टीम के कॉल की प्रगति','Team Calling Progress')+'</h2>'+
+  (leaders.length?'<div class="tablewrap"><table><thead><tr>'+columns.map(column=>'<th scope="col">'+column+'</th>').join('')+
+   '</tr></thead><tbody>'+leaders.map(leader=>'<tr><th scope="row">'+esc(leader.name)+'</th><td>'+leader.total+'</td><td>'+leader.called+
+   '</td><td>'+leader.uncalled+'</td><td>'+(leader.total?Math.round(100*leader.called/leader.total)+'%':'—')+'</td></tr>').join('')+
+   '</tbody></table></div>':'<p>'+at('આ પસંદગીમાં કોઈ લીડર નથી.','इस चयन में कोई लीडर नहीं है।','No leaders in this selection.')+'</p>')+'</section></div>';
+}
 function setOverviewScope(t){if(!accessTeams().includes(t))return;overviewScope=t;team=t;overviewLeader='';overviewMember='';overviewPending='all';overviewSearch='';overviewOutcome='all';overviewResultPage=1;overviewPage=1;render()}
 function setOverviewFilter(key,value){if(key==='leader'||key==='member'){overviewPending='all';overviewSearch='';overviewOutcome='all';overviewResultPage=1}if(key==='leader'){overviewLeader=value;overviewMember=''}if(key==='member')overviewMember=value;if(key==='pending')overviewPending=value;overviewPage=1;overview()}
 function focusOverviewMember(id){overviewMember=id;overviewPending='all';overviewPage=1;overview();$('overviewPendingTable')?.scrollIntoView?.({behavior:'smooth',block:'start'})}
@@ -689,7 +757,10 @@ function overview(){
  const selection=overviewSelection(D.contacts,D.users,allowed,overviewScope,overviewLeader,overviewMember);overviewLeader=selection.leader;overviewMember=selection.member;const reports=batchReports();const {selected,groups,metrics:m,effectiveScope}=selection,ls=selection.leaders,ms=selection.members,during=selected.filter(c=>c.team==='during'),mission=selected.filter(c=>c.team==='mission');
  $('app').innerHTML='<div class="sectionhead"><div><h2>'+at('બધા કામની એક જગ્યાએ સ્થિતિ','सारे काम की स्थिति एक जगह','All work at a glance')+'</h2><span class="muted">'+tn(overviewScope)+'</span></div><button class="ghost" onclick="load()">↻ Refresh</button></div>'+
  '<div class="card" style="padding:16px"><div class="row"><label style="margin:0">ICL Leader<select aria-label="Overview leader" onchange="setOverviewFilter(\'leader\',this.value)"><option value="">'+at('બધા Leaders','सभी Leaders','All leaders')+'</option>'+ls.map(l=>'<option value="'+esc(l.id)+'" '+(overviewLeader===l.id?'selected':'')+'>'+esc(l.name)+' · '+(l.team==='mission'?'Mission':'During')+'</option>').join('')+'</select></label><label style="margin:0">ICL Member<select aria-label="Overview member" onchange="setOverviewFilter(\'member\',this.value)"><option value="">'+at('બધા Members','सभी Members','All members')+'</option>'+ms.map(u=>'<option value="'+esc(u.id)+'" '+(overviewMember===u.id?'selected':'')+'>'+esc(u.name)+'</option>').join('')+'</select></label></div></div>'+
- overviewScopeNote()+overviewCards(m,groups)+overviewCallBreakdown(m)+
+ (owner()&&!previewRole?'<section class="owner-operations"><h2>'+at('કામની હાલની સ્થિતિ','काम की मौजूदा स्थिति','Operations Overview')+'</h2>'+
+  '<p class="owner-operations-scope">'+esc(D.batchName||'PAW')+' · '+esc(tn(overviewScope))+'</p>'+
+  '<p>'+m.uncalled+' '+at('લોકોના પહેલા કૉલ બાકી છે.','लोगों का पहला कॉल बाकी है।','people are waiting for their first recorded call.')+'</p></section>':'')+
+ overviewScopeNote()+overviewCards(m,groups,owner()&&!previewRole)+(owner()&&!previewRole?ownerOverviewProgress(m,groups.leaders):'')+overviewCallBreakdown(m)+
  '<details class="card overview-disclosure"><summary>'+at('ટીમની વિગત','टीम का विवरण','Team details')+'</summary>'+memberOverviewTable(groups.members)+'</details>'+
  overviewPhaseSummary(selected,effectiveScope)+overviewCallResultsSection()+'<section class="card" id="overviewPendingTable" style="margin-top:20px"><h2>'+at('કોનું શું બાકી છે?','किसका क्या बाकी है?','Who needs follow-up?')+'</h2><div class="toolbar"><input aria-label="Overview participant search" placeholder="'+at('Participantનું નામ અથવા ફોન શોધો…','Participant का नाम या फोन खोजें…','Search participant name or phone…')+'" value="'+esc(overviewSearch)+'" oninput="overviewSearch=this.value;overviewPage=1;renderOverviewPending()"><select aria-label="Overview pending type" onchange="setOverviewFilter(\'pending\',this.value)"><option value="all">'+at('બધું બાકી કામ','सारा बाकी काम','All pending work')+'</option>'+['unassigned','uncalled','callback','noanswer','overdue','remark',...(effectiveScope!=='mission'?['welcome','a1','a2','a3','a4']:[])].map(r=>'<option value="'+r+'" '+(overviewPending===r?'selected':'')+'>'+pendingName(r)+'</option>').join('')+'</select></div><div id="overviewPendingRows"></div></section>'+(reports?'<details id="overviewReports" class="card overview-disclosure"><summary>'+at('બૅચ રિપોર્ટ','बैच रिपोर्ट','Batch reports')+'</summary>'+reports+'</details>':'');
  renderOverviewPending();renderOverviewCallResults();
