@@ -1,5 +1,5 @@
 import {teamUI} from './team-ui.js';
-export const page=String.raw`<!doctype html><html lang="gu"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="format-detection" content="telephone=no"><title>PAW team</title><link rel="manifest" href="/paw.webmanifest"><link rel="icon" type="image/png" href="/paw-icon-192.png"><link rel="apple-touch-icon" href="/paw-icon-180.png"><meta name="theme-color" content="#142642"><style>
+export const page=String.raw`<!doctype html><html lang="gu"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="format-detection" content="telephone=no"><title>PAW team</title><link rel="manifest" href="/paw.webmanifest"><link rel="icon" type="image/png" href="/paw-brand-icon-192.png"><link rel="apple-touch-icon" href="/paw-brand-icon-180.png"><meta name="theme-color" content="#142642"><style>
 *{box-sizing:border-box}body{margin:0;background:#f1f5f9;color:#142642;font:15px system-ui,-apple-system,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:9px;padding:11px 16px;background:#253c5c;color:#f1f5f9;font-weight:600}button:hover{filter:brightness(.94)}button.ghost{background:#f1f5f9;color:#253c5c}a{color:#253c5c}aside{position:fixed;inset:0 auto 0 0;width:240px;background:#142642;color:#ffffff;padding:30px 20px;display:flex;flex-direction:column}.brand{font-size:34px;letter-spacing:3px;font-weight:800}.tagline{font-size:12px;color:#65778e;margin:5px 0 35px}.nav{display:grid;gap:8px}.nav button{text-align:left;background:transparent;color:#bccbdc;padding:13px}.nav button.active{background:#ffffff18;color:#ffffff}.asidefoot{margin-top:auto;font-size:12px;color:#65778e;line-height:2}main{margin-left:240px;padding:30px 40px;max-width:1600px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:25px}.eyebrow{text-transform:uppercase;font-size:11px;letter-spacing:2px;color:#425673}h1{font-size:29px;margin:7px 0}h2{font-size:19px;margin:0 0 18px}h3{font-size:15px}p{line-height:1.7;color:#425673}.pill{background:#dce4ee;color:#253c5c;padding:6px 10px;border-radius:20px;font-size:12px;display:inline-block}.topbar{display:flex;gap:8px;align-items:center}.teams{display:flex;gap:8px;margin-bottom:25px}.teams button{background:#f1f5f9;border:1px solid #dce4ee;color:#425673}.teams button.active{background:#253c5c;color:#f1f5f9;border-color:#253c5c}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:22px 0}.card{background:#f1f5f9;border:1px solid #dce4ee;border-radius:14px;padding:23px;box-shadow:0 3px 9px #14264203}.stat strong{display:block;font-size:32px;margin:10px 0 3px}.stat span{font-size:13px;color:#425673}.grid{display:grid;grid-template-columns:1.3fr 1fr;gap:20px}.muted{color:#596b84;font-size:13px}.notice{border-left:3px solid #65778e;background:#ffffff;padding:14px 18px;border-radius:7px;color:#253c5c;font-size:13px;line-height:1.7;margin-bottom:22px}label{display:block;font-size:13px;color:#253c5c;margin-bottom:14px}input,select,textarea{display:block;width:100%;padding:11px 12px;border:1px solid #bccbdc;border-radius:8px;background:#f1f5f9;color:#253c5c;margin-top:6px}input[type=checkbox]{display:inline;width:auto}.row{display:flex;gap:15px}.row>*{flex:1;min-width:0}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}th{color:#596b84;font-size:11px;font-weight:600;background:#ffffff}td,th{padding:14px 12px;border-bottom:1px solid #f1f5f9;white-space:nowrap}td.name{font-weight:600}.empty{text-align:center;padding:45px 20px;color:#596b84}.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:14px}.sectionhead h2{margin:0}.circle{width:32px;height:32px;display:inline-grid;place-items:center;border-radius:50%;background:#dce4ee;margin-right:8px;color:#425673}.progress{height:6px;background:#f1f5f9;border-radius:6px;overflow:hidden;margin:10px 0 0}.progress div{height:100%;background:#596b84}.stack{display:grid;gap:18px}.steps{display:flex;justify-content:space-between;gap:10px;margin:20px 0}.step{border-top:2px solid #dce4ee;flex:1;padding-top:10px;font-size:12px}.step b{display:block;margin-bottom:5px}.small{font-size:12px}dialog{border:0;border-radius:16px;padding:28px;width:min(570px,95vw);max-height:90vh;box-shadow:0 20px 80px #14264233}dialog::backdrop{background:#14264266}.close{float:right;background:#f1f5f9;color:#253c5c;padding:5px 11px}#toast{position:fixed;bottom:24px;right:24px;max-width:450px;background:#253c5c;color:#f1f5f9;padding:16px 23px;border-radius:10px;z-index:100;display:none}button:disabled{opacity:.5;cursor:wait}.bad{color:#425673}.toolbar{display:flex;gap:10px;align-items:center;margin:12px 0 18px}.toolbar input,.toolbar select{margin:0}.toolbar input{flex:1}.toolbar select{width:180px}.mobilebrand{display:none}.identity{font-size:13px;text-align:right}footer{font-size:12px;color:#596b84;margin:25px 0} @media(max-width:900px){aside{width:195px}main{margin-left:195px;padding:25px 20px}.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}@media(max-width:650px){aside{position:static;width:auto;padding:15px}.brand,.tagline,.asidefoot{display:none}.nav{display:flex;overflow:auto;gap:2px}.nav button{white-space:nowrap;font-size:12px;padding:10px}main{margin:0;padding:20px 15px}.mobilebrand{display:block;font-size:15px;letter-spacing:2px;color:#253c5c}h1{font-size:23px}header{align-items:flex-start}.identity{font-size:11px}.card{padding:17px}.row{flex-direction:column;gap:0}.teams button{font-size:12px;padding:10px}.toolbar{flex-wrap:wrap}.toolbar select{width:100%}.stats{gap:10px}.stat strong{font-size:26px}.steps{flex-wrap:wrap}.step{min-width:40%}}
 
 .stat[class*="tone-"]{border-top-width:4px;box-shadow:0 3px 10px #14264208}.stat[class*="tone-"] span{color:#253c5c}.stat strong{color:#142642}.tone-blue{background:#f1f5f9!important;border-color:#596b84!important;color:#142642!important}.tone-purple{background:#f1f5f9!important;border-color:#596b84!important;color:#253c5c!important}.tone-indigo{background:#f1f5f9!important;border-color:#596b84!important;color:#253c5c!important}.tone-green{background:#f1f5f9!important;border-color:#596b84!important;color:#253c5c!important}.tone-orange{background:#f1f5f9!important;border-color:#65778e!important;color:#253c5c!important}.tone-amber{background:#f1f5f9!important;border-color:#65778e!important;color:#253c5c!important}.tone-rose{background:#f1f5f9!important;border-color:#596b84!important;color:#253c5c!important}.tone-slate{background:#f1f5f9!important;border-color:#65778e!important;color:#253c5c!important}.outcome-box{display:flex;flex-direction:column;align-items:flex-start;gap:8px;border:1px solid;border-radius:12px;padding:18px;text-align:left}.outcome-box strong{font-size:30px}.outcome-box span{font-size:14px;font-weight:600}
@@ -342,41 +342,48 @@ main:has(#app > .auth-card) #app { flex: 1; display: grid; place-items: center; 
 .auth-card > h2 { text-align: center; }
 .auth-card :is(input:not([type=radio],[type=checkbox]), select, textarea) { width: 100%; }
 body:has(.paw-glass-login) {
- background: radial-gradient(ellipse at 16% 20%, #1e3a8acc, transparent 48%),
-             radial-gradient(ellipse at 88% 26%, #0d948888, transparent 50%), #0b162c;
- color: #f8fafc;
+ background: #d8eefb url('/paw-login-background.webp') center right / cover no-repeat fixed;
+ color: #0b2638;
 }
 body:has(.paw-glass-login) aside[aria-label="PAW team"],
 main:has(.paw-glass-login) > :is(header,.shortcut-guide,#teams),
 #app > .auth-card:has(.paw-glass-login) > h2 { display: none; }
 main:has(.paw-glass-login) { margin-inline: auto; padding-block: 0; }
 main:has(.paw-glass-login) #app { display: flex; padding-block: 0; }
-main:has(.paw-glass-login) > footer { color: #d5dfef; }
+main:has(.paw-glass-login) > footer { color: #284b61; }
 #app > .auth-card:has(.paw-glass-login) {
- width: 100%; display: flex; padding: 0; border: 0; background: transparent; box-shadow: none;
+ width: 100%; display: flex; align-self: stretch; padding: 0; border: 0; background: transparent; box-shadow: none;
 }
-.paw-glass-login { width: 100%; display: flex; flex-direction: column; }
+.paw-glass-login { width: 100%; display: flex; flex-direction: column; gap: 24px; }
 .paw-glass-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding-block: 20px; }
-.paw-glass-bar img { width: clamp(100px, 15vw, 155px); height: auto; padding: 6px; border-radius: 10px; background: #fff; }
-.paw-glass-actions { display: flex; gap: 8px; align-items: center; }
+.paw-glass-brands, .paw-glass-actions { display: flex; align-items: center; gap: 8px; }
+.paw-glass-bar img {
+ display: block; width: clamp(108px, 15vw, 176px); height: 48px; object-fit: contain;
+ padding: 5px 8px; border-radius: 10px; background: #fff;
+}
+.paw-glass-actions select { width: auto; }
 .paw-glass-panel {
  width: min(100%, 440px); margin: auto; padding: clamp(20px, 5vw, 34px);
- border: 1px solid #ffffff40; border-radius: 24px; backdrop-filter: blur(22px);
- background: linear-gradient(145deg, #ffffff24, #ffffff0d); box-shadow: 0 20px 55px #02061780;
+ border: 1px solid #fff; border-radius: 24px; backdrop-filter: blur(16px);
+ background: #ffffffec; box-shadow: 0 16px 45px #08354d26;
 }
-.paw-glass-panel h1 { color: #fff; text-align: center; margin: 0 0 20px; font-size: clamp(1.7rem, 5vw, 2.2rem); }
-.paw-glass-panel label { color: #d3f6fa; font-size: .875rem; font-weight: 700; margin: 14px 0 5px; }
+.paw-glass-panel h1 { color: #08354d; text-align: center; margin: 0 0 20px; font-size: clamp(1.7rem, 5vw, 2.2rem); }
+.paw-glass-panel label { color: #111827; font-size: .875rem; font-weight: 700; margin: 14px 0 5px; }
 .paw-glass-login :is(input,select,button) {
- color-scheme: dark; color: #f8fafc; background: #10223a; border: 1px solid #ffffff48;
+ color: #111827; background: #f7fcff; border: 1px solid #8caec0;
  border-radius: 12px; margin: 0; min-height: 44px; font-size: 1rem;
 }
-.paw-glass-login :is(input,select,button):focus-visible { outline: 2px solid #67e8f9; outline-offset: 2px; }
+.paw-glass-login :is(input,select,button):focus-visible { outline: 2px solid #006ea3; outline-offset: 2px; }
 .paw-glass-password { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; }
-.paw-glass-panel [role="alert"] { color: #ffe0dd; margin: 10px 0; }
+.paw-glass-panel [role="alert"] { color: #9c221d; margin: 10px 0; }
 .paw-glass-panel [role="alert"]:empty { display: none; }
 .paw-glass-panel button[type="submit"] {
  width: 100%; margin-top: 18px; border-radius: 999px;
- background: linear-gradient(95deg, #174dc6, #075d9e, #087569); box-shadow: 0 8px 24px #14b8a645;
+ color: #fff; background: #065d85; border-color: #065d85; box-shadow: 0 6px 18px #006ea333;
+}
+@media (max-width: 560px) {
+ .paw-glass-bar { justify-content: center; padding-block: 12px; }
+ .paw-glass-login { gap: 12px; }
 }
 /* Rich PAW palette: colourful accents while keeping all important text dark and readable. */
 :root {

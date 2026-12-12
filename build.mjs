@@ -10,6 +10,7 @@ const modules = [
   ['coachForLifeLogo', 'coach-for-life-logo'],
   ['pawTeamHubLogo', 'paw-team-hub-logo'],
   ['homeShortcutAsset', 'home-shortcut'],
+  ['pawBrandAsset', 'paw-brand-assets'],
   ['changeBlessings,blessingStandings,blessingPublic,personalBlessing,blessingInvite,blessingReferralPath,blessingCongratulations', 'blessings'],
   ['backupExport', 'backup'],
   ['staffRosterService', 'staff-roster-import'],

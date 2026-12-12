@@ -959,8 +959,8 @@ function showLoginChooser(){
  ];
  authShell('PAW Login',
   '<div class="paw-glass-login" lang="'+lang+'">'+
-  '<div class="paw-glass-bar"><img src="/paw-team-hub-logo.png" alt="PAW Team Work">'+
-  '<img src="/coach-for-life-logo.png" alt="Coach For Life">'+
+  '<div class="paw-glass-bar"><div class="paw-glass-brands"><img src="/paw-login-logo.webp" alt="PAW Personality Awareness Workshop">'+
+  '<img src="/coach-for-life-logo.png" alt="Coach For Life"></div>'+
   '<div class="paw-glass-actions"><select aria-label="'+at('ભાષા','भाषा','Language')+'" onchange="setLanguage(this.value)">'+
   shellLanguages.map(language=>'<option value="'+language+'" '+(lang===language?'selected':'')+'>'+({en:'English',hi:'हिन्दी',gu:'ગુજરાતી',mr:'मराठी'}[language])+'</option>').join('')+
   '</select><button type="button" onclick="refreshApp()">'+at('રિફ્રેશ','रिफ्रेश','Refresh')+'</button></div></div>'+
