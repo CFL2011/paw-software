@@ -105,7 +105,7 @@ test('unified login submits the selected role and sends failures to the form', a
  for(const role of ['member','head','leader']){
   form.values={role,email,password};
   await form.onsubmit({currentTarget:form,preventDefault(){}});
-  assert.deepEqual(calls.at(-1),['/api/member-auth/login',{username:email,password,role,batch:'paw-30'}]);
+  assert.deepEqual(calls.at(-1),['/api/member-auth/login',{username:email,password,role}]);
  }
  form.values={role:'owner',email,password};
  await form.onsubmit({currentTarget:form,preventDefault(){}});

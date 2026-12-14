@@ -439,7 +439,6 @@ body:has(.allocation-command-bar) main > header > div:first-child {
 }
 body:has(.allocation-command-bar) main > header { padding: 16px 18px; gap: 14px; }
 body:has(.allocation-command-bar) aside { background: linear-gradient(150deg,#0e172a,#131f38); }
-body:has(.allocation-command-bar) aside .brand::before { background-image: url('/paw-login-logo.webp'); }
 body:has(.allocation-command-bar) #allocationSidebarOwner {
  display: grid; gap: 2px; margin-top: 8px; padding: 8px 10px;
  border: 1px solid #40516f; border-radius: 10px; background: #20304d; color: #fff;
@@ -595,10 +594,10 @@ main > header:after { content: ''; grid-column: 1 / -1; height: 3px; margin-top:
 /* Clear PAW brand lockup: the navy logo sits on a white plate so it stays readable
    against the dark sidebar on small installed-app windows as well as desktop. */
 .brand { width: 100%; font-size: 0; letter-spacing: 0; min-height: 84px; }
-.brand::before { content: ''; display: block; width: 100%; max-width: 214px; height: 84px; border-radius: 14px; background-color: #fff; background-image: url('/paw-team-hub-logo.png'); background-position: center; background-repeat: no-repeat; background-size: 92% auto; box-shadow: 0 7px 18px #02061766; }
+.brand::before { content: ''; display: block; width: 100%; max-width: 214px; height: 84px; border-radius: 14px; background-color: #fff; background-image: url('/paw-login-logo.webp'); background-position: center; background-repeat: no-repeat; background-size: 92% auto; box-shadow: 0 7px 18px #02061766; }
 .brand strong { display: none; }
 .mobilebrand { font-size: 0; letter-spacing: 0; min-height: 52px; }
-.mobilebrand::before { content: ''; display: block; width: 178px; height: 52px; background: url('/paw-team-hub-logo.png') center/contain no-repeat; filter: drop-shadow(0 4px 8px #1d4ed833); }
+.mobilebrand::before { content: ''; display: block; width: 178px; height: 52px; background: url('/paw-login-logo.webp') center/contain no-repeat; filter: drop-shadow(0 4px 8px #1d4ed833); }
 aside[aria-label="PAW team"] { background: linear-gradient(160deg,#0b1730 0%,#172554 56%,#312e81 100%); }
 aside .brand strong { background: linear-gradient(135deg,#2563eb,#7c3aed); box-shadow: 0 5px 14px #2563eb66; }
 aside .nav button { border-radius: 10px; border: 1px solid transparent; border-left: 3px solid var(--nav-accent); background: var(--nav-bg); color: #f8fafc; }
@@ -689,6 +688,33 @@ dialog { background:linear-gradient(145deg,#fff,#f8fbff); border:1px solid #bfdb
   main > header .header-actions { justify-self: center; align-items: center; }
   main > header .header-actions .identity { text-align: center; }
 }
+.brand::before { background-size: contain; }
+aside #navigationLanguage .language-picker {
+ display:grid; gap:7px; padding:10px 12px; margin:0 0 14px;
+ color:#112542; background:#e8f2ff; border:2px solid #8fbaff; box-shadow:0 2px 8px #102c3d33;
+}
+.language-label { font-size:.88rem; font-weight:800; }
+aside #navigationLanguage .language-picker select {
+ width:100%; min-height:42px; margin:0; padding:6px 10px; color:#0f294a; background:#fff;
+ border:1px solid #789cc8; border-radius:8px; font-weight:750;
+}
+.batch-picker { display:grid; gap:3px; color:#203653; font-weight:750; }
+.batch-picker select { min-height:42px; min-width:9rem; font-weight:750; border:1px solid #809fca; }
+.batch-picker select:focus-visible,.language-picker select:focus-visible,.session-action:focus-visible { outline:3px solid #2780f5; outline-offset:2px; }
+.batch-manager-row { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px 16px; padding:14px 0; border-bottom:1px solid #bccbdc; }
+.batch-manager-row small { display:table; font-weight:750; margin-top:4px; padding:2px 8px; border-radius:20px; background:#e7edf4; color:#2a3b52; }
+.batch-manager-row small[data-active] { background:#d8f3e2; color:#164d32; }
+.paw-login-language { display:grid; gap:4px; margin:0; font-weight:750; }
+.paw-login-language select { min-height:42px; margin:0; }
+.session-summary { display:grid; gap:2px; }
+.identity:has(.session-action) { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+.session-action { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:8px 16px; border-radius:8px; background:#124a9c; color:#fff; font-weight:800; text-decoration:none; white-space:nowrap; }
+.session-action:hover { background:#0a3a7c; color:#fff; }
+#pawGlassForm button[type="submit"],.auth-card button[type="submit"] { min-height:46px; font-weight:800; }
+@media(max-width:720px) {
+ aside #navigationLanguage .language-picker { grid-template-columns: minmax(0,1fr) minmax(0,1.6fr); align-items:center; margin:6px 0; }
+ .batch-picker select { max-width:70vw; }
+}
 </style><aside aria-label="PAW team"><div class="app-navigation"><div class="brand"><strong>PAW</strong> team</div><button type="button" class="nav-toggle" id="navToggle" aria-controls="nav" aria-expanded="false">Menu</button></div><div id="navigationLanguage"></div><div class="mobile-owner-nav" id="mobileOwnerNav" role="navigation" aria-label="Owner shortcuts"></div><nav class="nav is-collapsed" id="nav" aria-label="Main navigation"></nav><div class="asidefoot">Coach For Life<div id="allocationSidebarOwner"></div></div></aside><div class="blessings-app-bar"><span class="blessings-app-brand">PAW Blessings</span><a href="/">Open PAW Team</a></div><main><header><div><div class="mobilebrand">PAW team</div><img class="page-cfl-logo" src="/coach-for-life-logo.png" alt="Coach For Life" width="512" height="140"><h1 id="title">કામનો સારાંશ</h1><div id="allocationHeaderBatch"></div></div><div class="header-actions"><button type="button" class="ghost global-refresh" id="globalRefresh" onclick="refreshApp()" title="Reload and show the latest changes">↻ Refresh</button><div class="identity" id="identity">જોડાઈ રહ્યું છે…</div></div></header><details class="card shortcut-guide" id="home-shortcut" hidden><summary id="home-shortcut-title"></summary><p id="home-shortcut-steps"></p><div class="shortcut-guide-controls"><button id="home-shortcut-add" type="button" hidden></button><button class="ghost" id="home-shortcut-close" type="button"></button></div></details><div id="controls"></div><div id="teams" class="teams"></div><div id="app"><div class="card">ડેટા લોડ થઈ રહ્યો છે…</div></div><footer>PAW Team Hub · બધા સમય Asia/Kolkata પ્રમાણે · ફક્ત સોંપાયેલું કામ જ દેખાશે</footer></main><dialog id="modal"></dialog><div id="toast" role="status"></div><script src="/charts.js"></script><script>const navToggle = document.getElementById('navToggle');
 if (navToggle?.addEventListener) {
   const setNavigation = open => {
@@ -714,7 +740,72 @@ const translationKeys=Object.keys(translations).sort((a,b)=>b.length-a.length);
 function tr(s){s=String(s);if(lang==='gu')return s;let out='',i=0;while(i<s.length){let k=translationKeys.find(k=>s.startsWith(k,i));if(k){out+=translations[k][lang==='hi'?0:1];i+=k.length}else out+=s[i++]}return lang==='hi'&&typeof easyHindi==='function'?easyHindi(out):out}
 
 let D=null,view=location.pathname==='/blessings'?'blessings':location.pathname==='/owner-access'?'owners':'overview',team='mission',query='',statusFilter='';const $=x=>document.getElementById(x);const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const role={owner:'Owner',head:'ICL Head',leader:'ICL Leader',member:'ICL Member',incharge:'PAW Incharge'};const tn=t=>t==='mission'?'Mission PAW Calling Team':t==='during'?'During PAW Calling Team':tr('બંને ટીમ');const user=id=>D.users.find(u=>u.id===id)?.name||tr('ફાળવવાનું બાકી');const owner=()=>D.me.role==='owner';const cs=()=>D.contacts.filter(c=>c.team===team);function toast(m){$('toast').textContent=tr(m);$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',6000)}let activeBatch='main';
-async function load(){if(previewRole){render();return}try{let r=await fetch('/api/state',{headers:{'X-Paw-Batch':activeBatch}});let x=await r.json();if(!r.ok){if(x.memberBatchLocked){D=null;liveData=null;$('modal').close();$('app').innerHTML='<div class="card">'+at('ICL Members ફક્ત ચાલુ બૅચ જોઈ શકે છે.','ICL Members सिर्फ चालू बैच देख सकते हैं।','ICL members can only view the current PAW batch.')+'</div>';return}if(x.memberLogin){if(await resumeTeamJoin())return;if(x.mustChange)showMemberPassword();else showMemberLogin();return}$('app').innerHTML=tr('<div class="card"><h2>સિસ્ટમ શરૂ કરવાની બાકી છે</h2><p>')+esc(tr(x.error))+'</p>'+(x.signin?tr('<a target="_top" href="/signin-with-chatgpt?return_to=%2F">ChatGPTથી Login કરો →</a>'):'')+'</div>';$('identity').textContent=tr('પ્રવેશ બાકી');return}if(D&&JSON.stringify(D.accessibleTeams)!==JSON.stringify(x.accessibleTeams))$('modal').close();if(!D&&x.me.role==='member'&&view!=='blessings')view='desk';D=x;liveData=x;activeBatch=x.batchId||'main';if(D.me.team!=='both')team=D.me.team;render();if(maybeOpenAssignmentDemo())return;if(maybeOpenCallingDeskDemo())return;resumePendingCall();if(!await maybeOpenAssignedMemberTrial()){maybeOpenFullDemo();maybeRefreshCflEvents()}}catch(e){$('app').innerHTML=tr('<div class="card">જોડાણ મળ્યું નથી. <button onclick="load()">ફરી પ્રયત્ન કરો</button></div>')}}async function save(action,body,onSaved){if(isInteractiveCallingTrial()&&['callStart','call'].includes(action))return saveCallingTrial(action,body);if(previewRole){toast(tr('આ Previewમાં Save થતું નથી. સાચા કામમાં પાછા જઈને ફેરફાર કરો.'));return false}try{let r=await fetch('/api/action',{method:'POST',headers:{'Content-Type':'application/json','X-Paw-Batch':activeBatch},body:JSON.stringify({action,revision:D.revision,...body})});let x=await r.json();if(!r.ok){toast(x.error);if(r.status===409||r.status===403)await load();return false}toast(x.message);if(x.createdBatchId)activeBatch=x.createdBatchId;$('modal').close();await load();onSaved?.(x);return true}catch(e){toast(tr('જોડાણ તૂટ્યું. Update સાચવાયું છે કે નહીં તે Refresh કરીને તપાસો.'));return false}}
+const workspaceViews=['overview','masterData','contacts','desk','members','assignmentSetup','workshop','history','guide','events','owners','blessings'];
+function workspaceKey(person){return 'paw-workspace-v1:'+person.role+':'+person.id}
+function readWorkspace(person){
+ try{return JSON.parse(localStorage.getItem(workspaceKey(person))||'null')}catch{return null}
+}
+function rememberWorkspace(){
+ if(!D||previewRole||!workspaceViews.includes(view))return;
+ try{localStorage.setItem(workspaceKey(D.me),JSON.stringify({view,batch:D.batchId,team,region:callingDataGroup}))}catch{}
+}
+function restoreWorkspace(saved,data){
+ if(!saved)return;
+ if(location.pathname==='/'&&workspaceViews.includes(saved.view))view=saved.view;
+ if(data.accessibleTeams?.includes(saved.team))team=saved.team;
+ if(['india','international'].includes(saved.region))callingDataGroup=saved.region;
+ overviewScope=team;
+}
+let loadGeneration=0;
+async function load(requestedBatch=activeBatch){
+ if(previewRole){render();return false}
+ const generation=++loadGeneration;
+ const read=batch=>fetch('/api/state',{headers:{'X-Paw-Batch':batch}});
+ try{
+  let response=await read(requestedBatch),data=await response.json();
+  if(generation!==loadGeneration)return false;
+  if(!response.ok){
+   if(data.memberLogin||data.memberBatchLocked){
+    D=null;liveData=null;$('modal').close();
+    if(await resumeTeamJoin())return false;
+    if(data.mustChange)showMemberPassword();else showMemberLogin();
+    if(data.memberBatchLocked)toast(at('ICL ટીમ ફક્ત ચાલુ બૅચ જોઈ શકે છે.','ICL टीम सिर्फ चालू बैच देख सकती है।','ICL staff can only view the active batch.'));
+    return false;
+   }
+   if(D){toast(data.error);return false}
+   $('app').innerHTML='<div class="card">'+esc(data.error)+(data.signin?'<p><a class="session-action" href="/member-login">'+at('લૉગિન કરો','लॉगिन करें','Log in')+'</a></p>':'')+'</div>';
+   return false;
+  }
+  if(!D){
+   const saved=readWorkspace(data.me);
+   if(data.me.role==='owner'&&saved?.batch!==data.batchId&&data.batches?.some(batch=>batch.id===saved?.batch)){
+    const previous=await read(saved.batch);
+    if(generation!==loadGeneration)return false;
+    if(previous.ok){
+     const sameOwner=await previous.json();
+     if(generation!==loadGeneration)return false;
+     if(sameOwner.me.id===data.me.id&&sameOwner.me.role===data.me.role)data=sameOwner;
+    }
+   }
+   restoreWorkspace(saved,data);
+   if(data.me.role==='member'&&view!=='blessings')view='desk';
+  }
+  if(D&&JSON.stringify(D.accessibleTeams)!==JSON.stringify(data.accessibleTeams))$('modal').close();
+  D=data;liveData=data;activeBatch=data.batchId||'main';
+  if(D.me.team!=='both')team=D.me.team;
+  render();
+  if(maybeOpenAssignmentDemo()||maybeOpenCallingDeskDemo())return true;
+  resumePendingCall();
+  if(!await maybeOpenAssignedMemberTrial())maybeRefreshCflEvents();
+  return true;
+ }catch{
+  if(generation!==loadGeneration)return false;
+  if(D)toast(at('જોડાણ મળ્યું નથી. ફરી પ્રયત્ન કરો.','कनेक्शन नहीं मिला। फिर कोशिश करें।','Could not connect. Please try again.'));
+  else $('app').innerHTML=tr('<div class="card">જોડાણ મળ્યું નથી. <button onclick="load()">ફરી પ્રયત્ન કરો</button></div>');
+  return false;
+ }
+}
+async function save(action,body,onSaved){if(isInteractiveCallingTrial()&&['callStart','call'].includes(action))return saveCallingTrial(action,body);if(previewRole){toast(tr('આ Previewમાં Save થતું નથી. સાચા કામમાં પાછા જઈને ફેરફાર કરો.'));return false}try{let r=await fetch('/api/action',{method:'POST',headers:{'Content-Type':'application/json','X-Paw-Batch':activeBatch},body:JSON.stringify({action,revision:D.revision,...body})});let x=await r.json();if(!r.ok){toast(x.error);if(r.status===409||r.status===403)await load();return false}toast(x.message);if(x.createdBatchId)activeBatch=x.createdBatchId;$('modal').close();await load();onSaved?.(x);return true}catch(e){toast(tr('જોડાણ તૂટ્યું. Update સાચવાયું છે કે નહીં તે Refresh કરીને તપાસો.'));return false}}
 const mobileOwnerPages={masterData:'Master Data',contacts:'Data Allocation',desk:'Calling Desk'};
 function renderMobileOwnerNav(){
  $('mobileOwnerNav').innerHTML=owner()?Object.entries(mobileOwnerPages).map(([key,label])=>
@@ -734,7 +825,12 @@ function go(v){view=D?.me.role==='member'&&v!=='blessings'?'desk':v;query='';sta
  if(isOwner)nav.push(['owners',at('Owner ઍક્સેસ','Owner एक्सेस','Owner access')],['history',tr('◷  ફેરફારનો ઇતિહાસ')]);
  $('nav').innerHTML=nav.map(([v,n])=>'<button class="'+(v===view?'active':'')+'" '+(v==='blessings'?'data-blessings ':'')+(owner()&&Object.hasOwn(mobileOwnerPages,v)?'data-mobile-priority ':'')+'onclick="go(\''+v+'\')">'+n+'<small>'+navPurpose(v)+'</small></button>').join('');
  $('title').textContent=nav.find(n=>n[0]===view)?.[1].replace(/^[^A-Za-z\u0900-\u0aff]+/,'')||'PAW';
- $('identity').innerHTML='<b>'+esc(D.me.name)+'</b><br><span class="muted">'+role[D.me.role]+'</span> · '+(D.localMode?'<span>'+['લોકલ આવૃત્તિ','स्थानीय संस्करण','Local edition'][{gu:0,hi:1,en:2}[lang]]+'</span>':D.auth?.kind==='member-password'?'<a href="#" onclick="logoutMember();return false">Logout</a>':D.auth?.kind==='owner-password'?'<a href="#" onclick="logoutOwner();return false">Logout</a>':'<a target="_top" href="/signout-with-chatgpt?return_to=%2F">Logout</a>');
+ const logoutLabel=at('લૉગઆઉટ','लॉग आउट','Log out');
+ const sessionAction=D.localMode?'':D.auth?.kind==='member-password'?
+  '<button class="session-action" type="button" onclick="logoutMember()">'+logoutLabel+'</button>':
+  D.auth?.kind==='owner-password'?'<button class="session-action" type="button" onclick="logoutOwner()">'+logoutLabel+'</button>':
+  '<a class="session-action" target="_top" href="/signout-with-chatgpt?return_to=%2F">'+logoutLabel+'</a>';
+ $('identity').innerHTML='<div class="session-summary"><b>'+esc(D.me.name)+'</b><span>'+role[D.me.role]+'</span></div>'+sessionAction;
  if(isOwnerOverview())$('title').textContent=at('PAW Owner Dashboard','PAW Owner Dashboard','PAW Team Hub Pro · Owner Dashboard');
  renderAllocationHeader();
  if(view==='masterData'&&owner()&&!previewRole)
@@ -755,7 +851,8 @@ function go(v){view=D?.me.role==='member'&&v!=='blessings'?'desk':v;query='';sta
   return;
  }
  lockedScreen();return
-}if(!nav.some(n=>n[0]===view))view=D.me.role==='member'?'desk':'overview';({overview,events:eventsHome,masterData,contacts,desk:callingDesk,members:teamFlowHome,workshop:workshopManager,history,guide,access:accessSettings,owners:ownerAccessSettings,blessings:blessingsHome,assignmentSetup:participantAssignmentLanding})[view]();if(view==='overview'&&!isOwnerOverview())$('app').innerHTML=roleIntro()+$('app').innerHTML}
+}if(!nav.some(n=>n[0]===view)){view=D.me.role==='member'?'desk':'overview';render();return}
+rememberWorkspace();({overview,events:eventsHome,masterData,contacts,desk:callingDesk,members:teamFlowHome,workshop:workshopManager,history,guide,access:accessSettings,owners:ownerAccessSettings,blessings:blessingsHome,assignmentSetup:participantAssignmentLanding})[view]();if(view==='overview'&&!isOwnerOverview())$('app').innerHTML=roleIntro()+$('app').innerHTML}
 function showBlessingNotification(notification){
  const name=esc(notification.name);
  modal('<h2>'+name+' · Blessings WhatsApp message</h2><p>10 પોઇન્ટ ઉમેરાયા. નીચેનો હિન્દી મેસેજ referral link શેર કરનાર માટે છે.</p><label>Message<textarea id="blessing-notification" rows="10" readonly>'+esc(notification.message)+'</textarea></label><div class="toolbar">'+(notification.whatsapp?'<a href="'+esc(notification.whatsapp)+'" target="_blank" rel="noreferrer">Open '+name+'’s WhatsApp</a>':'<span>આ પ્રોફાઇલ માટે માન્ય WhatsApp નંબર ઉપલબ્ધ નથી.</span>')+'<button type="button" class="ghost" id="copy-blessing-notification">Copy message</button></div>');
@@ -1064,8 +1161,10 @@ function masterData(){
    '" onclick="switchTeam(\''+phase+'\')">'+tn(phase)+(D.teamLocks?.[phase]?' 🔒':'')+'</button>').join('');
   $('teams').innerHTML='<div class="owner-command-bar master-command-bar">'+batchToolbar()+
    '<div class="owner-phase-switch" role="group" aria-label="Calling team">'+tabs+'</div>'+
-   (teamLocked?'':'<div class="owner-command-actions"><button type="button" class="master-upload-button" onclick="openCallingUpload()">'+
-    at('ફાઇલ અપલોડ કરો','फ़ाइल अपलोड करें','Upload file')+' (Excel / CSV)</button></div>')+'</div>';
+   '<div class="owner-command-actions"><button type="button" class="ghost" onclick="manageBatchesForm()">'+
+    at('બૅચ સંભાળો','बैच प्रबंधित करें','Manage batches')+'</button>'+
+   (teamLocked?'':'<button type="button" class="master-upload-button" onclick="openCallingUpload()">'+
+    at('ફાઇલ અપલોડ કરો','फ़ाइल अपलोड करें','Upload file')+' (Excel / CSV)</button>')+'</div></div>';
   $('app').innerHTML='<div class="master-data-layout"><div class="owner-filter-bar master-filter-bar">'+callingRegionControl()+
    (mission?'<input class="owner-smart-search" type="search" aria-label="Search master records" placeholder="'+
     at('નામ અથવા ફોન શોધો…','नाम या फोन खोजें…','Search name or phone…')+'" value="'+esc(masterQuery)+'" data-master-search oninput="updateMasterSearch(this)">':'')+'</div>'+
@@ -1285,8 +1384,23 @@ function startOverviewExample(){
 
 let lastWelcomeReportState=null;if(typeof setInterval==='function')setInterval(()=>{if(!D||view!=='overview')return;const next=welcomeReportVisible(D.workshop);if(lastWelcomeReportState!==null&&next!==lastWelcomeReportState)render();lastWelcomeReportState=next},15000);
 function welcomeReportVisible(w,now=Date.now()){if(!w?.startsAt)return true;const ts=Date.parse(w.startsAt+'+05:30');return !Number.isFinite(ts)||now<ts}
-function batchToolbar(part){if(!D)return '';if(D.me.role==='member'||view==='desk')return '';const selector='<label>Batch <select '+(previewRole?'disabled':'')+' onchange="changeBatch(this.value)">'+(D.batches||[{id:'main',name:'PAW 29'}]).map(b=>'<option value="'+esc(b.id)+'" '+(b.id===(D.batchId||'main')?'selected':'')+'>'+esc(b.name)+'</option>').join('')+'</select></label>';const actions=owner()&&view==='contacts'?'<button type="button" onclick="showBatchLoginLinks()">'+at('લૉગિન લિંક અને પાસવર્ડ','लॉगिन लिंक और पासवर्ड','Login link &amp; passwords')+'</button><button class="ghost" onclick="newBatchForm()">'+at('નવી બૅચ','नया बैच','New batch')+'</button><button class="ghost" onclick="manageBatchesForm()">'+at('બૅચ સંભાળો','बैच प्रबंधित करें','Manage batches')+'</button>':'';if(part==='selector')return selector;if(part==='actions')return actions;return '<div class="card batch-toolbar">'+selector+(actions?'<div class="batch-actions">'+actions+'</div>':'')+'</div>'}
-async function changeBatch(id){if(previewRole||D?.me.role==='member'||view==='desk')return;if(D.activeCall){toast(at('પહેલાં Callની Remark સાચવો.','पहले Call की Remark Save करें।','Save the current call remark first.'));return}teamCreationBatch=null;activeBatch=id;overviewLeader='';overviewMember='';overviewPage=1;overviewResultPage=1;$('modal').close();await load()}
+function batchToolbar(part){if(!D||D.me.role==='member'||view==='desk')return '';
+ const batches=D.batches||[{id:'main',name:'PAW 29'}];
+ const selector='<label class="batch-picker"><span>'+at('બૅચ','बैच','Batch')+'</span><select aria-label="'+at('બૅચ બદલો','बैच बदलें','Change batch')+'" '+
+  (previewRole||batches.length<2?'disabled ':'')+' onchange="changeBatch(this.value)">'+batches.map(b=>'<option value="'+esc(b.id)+'" '+
+   (b.id===(D.batchId||'main')?'selected':'')+'>'+esc(b.name)+'</option>').join('')+'</select></label>';
+ const actions=owner()&&view==='contacts'?'<button type="button" onclick="showBatchLoginLinks()">'+at('લૉગિન લિંક અને પાસવર્ડ','लॉगिन लिंक और पासवर्ड','Login link &amp; passwords')+'</button><button class="ghost" onclick="newBatchForm()">'+at('નવી બૅચ','नया बैच','New batch')+'</button><button class="ghost" onclick="manageBatchesForm()">'+at('બૅચ સંભાળો','बैच प्रबंधित करें','Manage batches')+'</button>':'';
+ if(part==='selector')return selector;
+ if(part==='actions')return actions;
+ return '<div class="card batch-toolbar">'+selector+(actions?'<div class="batch-actions">'+actions+'</div>':'')+'</div>';
+}
+async function changeBatch(id){
+ if(previewRole||D?.me.role==='member'||view==='desk')return;
+ if(D.activeCall){toast(at('પહેલાં Callની Remark સાચવો.','पहले Call की Remark Save करें।','Save the current call remark first.'));render();return}
+ teamCreationBatch=null;overviewLeader='';overviewMember='';overviewPage=1;overviewResultPage=1;
+ $('modal').close();
+ if(!await load(id)&&D)render();
+}
 function togglePasswordVisibility(fieldId,button){
  const field=$(fieldId),show=field.type==='password';
  field.type=show?'text':'password';
@@ -1340,7 +1454,7 @@ function isOwnerOverview(){
  return view==='overview'&&D?.me.role==='owner'&&!previewRole;
 }
 function controls(){
- $('navigationLanguage').innerHTML='<label class="language-picker">'+({gu:'ભાષા',hi:'भाषा',en:'Language'}[lang])+' <select aria-label="Language" onchange="setLanguage(this.value)">'+shellLanguages.map(language=>'<option value="'+language+'" '+(lang===language?'selected':'')+'>'+({gu:'ગુજરાતી',hi:'हिन्दी',mr:'मराठी',en:'English'}[language])+'</option>').join('')+'</select></label>';
+ $('navigationLanguage').innerHTML='<label class="language-picker"><span class="language-label">'+({gu:'ભાષા',hi:'भाषा',en:'Language'}[lang])+ '</span><select aria-label="Language" onchange="setLanguage(this.value)">'+shellLanguages.map(language=>'<option value="'+language+'" '+(lang===language?'selected':'')+'>'+({gu:'ગુજરાતી',hi:'हिन्दी',mr:'मराठी',en:'English'}[language])+'</option>').join('')+'</select></label>';
  $('controls').innerHTML=(isOwnerOverview()||((view==='masterData'||view==='contacts')&&D?.me.role==='owner'&&!previewRole)||['owners','events','guide'].includes(view)||(view==='blessings'&&!owner())?'':batchToolbar())+(view==='overview'?cflReminderBanner():'')+(['blessings','owners','events'].includes(view)?'':callGateBanner())+(previewRole?'<div class="notice"><b>'+(assignedMemberTrial?at('Owner Trial · Memberનો સાચો ફાળવેલો ડેટા · Demo Calls અને Remarks Save નહીં થાય','Owner Trial · Member का असली आवंटित डेटा · Demo Calls और Remarks सेव नहीं होंगे','Owner trial · actual assigned data · simulated calls and remarks are not saved'):tr('માત્ર ઉદાહરણ · સાચો ડેટા નથી'))+(assignedMemberTrial?(D.trialLockBypassed?' · '+at('Trialમાં વિભાગ ખોલ્યો છે; સાચા Members માટે Lock યથાવત્ છે','Trial में विभाग खोला है; असली Members के लिए Lock जारी है','Section opened for owner trial; real members remain locked'):''):isInteractiveCallingTrial()?' · '+at('નવો ડેટા મળ્યાનો Trial · Demo Call દબાવો · સાચો ફોન કે Save નહીં થાય','नया डेटा मिलने का Trial · Demo Call दबाएं · असली फोन या Save नहीं होगा','Fresh-assignment trial · press Demo call · no real dialing or saved changes'):overviewExample?' · '+at('જોવા માટેનો Demo · ફેરફાર સાચવાતા નથી · સાચા ફોન થતા નથી','देखने का Demo · बदलाव Save नहीं होते · असली फोन नहीं होते','View-only demo · changes are not saved · no real phone calls'):' · '+role[previewRole])+'</b> <button class="ghost" onclick="exitPreview()">'+tr('Preview બંધ કરો')+'</button></div>':'');
 }
 
@@ -1432,7 +1546,7 @@ function showBatchLoginLinks(encoded){
  };
 }
 function batchLoginLinkFields(batch){
- const url=location.origin+'/member-login?'+new URLSearchParams({batch:batch.id});
+ const url=location.origin+'/member-login';
  return '<p class="small">'+at('આ જ લિંક બધાને મોકલો. લૉગિન પેજ પર દરેક વ્યક્તિ ICL Member, Leader, Head અથવા Owner પસંદ કરી શકે છે.','यही लिंक सबको भेजें। लॉगिन पेज पर हर व्यक्ति ICL Member, Leader, Head या Owner चुन सकता है।','Share this one link. Everyone can select ICL Member, Leader, Head, or Owner on the login page.')+'</p>'+
   '<label>'+at('સોફ્ટવેર લૉગિન લિંક','सॉफ्टवेयर लॉगिन लिंक','Software login link')+'<input type="url" id="batchLoginLink" readonly value="'+esc(url)+'"></label>'+
   '<div class="toolbar"><button class="ghost" type="button" onclick="copyBatchLoginLink()">'+at('લિંક કૉપી કરો','लिंक कॉपी करें','Copy link')+'</button>'+
@@ -1448,19 +1562,21 @@ function manageBatchesForm(){
  if(!owner()||previewRole)return;
  const rows=[...(D.batches||[]).map(b=>({...b,removed:false})),...(D.removedBatches||[]).map(b=>({...b,removed:true}))];
  modal('<h2>'+at('Batches સંભાળો','Batches प्रबंधित करें','Manage batches')+'</h2><p>'+
-  at('ICL Members માટે એક સમયે એક જ બૅચ ખુલ્લો રહેશે.','ICL Members के लिए एक बार में एक ही बैच खुलेगा।','Only one batch can be open for ICL members at a time.')+'</p>'+
+  at('ICL Member, Leader અને Headને ફક્ત Active બૅચ દેખાશે. નવી બૅચ Active કરતાં જૂની બૅચ Off થશે.','ICL Member, Leader और Head को सिर्फ Active बैच दिखेगा। नया बैच Active करने पर पुराना Off हो जाएगा।','ICL Members, Leaders and Heads can see only the active batch. Activating another batch turns the previous one off.')+'</p>'+
   rows.map(b=>{
    const id=encodeURIComponent(b.id).replace(/'/g,'%27'),live=b.id===D.memberLiveBatch;
-   return '<article style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px;border-bottom:1px solid #bccbdc"><div><b>'+
-    esc(b.name)+'</b><small style="display:block">'+(b.removed?'Deleted':live?at('Members માટે ખુલ્લો','Members के लिए खुला','Open for members'):at('Members માટે બંધ','Members के लिए बंद','Locked for members'))+
-    '</small></div><div class="toolbar">'+(b.removed?'':'<button class="ghost" onclick="setLiveMemberBatch(\''+id+'\','+live+')">'+(live?'Lock':'Unlock')+'</button><button class="ghost" onclick="showBatchLoginLinks(\''+id+'\')">'+at('લૉગિન લિંક્સ','लॉगिन लिंक','Login links')+'</button>')+
+   return '<article class="batch-manager-row"><div><b>'+
+    esc(b.name)+'</b><small '+(live?'data-active':'')+'>'+(b.removed?'Deleted':live?'Active':'Off')+
+    '</small></div><div class="toolbar">'+(b.removed?'':'<button class="batch-switch '+(live?'ghost':'')+'" onclick="setLiveMemberBatch(\''+id+'\','+live+',this)">'+(live?at('Off કરો','Off करें','Turn off'):at('Active કરો','Active करें','Make active'))+'</button><button class="ghost" onclick="showBatchLoginLinks(\''+id+'\')">'+at('લૉગિન લિંક્સ','लॉगिन लिंक','Login links')+'</button>')+
     '<button class="ghost" onclick="'+(b.removed?'restoreListedBatch':'deleteListedBatch')+'(\''+esc(b.id)+'\')">' +(b.removed?'Restore':'Delete')+'</button>'+
     (b.removed&&b.id!=='main'?'<button class="ghost" onclick="purgeListedBatch(\''+id+'\')">'+at('કાયમ માટે ડિલીટ કરો','हमेशा के लिए हटाएँ','Permanently delete')+'</button>':'')+'</div></article>';
   }).join(''));
 }
-async function setLiveMemberBatch(encoded,locked){
- if(!owner()||previewRole)return;
- await save('setMemberLiveBatch',{id:locked?null:decodeURIComponent(encoded)},()=>manageBatchesForm());
+async function setLiveMemberBatch(encoded,locked,button){
+ if(!owner()||previewRole||button.disabled)return;
+ button.disabled=true;
+ try{await save('setMemberLiveBatch',{id:locked?null:decodeURIComponent(encoded)},()=>manageBatchesForm())}
+ finally{button.disabled=false}
 }
 function deleteListedBatch(id){if(!owner()||previewRole)return;const b=(D.batches||[]).find(x=>x.id===id);if(!b)return;modal('<h2>Delete batch?</h2><p><b>'+esc(b.name)+'</b></p><p>'+at('Teamનો પ્રવેશ બંધ થશે. Team, Calls અને Files સચવાશે. Manage batchesમાંથી Restore કરી શકશો.','Team का प्रवेश बंद होगा। Team, Calls और Files सुरक्षित रहेंगे। Manage batches से Restore कर सकते हैं।','Team access will stop. Team, calls and files are retained. Restore this batch from Manage batches.')+'</p><button onclick="save(\'batchArchive\',{id:\''+esc(id)+'\'})">Confirm delete</button> <button class="ghost" onclick="manageBatchesForm()">Cancel</button>')}
 async function restoreListedBatch(id){if(!owner()||previewRole)return;await save('batchRestore',{id})}
@@ -1533,7 +1649,7 @@ function showHomeShortcut(){
  window.addEventListener('appinstalled',()=>{remember();guide.hidden=true});
 }
 if(document.documentElement.dataset?.blessingsApp==='true')document.title='PAW Blessings';translateShell();showHomeShortcut();controls();if(location.pathname==='/assignments')participantPortal();else if(location.pathname==='/member-login')openTeamLogin();else if(location.pathname==='/owner-login')showOwnerLogin();else load();if(typeof setInterval==='function')setInterval(()=>{if(D?.me.role==='member'&&$('modal').open){refreshCallingHeader();return}if(D&&!previewRole&&!$('modal').open&&!(view==='assignmentSetup'&&owner()))load()},30000);document.addEventListener?.('visibilitychange',()=>{if(!document.hidden&&D?.me.role==='member'&&$('modal').open){refreshCallingHeader();return}if(!document.hidden&&D&&!previewRole&&!$('modal').open&&!(view==='assignmentSetup'&&owner()))load()});
-const pawAuthFetchWithRoleScope=teamAuthFetch;teamAuthFetch=async function(url,body){if(url==='/api/member-auth/login'&&body&&!body.role){const scope=storedMemberLoginScope();if(scope)body={...body,...scope}}return pawAuthFetchWithRoleScope(url,body)};const pawAuthShell=authShell;authShell=function(title,html){pawAuthShell(title,html);simplifyHindiPage()};const pawLoadWithRoleScope=load;load=async function(){await pawLoadWithRoleScope();if(typeof enforceMemberLinkScope==='function'&&D)enforceMemberLinkScope(D)};if(typeof enforceMemberLinkScope==='function'&&D)enforceMemberLinkScope(D);
+const pawAuthFetchWithRoleScope=teamAuthFetch;teamAuthFetch=async function(url,body){if(url==='/api/member-auth/login'&&body&&!body.role){const scope=storedMemberLoginScope();if(scope)body={...body,...scope}}return pawAuthFetchWithRoleScope(url,body)};const pawAuthShell=authShell;authShell=function(title,html){pawAuthShell(title,html);simplifyHindiPage()};const pawLoadWithRoleScope=load;load=async function(batch){const loaded=await pawLoadWithRoleScope(batch);if(typeof enforceMemberLinkScope==='function'&&D)enforceMemberLinkScope(D);return loaded};if(typeof enforceMemberLinkScope==='function'&&D)enforceMemberLinkScope(D);
 const pawShowMemberLogin=showMemberLogin;
 showMemberLogin=function(){if(location.pathname!=='/member-login'&&!memberLoginScope()){showLoginChooser();return}return pawShowMemberLogin()};
 </script></html>

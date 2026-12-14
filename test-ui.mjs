@@ -54,10 +54,36 @@ for(const lang of ['hi','en']){
 {
  const context={at:(g,h,e)=>e,esc:x=>String(x??''),lang:'en',tr:x=>x};vm.createContext(context);const script=page.match(/<script>([\s\S]*?)<\/script>/)[1];const line=script.split('\n').find(l=>l.startsWith('function renderMasterRows('));vm.runInContext(line,context);const html=context.renderMasterRows({total:23064,page:0,pageSize:50,imports:[],rows:[{id:'source:2',source_row:2,source_sr:'1',original_name:'પરીક્ષણ',name_en:'Test Person',phone_display:'7000000000',country:'India',name_review:1,phone_review:0}]});assert(html.includes('23064'));assert(html.includes('Test Person'));assert(!html.includes('પરીક્ષણ'));assert(html.includes('Verify English spelling'));assert(!html.includes('onclick="startMemberCall'));console.log('Passed: paginated owner master rendering, English-only default, review flags and no owner dialing action.');
 }
+// Reopening the workspace restores the owner's selected batch and tab after authentication.
+{
+ const els=new Map(), requests=[];
+ const el=id=>{if(!els.has(id))els.set(id,{innerHTML:'',textContent:'',style:{},close(){},showModal(){}});return els.get(id)};
+ const root=initial('owner','owner@test.in'), person=root.users[0], ownerKey='paw-workspace-v1:owner:owner';
+ const storage=new Map([[ownerKey,JSON.stringify({view:'history',batch:'batch-two',team:'during',region:'international'})]]);
+ const context=vm.createContext({
+  document:{getElementById:el,documentElement:{},body:{},createTreeWalker(){return{nextNode(){return null}}}},
+  NodeFilter:{SHOW_TEXT:4},location:{pathname:'/',origin:'https://paw.test'},setTimeout(){},URLSearchParams,
+  localStorage:{getItem:key=>storage.get(key),setItem:(key,value)=>storage.set(key,value)},
+  fetch:async(_url,{headers})=>{
+   const batchId=headers['X-Paw-Batch'];
+   requests.push(batchId);
+   return {ok:true,json:async()=>({...root,me:person,batchId,batches:[{id:'main'},{id:'batch-two'}],
+    history:[],accessibleTeams:['mission','during'],contacts:[]})};
+  },
+ });
+ const script=page.match(/<script>([\s\S]*?)<\/script>/)[1];
+ vm.runInContext(script.slice(0,script.indexOf("if(document.documentElement.dataset?.blessingsApp==='true')document.title")),context);
+ await vm.runInContext('load()',context);
+ assert.deepEqual(requests,['main','batch-two']);
+ assert.equal(vm.runInContext('view',context),'history');
+ assert.equal(vm.runInContext('team',context),'during');
+ assert.equal(JSON.parse(storage.get(ownerKey)).batch,'batch-two');
+}
+
 // Batch creation is offered only on the owner's Calling Data page.
 {
  const script=page.match(/<script>([\s\S]*?)<\/script>/)[1];
- const context={D:{me:{role:'owner'},batches:[{id:'main',name:'PAW 29'}]},previewRole:'',view:'overview',owner:()=>true,teamCreationButton:()=>'',esc:String,at:(g,h,e)=>e};vm.createContext(context);vm.runInContext(script.split('\n').find(l=>l.startsWith('function batchToolbar(')),context);
+ const context={D:{me:{role:'owner'},batches:[{id:'main',name:'PAW 29'}]},previewRole:'',view:'overview',owner:()=>true,teamCreationButton:()=>'',esc:String,at:(g,h,e)=>e};vm.createContext(context);vm.runInContext(script.match(/function batchToolbar\(part\)\{[\s\S]*?\n\}/)[0],context);
  assert(!context.batchToolbar().includes('newBatchForm()'));
  context.view='contacts';assert(context.batchToolbar().includes('newBatchForm()'));
  context.owner=()=>false;assert(!context.batchToolbar().includes('newBatchForm()'));
@@ -69,7 +95,7 @@ const c={D:{me:{role:'member',id:'m'},users:[{id:'m',name:'Old Member',role:'mem
 }
 
 // No batch menu or duplicate batch label in the calling desk or member view.
-{const c={D:{me:{role:'owner'},batchName:'PAW 30'},view:'desk',owner:()=>true};vm.createContext(c);vm.runInContext(page.match(/<script>([\s\S]*?)<\/script>/)[1].split('\n').find(l=>l.startsWith('function batchToolbar(')),c);assert.equal(c.batchToolbar(),'');c.view='overview';c.D.me.role='member';assert.equal(c.batchToolbar(),'');}
+{const c={D:{me:{role:'owner'},batchName:'PAW 30'},view:'desk',owner:()=>true};vm.createContext(c);vm.runInContext(page.match(/function batchToolbar\(part\)\{[\s\S]*?\n\}/)[0],c);assert.equal(c.batchToolbar(),'');c.view='overview';c.D.me.role='member';assert.equal(c.batchToolbar(),'');}
 
 // The Head opens a sheet by choosing a leader and then one of that leader's members.
 {

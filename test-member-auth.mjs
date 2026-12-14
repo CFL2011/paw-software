@@ -81,9 +81,17 @@ assert.match(scopedLogin.cookie,/=scope\.member\./);
 const scopedState=await req('/api/state',null,{cookie:scopedLogin.cookie});
 assert.equal(scopedState.data.me.id,setupMember.id);
 assert.equal(scopedState.data.batchId,nextBatch);
-const headScoped=await req('/api/member-auth/login',{username:'head@example.test',password:headPassword,role:'head',batch:'main'});
+const changeLiveBatch=id=>req('/api/action',{
+ action:'setMemberLiveBatch',id,revision:db.prepare('SELECT revision FROM app_state WHERE id=?').get('main').revision
+},{uid:'owner'});
+const headLogin={username:'head@example.test',password:headPassword,role:'head',batch:'main'};
+assert.equal((await req('/api/member-auth/login',headLogin)).status,401);
+assert.equal((await changeLiveBatch('main')).status,200);
+assert.equal((await req('/api/state',null,{cookie:scopedLogin.cookie})).status,401);
+const headScoped=await req('/api/member-auth/login',headLogin);
 assert.equal(headScoped.status,200);
 assert.equal((await req('/api/state',null,{cookie:headScoped.cookie})).data.batchId,'main');
+const staffSessions=[headScoped.cookie];
 for (const role of ['head','leader']) {
  const email = 'reset-'+role+'@example.test';
  const roster = (await req('/api/state',null,{uid:'owner'})).data;
@@ -94,7 +102,14 @@ for (const role of ['head','leader']) {
  const signedIn = await req('/api/member-auth/login',{username:email,password:issued.data.temporaryPassword,role,batch:'main'});
  assert.equal(signedIn.status,200);
  assert.equal((await req('/api/state',null,{cookie:signedIn.cookie})).data.me.role,role);
+ staffSessions.push(signedIn.cookie);
 }
+
+assert.equal((await changeLiveBatch(null)).status,200);
+for(const cookie of staffSessions)assert.equal((await req('/api/state',null,{cookie})).status,401);
+assert.equal((await req('/api/state',null,{uid:'owner'})).status,200);
+assert.equal((await changeLiveBatch(nextBatch)).status,200);
+for(const cookie of staffSessions)assert.equal((await req('/api/state',null,{cookie})).status,401);
 
 const saveLogin = fields=>req('/api/member-accounts',{
  action:'save',memberId:setupMember.id,email:changedAddress,...fields,

@@ -394,7 +394,7 @@ async function openMemberAccount(id,changeLogin=false){
  if(!member)return;
  const batch=activeBatch,headers={'X-Paw-Batch':batch};
  const directLogin=D.sharedLoginPublic;
- const loginUrl=location.origin+'/member-login?'+new URLSearchParams(directLogin?{batch}:{role:member.role,batch});
+ const loginUrl=location.origin+'/member-login'+(directLogin?'':'?'+new URLSearchParams({role:member.role,batch}));
  try{
   const response=await fetch('/api/member-accounts',{headers}),data=await response.json();
   if(!response.ok){toast(data.error);return}
@@ -931,7 +931,7 @@ if(p.file.size>8*1024*1024){
   p.remote=data;
 }delete p.file;await saveParticipantDraft()}const r=await fetch('/api/participant-submit',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+participantKey},body:JSON.stringify({assignment:participantAssignment,language:participantLanguage,requestReview,answers:participantAnswers,files:files.map(p=>p.remote.id),templateVersion:participantData.assignments.find(a=>a.id===participantAssignment).templateVersion})}),x=await r.json();if(!r.ok)throw Error(x.error);await draftDb('delete',participantCacheKey+':'+participantAssignment);participantSending=false;if(x.profileScore){const language=participantLanguage;const finished=participantData.assignments.find(a=>a.id===1);finished.done=true;finished.submission={profileScore:x.profileScore,language};showParticipantScore(x.profileScore,language);return}await participantPortal();if(x.reviewPending){toast('Photos sent for Owner review.');return}toast(at('Assignment Submit થયું · Done','Assignment Submit हुआ · Done','Assignment submitted · Done'))}catch(e){$('participantSaveMessage').textContent=(e.message||'Connection failed.')+' '+at('Draft સચવાયેલો છે. ફરી Submit કરો.','Draft सुरक्षित है। फिर Submit करें।','Your draft is retained. Please retry Submit.')}finally{participantSending=false;const form=$('participantAnswerForm');if(form){form.inert=false;renderParticipantSubmitState()}if(participantAssignment===1)button.disabled=false}}
 let callingDataGroup='india';
-function selectCallingGroup(group){callingDataGroup=group;masterPage=0;query='';statusFilter='';if(view==='masterData')masterData();else contacts()}
+function selectCallingGroup(group){callingDataGroup=group;masterPage=0;query='';statusFilter='';rememberWorkspace();if(view==='masterData')masterData();else contacts()}
 function callingRegionControl(){
   return '<label>'+
     at('વિસ્તાર','क्षेत्र','Region')+'<span class="region-control">'+
@@ -1028,7 +1028,6 @@ function guideDescription(key,fallback){const x={'Overview':['પોતાની
 
 function showLoginChooser(){
  D=null;liveData=null;
- const batch=location.pathname==='/member-login'?memberLoginBatch():null;
  const roles=[
   ['member',at('ICL મેમ્બર લૉગિન','ICL मेंबर लॉगिन','ICL Member Login')],
   ['head',at('ICL હેડ લૉગિન','ICL हेड लॉगिन','ICL Head Login')],
@@ -1039,9 +1038,9 @@ function showLoginChooser(){
   '<div class="paw-glass-login" lang="'+lang+'">'+
   '<div class="paw-glass-bar"><div class="paw-glass-brands"><img src="/paw-login-logo.webp" alt="PAW Personality Awareness Workshop">'+
   '<img src="/coach-for-life-logo.png" alt="Coach For Life"></div>'+
-  '<div class="paw-glass-actions"><select aria-label="'+at('ભાષા','भाषा','Language')+'" onchange="setLanguage(this.value)">'+
+  '<div class="paw-glass-actions"><label class="paw-login-language">'+at('ભાષા','भाषा','Language')+'<select onchange="setLanguage(this.value)">'+
   shellLanguages.map(language=>'<option value="'+language+'" '+(lang===language?'selected':'')+'>'+({en:'English',hi:'हिन्दी',gu:'ગુજરાતી',mr:'मराठी'}[language])+'</option>').join('')+
-  '</select><button type="button" onclick="refreshApp()">'+at('રિફ્રેશ','रिफ्रेश','Refresh')+'</button></div></div>'+
+  '</select></label><button type="button" onclick="refreshApp()">'+at('રિફ્રેશ','रिफ्रेश','Refresh')+'</button></div></div>'+
   '<section class="paw-glass-panel" aria-labelledby="pawLoginHeading"><h1 id="pawLoginHeading">'+at('PAW લૉગિન','PAW लॉगिन','PAW Login')+'</h1>'+
   '<form id="pawGlassForm"><label for="pawGlassRole">'+at('તમારી ભૂમિકા','अपनी भूमिका','Section / Role')+'</label>'+
   '<select required id="pawGlassRole" name="role"><option value="" selected disabled>'+at('ભૂમિકા પસંદ કરો','भूमिका चुनें','Select your role')+'</option>'+
@@ -1062,7 +1061,7 @@ function showLoginChooser(){
     const error=await signInOwner({email,password});
     if(error){message.textContent=error;return}
    }else{
-    const {response,data}=await teamAuthFetch('/api/member-auth/login',{username:email,password,role,...(batch?{batch}:{})});
+    const {response,data}=await teamAuthFetch('/api/member-auth/login',{username:email,password,role});
     if(!response.ok){message.textContent=data.error;return}
     if(data.onboarding){
      location.replace('/member-login'+(pawLoginDestination()==='/blessings'?'?return_to=%2Fblessings':''));
