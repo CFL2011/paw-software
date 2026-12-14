@@ -74,7 +74,7 @@ th { background: var(--accent-soft); color: var(--ink); }
 .overview-disclosure > summary { cursor: pointer; font-weight: 650; color: var(--ink); }
 .overview-disclosure[open] > summary { margin-bottom: 16px; }
 @media(max-width:1000px) { .stats { grid-template-columns: repeat(2,minmax(0,1fr)); } }
-@media(max-width:720px), (max-width:960px) and (max-height:540px) and (orientation:landscape) {
+@media(max-width:760px), (max-width:960px) and (max-height:540px) and (orientation:landscape) {
   aside { position: static; width: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 10px 16px; }
   .app-navigation { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .brand { display: block; margin: 0; }
@@ -150,14 +150,14 @@ th { background:#dbeafe; border-bottom-color:#93c5fd; }
 .saved-team > .toolbar { padding:0 0 8px; }
 .saved-team .tablewrap { overflow:auto; }
 .saved-team table button { min-height:34px; }
-@media(max-width:720px), (max-width:960px) and (max-height:540px) and (orientation:landscape) { #navigationLanguage { margin:8px 0 0; } .batch-toolbar { align-items:start; } }
+@media(max-width:760px), (max-width:960px) and (max-height:540px) and (orientation:landscape) { #navigationLanguage { margin:8px 0 0; } .batch-toolbar { align-items:start; } }
 .workshop-downloads { list-style:none; padding:0; margin:16px 0 0; }
 .workshop-downloads li { display:flex; justify-content:space-between; align-items:center; gap:12px; border-top:1px solid var(--line); padding:10px 0; }
 .workshop-downloads li span { min-width:0; overflow-wrap:anywhere; }
 .file-download { flex:none; padding:6px 10px; border:1px solid var(--line); border-radius:8px; font-weight:650; text-decoration:none; }
 .file-download:hover { background:var(--accent-soft); }
 .desk-note { min-width:var(--note-width); }
-@media(max-width:720px), (max-width:960px) and (max-height:540px) and (orientation:landscape) {
+@media(max-width:760px), (max-width:960px) and (max-height:540px) and (orientation:landscape) {
   .member-desk .toolbar > input,.member-desk .toolbar > select { flex:1 1 100%; min-height:44px; }
   .member-desk .calling-sheet-header { padding:12px; }
   .member-desk .tablewrap { overflow:visible; }
@@ -177,7 +177,7 @@ th { background:#dbeafe; border-bottom-color:#93c5fd; }
   #modal:has(#callform) { max-width:calc(100% - 24px); max-height:calc(100dvh - 24px); }
   #callform input,#callform select,#callform textarea { font-size:16px; }
 }
-@media(max-width:720px), (max-width:960px) and (max-height:540px) and (orientation:landscape) {
+@media(max-width:760px), (max-width:960px) and (max-height:540px) and (orientation:landscape) {
   aside { padding:6px 10px 8px; overflow:visible; }
   aside .brand { font-size:1rem; }
   .brand strong { padding:4px 7px; }
@@ -679,7 +679,7 @@ dialog { background:linear-gradient(145deg,#fff,#f8fbff); border:1px solid #bfdb
 #toast { background:linear-gradient(135deg,#172554,#4338ca); box-shadow:0 8px 24px #17255455; }
 .file-download { background:#ecfeff; border-color:#5eead4; color:#0f766e; }
 .file-download:hover { background:#ccfbf1; }
-@media (max-width:720px), (max-width:960px) and (max-height:540px) and (orientation:landscape) {
+@media (max-width:760px), (max-width:960px) and (max-height:540px) and (orientation:landscape) {
   .brand { min-height: 74px; }
   .brand::before { width: 100%; max-width: 182px; height: 74px; background-size: 92% auto; }
   main { --workspace-gutter: clamp(12px, 3.5vw, 24px); }
@@ -711,11 +711,178 @@ aside #navigationLanguage .language-picker select {
 .session-action { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:8px 16px; border-radius:8px; background:#124a9c; color:#fff; font-weight:800; text-decoration:none; white-space:nowrap; }
 .session-action:hover { background:#0a3a7c; color:#fff; }
 #pawGlassForm button[type="submit"],.auth-card button[type="submit"] { min-height:46px; font-weight:800; }
-@media(max-width:720px) {
+@media(max-width:760px) {
  aside #navigationLanguage .language-picker { grid-template-columns: minmax(0,1fr) minmax(0,1.6fr); align-items:center; margin:6px 0; }
  .batch-picker select { max-width:70vw; }
 }
-</style><aside aria-label="PAW team"><div class="app-navigation"><div class="brand"><strong>PAW</strong> team</div><button type="button" class="nav-toggle" id="navToggle" aria-controls="nav" aria-expanded="false">Menu</button></div><div id="navigationLanguage"></div><div class="mobile-owner-nav" id="mobileOwnerNav" role="navigation" aria-label="Owner shortcuts"></div><nav class="nav is-collapsed" id="nav" aria-label="Main navigation"></nav><div class="asidefoot">Coach For Life<div id="allocationSidebarOwner"></div></div></aside><div class="blessings-app-bar"><span class="blessings-app-brand">PAW Blessings</span><a href="/">Open PAW Team</a></div><main><header><div><div class="mobilebrand">PAW team</div><img class="page-cfl-logo" src="/coach-for-life-logo.png" alt="Coach For Life" width="512" height="140"><h1 id="title">કામનો સારાંશ</h1><div id="allocationHeaderBatch"></div></div><div class="header-actions"><button type="button" class="ghost global-refresh" id="globalRefresh" onclick="refreshApp()" title="Reload and show the latest changes">↻ Refresh</button><div class="identity" id="identity">જોડાઈ રહ્યું છે…</div></div></header><details class="card shortcut-guide" id="home-shortcut" hidden><summary id="home-shortcut-title"></summary><p id="home-shortcut-steps"></p><div class="shortcut-guide-controls"><button id="home-shortcut-add" type="button" hidden></button><button class="ghost" id="home-shortcut-close" type="button"></button></div></details><div id="controls"></div><div id="teams" class="teams"></div><div id="app"><div class="card">ડેટા લોડ થઈ રહ્યો છે…</div></div><footer>PAW Team Hub · બધા સમય Asia/Kolkata પ્રમાણે · ફક્ત સોંપાયેલું કામ જ દેખાશે</footer></main><dialog id="modal"></dialog><div id="toast" role="status"></div><script src="/charts.js"></script><script>const navToggle = document.getElementById('navToggle');
+/* Coach For Life brand and workspace controls */
+:root {
+ --cfl-blue: #0077c8;
+ --cfl-blue-dark: #005a9e;
+ --cfl-blue-soft: #e0f2fe;
+ --cfl-lime: #84bd00;
+ --cfl-lime-soft: #f2fbe0;
+ --cfl-navy: #0b2545;
+ --accent: var(--cfl-blue-dark);
+ --accent-soft: var(--cfl-blue-soft);
+ --sidebar-width: 248px;
+}
+body {
+ background: radial-gradient(circle at 15% 10%, #e0f2fe, #f0f7ff 48%, #f4fbe8);
+ font-family: Arial, "Noto Sans Gujarati", "Noto Sans Devanagari", "Nirmala UI", sans-serif;
+}
+body:has(.paw-glass-login) {
+ background: #d8eefb url('/paw-login-background.webp') center right / cover no-repeat fixed;
+}
+aside[aria-label="PAW team"], body:has(.allocation-command-bar) aside[aria-label="PAW team"] {
+ background: linear-gradient(180deg, #081c36, var(--cfl-navy) 55%, #0f3460);
+ border-color: #334b66;
+}
+aside .brand {
+ width: 100%;
+ min-height: 0;
+ margin: 0;
+ padding: 6px 10px;
+ background: #fff;
+ border: 2px solid var(--cfl-lime);
+ border-radius: 14px;
+}
+aside .brand::before { height: 60px; max-width: 100%; box-shadow: none; }
+aside .nav button:nth-child(n), body:has(.owner-command-bar) aside .nav button:nth-child(n) {
+ min-height: 48px;
+ background: #ffffff0f;
+ color: #e2e8f0;
+ border: 1px solid #ffffff24;
+ border-left: 4px solid transparent;
+ border-radius: 12px;
+}
+aside .nav button small { color: #c5d4e6; }
+aside .nav button:nth-child(n):hover, body:has(.owner-command-bar) aside .nav button:nth-child(n):hover {
+ background: #0077c856;
+ border-color: #84bd0090;
+}
+aside .nav button:nth-child(n).active, body:has(.owner-command-bar) aside .nav button:nth-child(n).active {
+ background: var(--cfl-lime);
+ color: var(--cfl-navy);
+ border-color: #bef264;
+ border-left-color: #fff;
+ box-shadow: none;
+}
+aside .nav button.active small { color: var(--cfl-navy); }
+main { --workspace-width: 100%; --workspace-gutter: clamp(14px, 2vw, 28px); }
+main > header, body:has(.owner-command-bar) main > header {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: center;
+ justify-content: space-between;
+ gap: 12px 16px;
+ background: #fff;
+ border: 1px solid #bae6fd;
+ border-radius: 16px;
+ padding: 12px 18px;
+ box-shadow: 0 6px 24px #0077c814;
+}
+main > header::after { display: none; }
+main > header > div:first-child { flex: 1 1 16rem; text-align: start; }
+main > header h1 { margin: 0; font-size: clamp(1.25rem, 2.2vw, 1.65rem); }
+main > header .header-actions, body:has(.owner-command-bar) main > header .header-actions {
+ flex-direction: row;
+ flex-wrap: wrap;
+ align-items: center;
+ justify-content: flex-end;
+ gap: 10px;
+}
+main > header .identity:has(.session-action) {
+ background: #f8fafc;
+ border: 1px solid var(--line);
+ border-radius: 12px;
+ padding: 4px 8px;
+ text-align: start;
+}
+#headerLanguageSlot .cfl-lang-highlight, aside #navigationLanguage .cfl-lang-highlight {
+ display: flex;
+ align-items: center;
+ gap: 8px;
+ min-height: 46px;
+ margin: 0;
+ padding: 5px 10px;
+ border: 2px solid var(--cfl-lime);
+ border-radius: 999px;
+ background: linear-gradient(135deg, var(--cfl-lime-soft), var(--cfl-blue-soft));
+ color: var(--cfl-navy);
+ box-shadow: 0 3px 12px #84bd0033;
+}
+#headerLanguageSlot .cfl-lang-highlight select, aside #navigationLanguage .cfl-lang-highlight select {
+ width: auto;
+ min-height: 34px;
+ margin: 0;
+ margin-inline-start: auto;
+ padding: 2px 8px;
+ background: #fff;
+ color: var(--cfl-blue-dark);
+ border: 1px solid #8cb8d5;
+ border-radius: 8px;
+ font-weight: 750;
+}
+.lang-globe { font-size: 1.1rem; line-height: 1; }
+.session-action.cfl-logout-btn { gap: 6px; background: #b91c1c; color: #fff; }
+.session-action.cfl-logout-btn:hover { background: #991b1b; }
+button.global-refresh { min-height: 46px; color: var(--cfl-blue-dark)!important; }
+:is(main,dialog) form button[type="submit"]:not(.ghost,.close,:disabled) {
+ min-height: 46px;
+ background: var(--cfl-blue-dark);
+ border-color: var(--cfl-blue-dark);
+ color: #fff;
+}
+:is(main,dialog) form button[type="submit"]:not(.ghost,.close,:disabled):hover { background: var(--cfl-navy); }
+.owner-command-bar, .batch-toolbar, .data-actions { border-color: #bae6fd; border-radius: 16px; box-shadow: 0 6px 20px #0077c812; }
+.batch-picker {
+ display: flex;
+ align-items: center;
+ gap: 8px;
+ min-height: 48px;
+ padding: 4px 10px;
+ border: 2px solid var(--cfl-blue);
+ border-radius: 12px;
+ background: #f0f9ff;
+ color: var(--cfl-navy);
+}
+.batch-picker select { min-width: 0; min-height: 36px; margin: 0; background: #fff; color: var(--cfl-blue-dark); }
+#teams .master-command-bar .master-upload-button:not(:disabled) { background: var(--cfl-lime); border-color: #668d00; color: var(--cfl-navy); }
+#teams .owner-phase-switch button.active { background: var(--cfl-blue-dark); color: #fff; }
+#app .card, #app .stat { border-radius: 16px; }
+#app .stat[class*="tone-"] { border-top: 4px solid var(--cfl-blue)!important; }
+#app .stat[class*="tone-"]:nth-child(even) { border-top-color: var(--cfl-lime)!important; }
+#app thead th, #app .allocation-participants thead th { background: var(--cfl-blue-soft); color: var(--cfl-navy); }
+#headerLanguageSlot { display: none; }
+@media (width > 760px) {
+ aside .app-navigation::after {
+  content: "";
+  display: block;
+  height: 42px;
+  margin: 8px 0 12px;
+  border-radius: 10px;
+  background: #fff url('/coach-for-life-logo.png') center / auto 80% no-repeat;
+ }
+ .page-cfl-logo, aside #navigationLanguage { display: none; }
+ #headerLanguageSlot { display: block; }
+}
+@media (max-width: 760px), (max-width: 960px) and (max-height: 540px) and (orientation: landscape) {
+ aside[aria-label="PAW team"] { width: 100%; }
+ aside .app-navigation::after, body:has(.owner-command-bar) aside .app-navigation::after { display: none; }
+ #headerLanguageSlot { display: none; }
+ aside #navigationLanguage, .page-cfl-logo, body:has(.owner-command-bar) .page-cfl-logo { display: block; }
+ aside .brand { width: auto; flex: 1 1 auto; }
+ aside .brand::before { height: 36px; width: 140px; }
+ aside .nav-toggle { background: var(--cfl-lime); color: var(--cfl-navy); }
+ main { margin-inline-start: 0; }
+ main > header .header-actions, body:has(.owner-command-bar) main > header .header-actions {
+  width: 100%;
+  justify-content: space-between;
+ }
+ .batch-picker { max-width: 100%; }
+}
+</style><aside aria-label="PAW team"><div class="app-navigation"><div class="brand"><strong>PAW</strong> team</div><button type="button" class="nav-toggle" id="navToggle" aria-controls="nav" aria-expanded="false">Menu</button></div><div id="navigationLanguage"></div><div class="mobile-owner-nav" id="mobileOwnerNav" role="navigation" aria-label="Owner shortcuts"></div><nav class="nav is-collapsed" id="nav" aria-label="Main navigation"></nav><div class="asidefoot">Coach For Life<div id="allocationSidebarOwner"></div></div></aside><div class="blessings-app-bar"><span class="blessings-app-brand">PAW Blessings</span><a href="/">Open PAW Team</a></div><main><header><div><div class="mobilebrand">PAW team</div><img class="page-cfl-logo" src="/coach-for-life-logo.png" alt="Coach For Life" width="512" height="140"><h1 id="title">કામનો સારાંશ</h1><div id="allocationHeaderBatch"></div></div><div class="header-actions"><div id="headerLanguageSlot"></div><button type="button" class="ghost global-refresh" id="globalRefresh" onclick="refreshApp()" title="Reload and show the latest changes">↻ Refresh</button><div class="identity" id="identity">જોડાઈ રહ્યું છે…</div></div></header><details class="card shortcut-guide" id="home-shortcut" hidden><summary id="home-shortcut-title"></summary><p id="home-shortcut-steps"></p><div class="shortcut-guide-controls"><button id="home-shortcut-add" type="button" hidden></button><button class="ghost" id="home-shortcut-close" type="button"></button></div></details><div id="controls"></div><div id="teams" class="teams"></div><div id="app"><div class="card">ડેટા લોડ થઈ રહ્યો છે…</div></div><footer>PAW Team Hub · બધા સમય Asia/Kolkata પ્રમાણે · ફક્ત સોંપાયેલું કામ જ દેખાશે</footer></main><dialog id="modal"></dialog><div id="toast" role="status"></div><script src="/charts.js"></script><script>const navToggle = document.getElementById('navToggle');
 if (navToggle?.addEventListener) {
   const setNavigation = open => {
     document.getElementById('nav').classList.toggle('is-collapsed', !open);
@@ -825,11 +992,11 @@ function go(v){view=D?.me.role==='member'&&v!=='blessings'?'desk':v;query='';sta
  if(isOwner)nav.push(['owners',at('Owner ઍક્સેસ','Owner एक्सेस','Owner access')],['history',tr('◷  ફેરફારનો ઇતિહાસ')]);
  $('nav').innerHTML=nav.map(([v,n])=>'<button class="'+(v===view?'active':'')+'" '+(v==='blessings'?'data-blessings ':'')+(owner()&&Object.hasOwn(mobileOwnerPages,v)?'data-mobile-priority ':'')+'onclick="go(\''+v+'\')">'+n+'<small>'+navPurpose(v)+'</small></button>').join('');
  $('title').textContent=nav.find(n=>n[0]===view)?.[1].replace(/^[^A-Za-z\u0900-\u0aff]+/,'')||'PAW';
- const logoutLabel=at('લૉગઆઉટ','लॉग आउट','Log out');
+ const logoutLabel='<span aria-hidden="true">↪</span>'+at('લૉગઆઉટ','लॉग आउट','Log out');
  const sessionAction=D.localMode?'':D.auth?.kind==='member-password'?
-  '<button class="session-action" type="button" onclick="logoutMember()">'+logoutLabel+'</button>':
-  D.auth?.kind==='owner-password'?'<button class="session-action" type="button" onclick="logoutOwner()">'+logoutLabel+'</button>':
-  '<a class="session-action" target="_top" href="/signout-with-chatgpt?return_to=%2F">'+logoutLabel+'</a>';
+  '<button class="session-action cfl-logout-btn" type="button" onclick="logoutMember()">'+logoutLabel+'</button>':
+  D.auth?.kind==='owner-password'?'<button class="session-action cfl-logout-btn" type="button" onclick="logoutOwner()">'+logoutLabel+'</button>':
+  '<a class="session-action cfl-logout-btn" target="_top" href="/signout-with-chatgpt?return_to=%2F">'+logoutLabel+'</a>';
  $('identity').innerHTML='<div class="session-summary"><b>'+esc(D.me.name)+'</b><span>'+role[D.me.role]+'</span></div>'+sessionAction;
  if(isOwnerOverview())$('title').textContent=at('PAW Owner Dashboard','PAW Owner Dashboard','PAW Team Hub Pro · Owner Dashboard');
  renderAllocationHeader();
@@ -1454,7 +1621,13 @@ function isOwnerOverview(){
  return view==='overview'&&D?.me.role==='owner'&&!previewRole;
 }
 function controls(){
- $('navigationLanguage').innerHTML='<label class="language-picker"><span class="language-label">'+({gu:'ભાષા',hi:'भाषा',en:'Language'}[lang])+ '</span><select aria-label="Language" onchange="setLanguage(this.value)">'+shellLanguages.map(language=>'<option value="'+language+'" '+(lang===language?'selected':'')+'>'+({gu:'ગુજરાતી',hi:'हिन्दी',mr:'मराठी',en:'English'}[language])+'</option>').join('')+'</select></label>';
+ const languageLabel=at('ભાષા','भाषा','Language');
+ const langSelectHtml='<label class="language-picker cfl-lang-highlight"><span class="lang-globe" aria-hidden="true">🌐</span>'+
+  '<span class="language-label">'+languageLabel+'</span><select aria-label="'+languageLabel+'" onchange="setLanguage(this.value)">'+
+  shellLanguages.map(language=>'<option value="'+language+'" '+(lang===language?'selected':'')+'>'+
+   ({gu:'ગુજરાતી',hi:'हिन्दी',en:'English'}[language])+'</option>').join('')+'</select></label>';
+ $('headerLanguageSlot').innerHTML=langSelectHtml;
+ $('navigationLanguage').innerHTML=langSelectHtml;
  $('controls').innerHTML=(isOwnerOverview()||((view==='masterData'||view==='contacts')&&D?.me.role==='owner'&&!previewRole)||['owners','events','guide'].includes(view)||(view==='blessings'&&!owner())?'':batchToolbar())+(view==='overview'?cflReminderBanner():'')+(['blessings','owners','events'].includes(view)?'':callGateBanner())+(previewRole?'<div class="notice"><b>'+(assignedMemberTrial?at('Owner Trial · Memberનો સાચો ફાળવેલો ડેટા · Demo Calls અને Remarks Save નહીં થાય','Owner Trial · Member का असली आवंटित डेटा · Demo Calls और Remarks सेव नहीं होंगे','Owner trial · actual assigned data · simulated calls and remarks are not saved'):tr('માત્ર ઉદાહરણ · સાચો ડેટા નથી'))+(assignedMemberTrial?(D.trialLockBypassed?' · '+at('Trialમાં વિભાગ ખોલ્યો છે; સાચા Members માટે Lock યથાવત્ છે','Trial में विभाग खोला है; असली Members के लिए Lock जारी है','Section opened for owner trial; real members remain locked'):''):isInteractiveCallingTrial()?' · '+at('નવો ડેટા મળ્યાનો Trial · Demo Call દબાવો · સાચો ફોન કે Save નહીં થાય','नया डेटा मिलने का Trial · Demo Call दबाएं · असली फोन या Save नहीं होगा','Fresh-assignment trial · press Demo call · no real dialing or saved changes'):overviewExample?' · '+at('જોવા માટેનો Demo · ફેરફાર સાચવાતા નથી · સાચા ફોન થતા નથી','देखने का Demo · बदलाव Save नहीं होते · असली फोन नहीं होते','View-only demo · changes are not saved · no real phone calls'):' · '+role[previewRole])+'</b> <button class="ghost" onclick="exitPreview()">'+tr('Preview બંધ કરો')+'</button></div>':'');
 }
 
