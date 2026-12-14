@@ -3,6 +3,32 @@ import test from 'node:test';
 import vm from 'node:vm';
 import {teamUI} from './worker/team-ui.js';
 
+test('staff login details target the saved WhatsApp number and keep the password out of the URL',async()=>{
+ const fields=new Map();
+ const field=id=>{if(!fields.has(id))fields.set(id,{});return fields.get(id)};
+ const copied=[],opened=[];
+ const ctx=vm.createContext({
+  owner:()=>true,previewRole:'',activeBatch:'main',role:{member:'ICL Member'},
+  $:field,at:(_gu,_hi,en)=>en,esc:String,callingRegion:()=> 'india',
+  navigator:{clipboard:{writeText:async text=>{copied.push(text)}}},
+  window:{open:url=>opened.push(url)},
+  FormData:class{get(){return 'synthetic-test-password'}},
+ });
+ vm.runInContext(teamUI,ctx);
+ let markup;
+ ctx.modal=html=>{markup=html};
+ const member={name:'Test member',role:'member',phone:'9000000012'};
+ const url='https://paw.test/member-login?batch=main';
+ ctx.bindBatchLoginShare(member,'test@example.test','main',url,true);
+ field('shareBatchLogin').onclick();
+ assert.match(markup,/type="password"/);
+ field('batchLoginShareForm').reset=()=>{};
+ await field('batchLoginShareForm').onsubmit({preventDefault(){},submitter:{value:'whatsapp'}});
+ assert.match(copied[0],/Login: https:\/\/paw\.test\/member-login\?batch=main/);
+ assert.match(copied[0],/Select: ICL Member\nEmail: test@example\.test\nPassword: synthetic-test-password/);
+ assert.deepEqual(opened,['https://wa.me/919000000012']);
+});
+
 test('unified login submits the selected role and sends failures to the form', async () => {
  const calls=[], redirects=[];
  const button={};
