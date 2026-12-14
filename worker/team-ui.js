@@ -355,32 +355,40 @@ async function openMemberAccount(id,changeLogin=false){
  if(!member)return;
  const batch=activeBatch,headers={'X-Paw-Batch':batch};
  const directLogin=D.sharedLoginPublic;
- const loginUrl=location.origin+'/member-login?'+new URLSearchParams({role:member.role,batch});
+ const loginUrl=location.origin+'/member-login?'+new URLSearchParams(directLogin?{batch}:{role:member.role,batch});
  try{
   const response=await fetch('/api/member-accounts',{headers}),data=await response.json();
   if(!response.ok){toast(data.error);return}
   const account=data.accounts.find(x=>x.member_id===id);
   const email=account?.email||member.email||'';
+  const sharedPasswordInfo=directLogin?
+   '<p class="small"><b>'+esc(role[member.role])+' · '+(data.rolePasswordsConfigured?.[member.role]?
+    at('બૅચ પાસવર્ડ સેટ છે','बैच पासवर्ड सेट है','Batch password configured'):
+    at('બૅચ પાસવર્ડ સેટ કરવાનું બાકી છે','बैच पासवर्ड सेट करना बाकी है','Batch password needs to be set'))+'</b></p>'+
+   '<p class="small">'+at('Login માટે આ બૅચનો રોલ પાસવર્ડ વાપરો.','लॉगिन के लिए इस बैच की भूमिका का पासवर्ड इस्तेमाल करें।','Use the password for this role and batch to sign in.')+'</p>'+
+   '<button type="button" class="ghost" onclick="showBatchLoginLinks(\''+encodeURIComponent(batch)+'\')">'+
+   at('બૅચના પાસવર્ડ ખોલો','बैच के पासवर्ड खोलें','Open batch password settings')+'</button>':'';
   modal('<h2>'+role[member.role]+' Login · '+esc(member.name)+'</h2><p>'+esc(D.batchName||'PAW 29')+(member.leader?' · '+esc(user(member.leader)):'')+'</p>'+
    '<form id="memberAccountForm"><label>Email <input name="email" type="email" required maxlength="254" autocomplete="off" value="'+esc(email)+'" '+(account&&!changeLogin?'readonly':'')+'></label>'+
-   (directLogin?'<label>'+at('નવો પાસવર્ડ (વૈકલ્પિક)','नया पासवर्ड (वैकल्पिक)','New password (optional)')+'<input id="staffOwnerPassword" name="ownerPassword" type="password" minlength="12" maxlength="128" autocomplete="new-password"></label><button type="button" class="ghost" aria-controls="staffOwnerPassword" onclick="togglePasswordVisibility(\'staffOwnerPassword\',this)">'+at('બતાવો','दिखाएँ','Show')+'</button><p class="small">'+at('તમે લખેલો પાસવર્ડ આગળના Login માટે ચાલુ રહેશે.','आप जो पासवर्ड दर्ज करेंगे, वही आगे के लॉगिन में चलेगा।','The password you enter will be used for future sign-ins.')+'</p>':'')+
-   '<p class="small">'+(!account||changeLogin?
-    at('પાસવર્ડ ખાલી રાખશો તો Owner password આપમેળે બનશે.','पासवर्ड खाली छोड़ने पर Owner password बनेगा।','Leave the password blank to let the Owner password be generated.') :
-    at('પાસવર્ડ ખાલી રાખશો તો હાલનો Owner password ચાલુ રહેશે.','पासवर्ड खाली छोड़ने पर मौजूदा Owner password चलता रहेगा।','Leave the password blank to keep the current Owner password.'))+'</p>'+
+   sharedPasswordInfo+
    '<div class="toolbar"><button type="submit">'+at('સાચવો','सेव करें','Save')+'</button>'+
    (account&&!changeLogin?'<button type="button" class="ghost" onclick="openMemberAccount(\''+esc(id)+'\',true)">'+at('Login ID બદલો','लॉगिन आईडी बदलें','Change login ID')+'</button>':'')+'</div></form>'+
    (changeLogin&&member.role==='member'?'<p><button class="ghost" onclick="transfer(\''+esc(id)+'\')">'+at('બીજા ICL Memberને શીટ આપો','दूसरे ICL Member को शीट दें','Transfer sheet to another ICL Member')+'</button></p>':''));
   $('memberAccountForm').onsubmit=async e=>{
    e.preventDefault();
-   const fields=new FormData(e.target),email=fields.get('email').trim().toLowerCase(),ownerPassword=fields.get('ownerPassword')||undefined;
+   const fields=new FormData(e.target),email=fields.get('email').trim().toLowerCase();
    const button=e.target.querySelector('button[type="submit"]');
    button.disabled=true;
    try{
     const response=await fetch('/api/member-accounts',{method:'POST',headers:{...headers,'Content-Type':'application/json'},
-     body:JSON.stringify({action:'save',memberId:id,email,ownerPassword})}),result=await response.json();
+     body:JSON.stringify({action:'save',memberId:id,email})}),result=await response.json();
     if(!response.ok){toast(result.error);return}
     if(result.unchanged){$('modal').close();toast(at('સાચવ્યું','सेव हो गया','Saved'));return}
     const details='<p>'+esc(result.memberName)+'</p><p>Email: <b>'+esc(result.email)+'</b></p><p><a href="'+esc(loginUrl)+'">'+at('લૉગિન લિંક','लॉगिन लिंक','Login link')+'</a></p>';
+    if(directLogin){
+     modal('<h2>'+at('લૉગિન ઈમેલ સાચવ્યો','लॉगिन ईमेल सेव हुआ','Login email saved')+'</h2>'+details+sharedPasswordInfo);
+     return;
+    }
     if(result.linkedExisting){
      modal('<h2>'+at('Email આ રોલ સાથે જોડાઈ','ईमेल इस भूमिका से जुड़ गई','Email linked to this role')+'</h2>'+details+
       '<p>'+at('હાલનો પાસવર્ડ કામ કરશે.','मौजूदा पासवर्ड काम करेगा।','The current password works.')+'</p>');return;
