@@ -356,8 +356,10 @@ async function copyStaffLoginText(message){
 function bindBatchLoginShare(member,email,batch,loginUrl,passwordConfigured){
  const button=$('shareBatchLogin');
  if(!button)return;
- const number=memberWhatsAppNumber(member),roleLabel=role[member.role];
- button.onclick=()=>{
+ button.onclick=()=>openBatchLoginShare(member,email,batch,loginUrl,passwordConfigured);
+}
+function openBatchLoginShare(member,email,batch,loginUrl,passwordConfigured){
+  const number=memberWhatsAppNumber(member),roleLabel=role[member.role];
   if(!owner()||previewRole||activeBatch!==batch)return;
   modal('<h2>'+at('લૉગિન વિગતો શેર કરો','लॉगिन जानकारी शेयर करें','Share login details')+'</h2>'+
    '<p><b>'+esc(member.name)+'</b> · '+esc(roleLabel)+'<br>'+esc(email)+'</p>'+
@@ -385,7 +387,6 @@ function bindBatchLoginShare(member,email,batch,loginUrl,passwordConfigured){
     if(openChat)window.open('https://wa.me/'+number,'_blank','noopener,noreferrer');
    }
   };
- };
 }
 async function openMemberAccount(id,changeLogin=false){
  if(!owner()||previewRole)return;
@@ -402,6 +403,8 @@ async function openMemberAccount(id,changeLogin=false){
   const passwordConfigured=!!data.rolePasswordsConfigured?.[member.role];
   const shareButton='<button id="shareBatchLogin" type="button" class="ghost">'+
    at('લૉગિન વિગતો શેર કરો','लॉगिन जानकारी शेयर करें','Share login details')+'</button>';
+  const saveAndShareButton='<button type="submit" value="share" class="ghost">'+
+   at('સાચવો અને લૉગિન શેર કરો','सेव करें और लॉगिन शेयर करें','Save &amp; share login details')+'</button>';
   const sharedPasswordInfo=directLogin?
    '<p class="small"><b>'+esc(role[member.role])+' · '+(data.rolePasswordsConfigured?.[member.role]?
     at('બૅચ પાસવર્ડ સેટ છે','बैच पासवर्ड सेट है','Batch password configured'):
@@ -411,25 +414,31 @@ async function openMemberAccount(id,changeLogin=false){
    at('બૅચના પાસવર્ડ ખોલો','बैच के पासवर्ड खोलें','Open batch password settings')+'</button>':'';
   modal('<h2>'+role[member.role]+' Login · '+esc(member.name)+'</h2><p>'+esc(D.batchName||'PAW 29')+(member.leader?' · '+esc(user(member.leader)):'')+'</p>'+
    '<form id="memberAccountForm"><label>Email <input name="email" type="email" required maxlength="254" autocomplete="off" value="'+esc(email)+'" '+(account&&!changeLogin?'readonly':'')+'></label>'+
+   '<label>'+at('મોબાઇલ નંબર','मोबाइल नंबर','Mobile number')+
+   ' <input name="phone" type="tel" maxlength="25" autocomplete="tel" value="'+esc(member.phone||'')+'"></label>'+
+   '<p class="small">'+at('વિદેશી નંબર માટે દેશનો કોડ ઉમેરો.','अंतरराष्ट्रीय नंबर के लिए देश का कोड जोड़ें।','Include the country code for international numbers.')+'</p>'+
    sharedPasswordInfo+
    '<div class="toolbar"><button type="submit">'+at('સાચવો','सेव करें','Save')+'</button>'+
-   (directLogin&&account&&!account.disabled&&account.email?shareButton:'')+
+   (directLogin?saveAndShareButton:'')+
    (account&&!changeLogin?'<button type="button" class="ghost" onclick="openMemberAccount(\''+esc(id)+'\',true)">'+at('Login ID બદલો','लॉगिन आईडी बदलें','Change login ID')+'</button>':'')+'</div></form>'+
    (changeLogin&&member.role==='member'?'<p><button class="ghost" onclick="transfer(\''+esc(id)+'\')">'+at('બીજા ICL Memberને શીટ આપો','दूसरे ICL Member को शीट दें','Transfer sheet to another ICL Member')+'</button></p>':''));
-  if(directLogin&&account&&!account.disabled&&account.email)bindBatchLoginShare(member,account.email,batch,loginUrl,passwordConfigured);
   $('memberAccountForm').onsubmit=async e=>{
    e.preventDefault();
    const fields=new FormData(e.target),email=fields.get('email').trim().toLowerCase();
-   const button=e.target.querySelector('button[type="submit"]');
-   button.disabled=true;
+   const phone=fields.get('phone').trim(),phoneChanged=phone!==String(member.phone||'').trim();
+   const sharing=directLogin&&e.submitter?.value==='share';
+   const buttons=e.target.querySelectorAll('button[type="submit"]');
+   buttons.forEach(button=>{button.disabled=true});
    try{
     const response=await fetch('/api/member-accounts',{method:'POST',headers:{...headers,'Content-Type':'application/json'},
-     body:JSON.stringify({action:'save',memberId:id,email})}),result=await response.json();
+     body:JSON.stringify({action:'save',memberId:id,email,...(phoneChanged?{phone}:{})})}),result=await response.json();
     if(!response.ok){toast(result.error);return}
+    if(phoneChanged)member.phone=phone;
+    if(sharing){openBatchLoginShare(member,result.email,batch,loginUrl,passwordConfigured);return}
     if(result.unchanged){$('modal').close();toast(at('સાચવ્યું','सेव हो गया','Saved'));return}
     const details='<p>'+esc(result.memberName)+'</p><p>Email: <b>'+esc(result.email)+'</b></p><p><a href="'+esc(loginUrl)+'">'+at('લૉગિન લિંક','लॉगिन लिंक','Login link')+'</a></p>';
     if(directLogin){
-     modal('<h2>'+at('લૉગિન ઈમેલ સાચવ્યો','लॉगिन ईमेल सेव हुआ','Login email saved')+'</h2>'+details+sharedPasswordInfo+'<div class="toolbar">'+shareButton+'</div>');
+     modal('<h2>'+at('લૉગિન વિગતો સાચવી','लॉगिन जानकारी सेव हुई','Login details saved')+'</h2>'+details+sharedPasswordInfo+'<div class="toolbar">'+shareButton+'</div>');
      bindBatchLoginShare(member,result.email,batch,loginUrl,passwordConfigured);
      return;
     }
@@ -442,7 +451,7 @@ async function openMemberAccount(id,changeLogin=false){
      '<p>'+passwordLabel+': <b>'+esc(result.batchSetupCode||result.temporaryPassword)+'</b></p>'+
      '<p class="small">'+at('આ Owner password અહીં એક જ વાર દેખાશે.','यह Owner password यहां एक बार दिखेगा।','This Owner password is shown once.')+'</p>'+memberResetDelivery(member));
     bindMemberResetCopy(result,loginUrl,directLogin);
-   }catch{toast('Connection failed. Please retry.')}finally{button.disabled=false}
+   }catch{toast('Connection failed. Please retry.')}finally{buttons.forEach(button=>{button.disabled=false})}
   };
  }catch{toast('Connection failed. Please retry.')}
 }

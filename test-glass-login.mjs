@@ -29,6 +29,33 @@ test('staff login details target the saved WhatsApp number and keep the password
  assert.deepEqual(opened,['https://wa.me/919000000012']);
 });
 
+test('a roster member without a login can save contact details and open sharing',async()=>{
+ const form={querySelectorAll:()=>[]};
+ const calls=[];
+ let markup='';
+ const ctx=vm.createContext({
+  URLSearchParams,owner:()=>true,previewRole:'',activeBatch:'main',role:{member:'ICL Member'},
+  $:()=>form,at:(_gu,_hi,en)=>en,esc:String,callingRegion:()=> 'india',
+  D:{sharedLoginPublic:true,users:[{id:'m1',role:'member',active:true,name:'Test member',phone:'9000000012'}]},
+  location:{origin:'https://paw.test'},
+  FormData:class{get(field){return {email:'test@example.test',phone:'9000000013'}[field]}},
+  fetch:async(_url,options)=>{
+   if(options.body)calls.push(JSON.parse(options.body));
+   return {ok:true,json:async()=>options.body?{email:'test@example.test'}:{accounts:[]}};
+  },
+  toast:message=>assert.fail(message),
+ });
+ vm.runInContext(teamUI,ctx);
+ ctx.modal=html=>{markup=html};
+ await ctx.openMemberAccount('m1',true);
+ assert.match(markup,/name="phone" type="tel"[^>]*value="9000000012"/);
+ assert.match(markup,/Save &amp; share login details/);
+ await form.onsubmit({target:form,preventDefault(){},submitter:{value:'share'}});
+ assert.deepEqual(calls,[{action:'save',memberId:'m1',email:'test@example.test',phone:'9000000013'}]);
+ assert.match(markup,/https:\/\/wa\.me\/919000000013/);
+ assert.match(markup,/You can share the link and email now/);
+});
+
 test('unified login submits the selected role and sends failures to the form', async () => {
  const calls=[], redirects=[];
  const button={};

@@ -45,13 +45,19 @@ async function generateStaffPassword(batch,role){
  const bytes=new Uint8Array(await crypto.subtle.sign('HMAC',key,enc.encode(randomToken(24)))).slice(0,18);
  return btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_');
 }
-export async function provisionMemberAccount(env,root,batchId,body,syncRoster=false){const s=batchId==='main'?root:root.batches?.[batchId],member=s?.users.find(x=>x.id===body.memberId&&x.active&&['member','leader','head'].includes(x.role));if(!member)authFail('Select an active ICL Head, Leader or Member.');const old=await accountForMember(env,batchId,member.id);if(old&&body.action!=='reset')authFail('Login already exists. Use Reset password.',409);const username=String(body.username||old?.username||'').trim().toLowerCase(),email=String(body.email??old?.email??'').trim().toLowerCase()||null;if(!/^[a-z0-9][a-z0-9._-]{3,79}$/.test(username))authFail('Member ID must contain 4–80 English letters, digits, dot, dash or underscore.');if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))authFail('Enter a valid email.');const duplicate=await env.DB.prepare('SELECT id FROM member_accounts WHERE (username=? OR (? IS NOT NULL AND email=?)) AND id<>?').bind(username,email,email,old?.id||'').first();const rosterEmailUpdate=syncRoster?env.DB.prepare(
- `UPDATE app_state SET value=json_set(value,
-  (SELECT ? || '[' || key || '].email' FROM json_each(app_state.value,?) WHERE json_extract(json_each.value,'$.id')=?),?),
-  revision=revision+1 WHERE id='main'
-  AND EXISTS(SELECT 1 FROM json_each(app_state.value,?) WHERE json_extract(json_each.value,'$.id')=? AND json_extract(json_each.value,'$.active')=1)`
- ).bind(batchId==='main'?'$.users':'$.batches."'+batchId+'".users',batchId==='main'?'$.users':'$.batches."'+batchId+'".users',member.id,email,batchId==='main'?'$.users':'$.batches."'+batchId+'".users',member.id):null;
-const rosterWrites=rosterEmailUpdate?[rosterEmailUpdate]:[];
+function memberRosterContactWrite(env,batchId,memberId,contact){
+ const path=batchId==='main'?'$.users':'$.batches."'+batchId+'".users';
+ return env.DB.prepare(
+  `UPDATE app_state SET value=json_set(value,
+   (SELECT ? || '[' || key || ']' FROM json_each(app_state.value,?) WHERE json_extract(json_each.value,'$.id')=?),
+   json_patch((SELECT json_each.value FROM json_each(app_state.value,?) WHERE json_extract(json_each.value,'$.id')=?),?)),
+   revision=revision+1 WHERE id='main'
+   AND EXISTS(SELECT 1 FROM json_each(app_state.value,?) WHERE json_extract(json_each.value,'$.id')=? AND json_extract(json_each.value,'$.active')=1)`
+ ).bind(path,path,memberId,path,memberId,JSON.stringify(contact),path,memberId);
+}
+export async function provisionMemberAccount(env,root,batchId,body,syncRoster=false){const s=batchId==='main'?root:root.batches?.[batchId],member=s?.users.find(x=>x.id===body.memberId&&x.active&&['member','leader','head'].includes(x.role));if(!member)authFail('Select an active ICL Head, Leader or Member.');const old=await accountForMember(env,batchId,member.id);if(old&&body.action!=='reset')authFail('Login already exists. Use Reset password.',409);const username=String(body.username||old?.username||'').trim().toLowerCase(),email=String(body.email??old?.email??'').trim().toLowerCase()||null;if(!/^[a-z0-9][a-z0-9._-]{3,79}$/.test(username))authFail('Member ID must contain 4–80 English letters, digits, dot, dash or underscore.');if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))authFail('Enter a valid email.');const duplicate=await env.DB.prepare('SELECT id FROM member_accounts WHERE (username=? OR (? IS NOT NULL AND email=?)) AND id<>?').bind(username,email,email,old?.id||'').first();const rosterWrites=syncRoster?[memberRosterContactWrite(env,batchId,member.id,{
+ email,...(body.phone!==undefined?{phone:body.phone}:{})
+})]:[];
 if(duplicate){const existing=email?await env.DB.prepare('SELECT * FROM member_accounts WHERE email=?').bind(email).first():null;if(existing&&!old&&body.action==='create'){const samePerson=(existing.batch_id==='main'?root:root.batches?.[existing.batch_id])?.users.find(x=>x.id===existing.member_id);if(!samePerson||samePerson.name.trim().toLowerCase()!==member.name.trim().toLowerCase())authFail('This email belongs to another name. Check the roster before linking.',409);await env.DB.batch([env.DB.prepare('INSERT INTO staff_account_memberships(account_id,batch_id,member_id,linked_at) VALUES(?,?,?,?)').bind(existing.id,batchId,member.id,new Date().toISOString()),env.DB.prepare('UPDATE member_accounts SET disabled=0,must_change=0,version=version+1 WHERE id=?').bind(existing.id),env.DB.prepare('DELETE FROM member_sessions WHERE account_id=?').bind(existing.id),...rosterWrites]);return{accountId:existing.id,username:existing.username,email,memberName:member.name,batchName:s.batchName||'PAW 29',linkedExisting:true,mustChange:false}}authFail('This Member ID or email is already in use.',409)}const password=body.temporaryPassword===undefined?await generateStaffPassword(s,member.role):String(body.temporaryPassword);if((env.SHARED_LOGIN_PUBLIC==='true'&&body.temporaryPassword!==undefined&&!body.ownerPasswordApproved)||password.length<6||password.length>128)authFail('Owner password must contain 6–128 characters.');const salt=randomToken(),passwordHash=await hashPassword(password,salt),id=old?.id||crypto.randomUUID(),at=new Date().toISOString();if(old){await env.DB.batch([env.DB.prepare('UPDATE member_accounts SET username=?,email=?,password_hash=?,salt=?,must_change=0,disabled=0,version=version+1,updated_at=? WHERE id=?').bind(username,email,passwordHash,salt,at,id),env.DB.prepare('DELETE FROM member_sessions WHERE account_id=?').bind(id),...rosterWrites])}else await env.DB.batch([env.DB.prepare('INSERT INTO member_accounts(id,username,email,batch_id,member_id,password_hash,salt,iterations,must_change,disabled,version,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,0,0,1,?,?)').bind(id,username,email,batchId,member.id,passwordHash,salt,ITERATIONS,at,at),...rosterWrites]);return{accountId:id,username,email,temporaryPassword:password,memberName:member.name,batchName:s.batchName||'PAW 29',mustChange:false}}
 export async function memberAuthPublic(req,env){try{const path=new URL(req.url).pathname;if(!env.DB)return authJson({error:'Database unavailable'},503);if(req.method!=='POST'&&!['/api/member-auth/session','/api/member-auth/join-status'].includes(path))return authJson({error:'Method not allowed'},405);if(req.method==='POST'&&req.headers.get('Origin')!==new URL(req.url).origin)return authJson({error:'Invalid origin'},403);const size=Number(req.headers.get('Content-Length'));if(size>4096)authFail('Request too large.',413);const now=Math.floor(Date.now()/1000);
 if(path==='/api/member-auth/logout'){const s=await resolveMemberSession(req,env);if(s)await env.DB.prepare('DELETE FROM member_sessions WHERE token_hash=?').bind(s.token_hash).run();return authJson({ok:true},200,{'Set-Cookie':cookie('',0)})}
@@ -121,7 +127,18 @@ if(saving){
  const email=String(b.email).trim().toLowerCase();
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254)authFail('Enter a valid email.');
  const account=await accountForMember(env,batchId,b.memberId);
- if(account&&email===account.email&&!chosen&&!account.disabled)return authJson({ok:true,unchanged:true,email});
+ if(b.phone!==undefined){
+  b.phone=String(b.phone??'').trim();
+  const digits=b.phone.replace(/\D/g,'').replace(/^00/,'');
+  if(b.phone&&(b.phone.length>25||!/^\+?[\d ()-]+$/.test(b.phone)||digits.length<8||digits.length>15))
+   authFail('Enter a valid mobile number, including the country code for international numbers.');
+ }
+ if(account&&email===account.email&&!chosen&&!account.disabled){
+  if(b.phone===undefined||b.phone===(targetMember.phone||''))return authJson({ok:true,unchanged:true,email});
+  const result=await memberRosterContactWrite(env,batchId,b.memberId,{phone:b.phone}).run();
+  if(!result.meta.changes)authFail('This team member is no longer active.',409);
+  return authJson({ok:true,email,phone:b.phone,memberName:targetMember.name});
+ }
  if(account&&email!==account.email){
   if(await env.DB.prepare('SELECT 1 FROM staff_account_memberships WHERE account_id=? LIMIT 1').bind(account.id).first())
    authFail('This login is shared across roles or batches. To hand over the sheet, select another ICL Member.',409);

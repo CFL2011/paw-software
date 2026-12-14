@@ -100,6 +100,12 @@ const saveLogin = fields=>req('/api/member-accounts',{
  action:'save',memberId:setupMember.id,email:changedAddress,...fields,
 },{uid:'owner',batch:nextBatch});
 assert.equal((await saveLogin({})).data.unchanged,true);
+assert.equal((await saveLogin({phone:'invalid number'})).status,400);
+const mobile='+91 90000 00012';
+assert.equal((await saveLogin({phone:mobile})).data.phone,mobile);
+const savedRoster=(await req('/api/state',null,{uid:'owner',batch:nextBatch})).data;
+assert.equal(savedRoster.users.find(person=>person.id===setupMember.id).phone,mobile);
+assert.equal((await saveLogin({phone:mobile})).data.unchanged,true);
 assert.equal((await req('/api/state',null,{cookie:scopedLogin.cookie})).status,200);
 const savedPassword='Private-save-password-142';
 assert.equal((await saveLogin({ownerPassword:savedPassword})).data.temporaryPassword,savedPassword);
