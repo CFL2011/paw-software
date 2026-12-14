@@ -483,7 +483,16 @@ function teamFlowHome(){
   '</div></section>';
 }
 
-function callingDataLockPanel(){if(!owner())return '';return '<section class="card phase-access"><h3>'+at('ટીમ ઍક્સેસ','टीम का एक्सेस','Team access')+'</h3>'+['mission','during'].map(t=>'<div class="phase-access-item"><b>'+tn(t)+'</b> · '+lockLabel(D.teamLocks?.[t])+' <button class="ghost" '+(previewRole?'disabled':'')+' onclick="changeLock(\''+t+'\','+(!D.teamLocks?.[t])+')">'+(D.teamLocks?.[t]?'Unlock':'Lock')+'</button></div>').join('')+'</section>'}
+function callingDataLockPanel(){
+ if(!owner())return '';
+ return '<section class="card phase-access"><h3>'+at('ટીમ ઍક્સેસ','टीम का एक्सेस','Team access')+'</h3>'+
+  ['mission','during'].map(t=>{
+   const locked=!!D.teamLocks?.[t];
+   return '<div class="phase-access-item"><b>'+tn(t)+'</b> · '+lockLabel(locked)+
+    (D.canManageLocks&&!previewRole?'<button class="ghost" onclick="changeLock(\''+t+'\','+!locked+')">'+
+     (locked?'Unlock':'Lock')+'</button>':'')+'</div>';
+  }).join('')+'</section>';
+}
 function sharedAssignmentLinks(){
  const batch=activeBatch;
  return '<section class="card"><h2>'+at('કાયમી Assignment લિંક્સ','स्थायी Assignment लिंक','Permanent assignment links')+'</h2><p class="small">'+
@@ -501,7 +510,7 @@ async function copySharedAssignmentLink(id){
 }
 function participantAssignmentLanding(){
   $('app').innerHTML='<section class="card"><h2>'+at('Assignmentની તારીખ અને પ્રશ્નો','Assignment की तारीखें और सवाल','Assignment dates and questions')+'</h2><div id="workshopAssignments"></div></section>'+
-    (owner()&&!previewRole?sharedAssignmentLinks():'')+'<section class="card"><div class="sectionhead"><h2>Participant assignments</h2><button class="ghost" onclick="startAssignmentDemo()">Try assignment demo</button></div>'+
+    (owner()&&!previewRole?sharedAssignmentLinks():'')+'<section class="card"><div class="sectionhead"><h2>Participant assignments</h2></div>'+
     '<p class="muted">Open a During PAW participant to manage their personal link and review submissions.</p>'+
     '<label>Find participant<input id="assignmentParticipantSearch" type="search" placeholder="Name or phone" oninput="renderAssignmentParticipants(this.value)"></label>'+
     '<div id="assignmentParticipants"></div></section>';
@@ -933,13 +942,14 @@ function callingRegionControl(){
 }
 function callingDataActions(upload){
   if(!owner())return '';
-  return '<section class="card data-actions" aria-label="Calling data actions">'+callingRegionControl()+(upload?
-      '<div><button '+(D.teamLocks?.[team]!==false?'disabled ':'')+'onclick="openCallingUpload()">'+at('ફાઇલ અપલોડ કરો','फ़ाइल अपलोड करें','Upload file')+'</button>'+
-      (D.teamLocks?.[team]!==false?'<p class="small">'+at('અપલોડ પહેલાં આ ટીમ Unlock કરો.','अपलोड से पहले टीम अनलॉक करें।','Unlock this team to upload data.')+'</p>':'')+'</div>':
-      '<div><button '+(D.teamLocks?.[team]!==false?'disabled ':'')+'onclick="'+(team==='mission'&&D.masterSummary?.total>0?'allocateMasterForm()':'allocate()')+'">'+at('ડેટા ફાળવો','डेटा आवंटित करें','Allocate data')+'</button>'+
-      (D.teamLocks?.[team]!==false?'<p class="small">'+allocationLockMessage(team)+'</p>':'')+'</div>'+
-      (team==='mission'&&D.masterSummary?.total>0?'<button class="ghost" onclick="trialMemberDesk()">'+at('Member Viewનો Trial','Member View का Trial','Try member view')+'</button>':'')
-    )+'</section>';
+  const locked=D.teamLocks?.[team]!==false;
+  const action=upload?'openCallingUpload()':team==='mission'&&D.masterSummary?.total>0?'allocateMasterForm()':'allocate()';
+  const label=upload?at('ફાઇલ અપલોડ કરો','फ़ाइल अपलोड करें','Upload file'):at('ડેટા ફાળવો','डेटा आवंटित करें','Allocate data');
+  const lockMessage=upload?
+   at('અપલોડ પહેલાં આ ટીમ Unlock કરો.','अपलोड से पहले टीम अनलॉक करें।','Unlock this team to upload data.'):
+   allocationLockMessage(team);
+  return '<section class="card data-actions" aria-label="Calling data actions">'+callingRegionControl()+
+   (locked?'<p class="small">'+lockMessage+'</p>':'<button onclick="'+action+'">'+label+'</button>')+'</section>';
 }
 function callingUploadFormat(phase,group){
  const international=group==='international',during=phase==='during';
