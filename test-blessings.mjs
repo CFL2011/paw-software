@@ -58,7 +58,7 @@ for (const role of ['head', 'leader', 'member']) {
   const first = await response.json();
   assert.match(first.personal.link, new RegExp('/test-' + role + '/'));
   assert.match(first.personal.message, /PAW 30/);
-  assert.match(first.personal.message, /Register Now/);
+  assert.match(first.personal.message, /अभी रजिस्टर करें/);
   assert.ok(first.personal.message.includes(first.personal.link));
   assert.ok(!first.personal.message.includes(url));
   const redirect = await worker.fetch(new Request(first.personal.link), env);
@@ -77,7 +77,7 @@ assert.equal(notification.name,'Test leader');
 const whatsapp=new URL(notification.whatsapp);
 assert.equal(whatsapp.pathname,'/919000000001');
 assert.match(whatsapp.searchParams.get('text'), /Sample Participant/);
-assert.match(notification.message,/Total Blessings: 10/);
+assert.match(notification.message,/कुल Blessings: 10/);
 assert.match(notification.message,/\/test-leader\//);
 
 const inviteBatch = {batchName:'PAW 30',workshop:{
@@ -87,11 +87,20 @@ const inviteBatch = {batchName:'PAW 30',workshop:{
 const {blessingInvite}=await import('./worker/blessings.js');
 const invite=blessingInvite(inviteBatch,'https://example.com/my-link');
 assert.match(invite,/13 फ़रवरी 2027|13 फरवरी 2027/);
-assert.match(invite,/8:25 PM to 10:45 PM/);
-assert.match(invite,/Alternate Days/);
-assert.match(invite,/Register Now: https:\/\/example.com\/my-link/);
+assert.match(invite,/8:25 PM से 10:45 PM/);
+assert.match(invite,/एक दिन छोड़कर/);
+assert.match(invite,/अभी रजिस्टर करें: https:\/\/example.com\/my-link/);
 assert.doesNotMatch(blessingInvite({batchName:'PAW 31'},'https://example.com/next'),/स्टार्ट डेट|Alternate Days|टाइम:/);
 
+const inEnglish=blessingInvite(inviteBatch,'https://example.com/my-link','en');
+assert.match(inEnglish,/February 2027/);
+assert.match(inEnglish,/8:25 PM to 10:45 PM/);
+assert.doesNotMatch(inEnglish,/\p{Script=Devanagari}/u);
+const previewEnglish=await (await ownerRequest('/api/blessings?lang=en')).json();
+const previewHindi=await (await ownerRequest('/api/blessings?lang=hi')).json();
+assert.match(previewEnglish.invitePreview,/Personal referral link/);
+assert.match(previewHindi.invitePreview,/व्यक्तिगत रेफ़रल लिंक/);
+assert.doesNotMatch(previewEnglish.invitePreview,/\p{Script=Devanagari}/u);
 const beforeSwitch=(await (await ownerRequest('/api/blessings')).json());
 assert.equal(beforeSwitch.current.id,'paw30');
 assert.equal((await ownerRequest('/api/action','blessingsSetup',{url:'https://example.com/register/paw29'},'main')).status,200);

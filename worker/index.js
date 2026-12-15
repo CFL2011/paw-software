@@ -171,6 +171,7 @@ if(!staffBatchAllowed(root,batchId,u.role,env.SHARED_LOGIN_PUBLIC==='true')){
 if(s.archivedAt&&u.role!=='owner')return json({error:'This batch has been removed by the Owner.'},403);
 if(u.role!=='owner'&&!memberSession){if(env.SHARED_LOGIN_PUBLIC==='true')return json({error:'Sign in with your PAW email and password.',memberLogin:true},401);const account=await env.DB.prepare('SELECT a.id FROM member_accounts a WHERE (a.batch_id=? AND a.member_id=?) OR EXISTS(SELECT 1 FROM staff_account_memberships m WHERE m.account_id=a.id AND m.batch_id=? AND m.member_id=?)').bind(batchId,u.id,batchId,u.id).first();if(account)return json({error:'Use your registered team email and password.',memberLogin:true},401)}
 if(url.pathname==='/api/blessings'){
+ const language=url.searchParams.get('lang')==='en'?'en':'hi';
  const liveId=root.blessingsLiveBatch||liveMemberBatch(root);
  const currentId=ownerAuthorized?batchId:liveId;
  const current=ownerAuthorized?s:currentId==='main'?root:root.batches?.[currentId];
@@ -199,13 +200,13 @@ if(url.pathname==='/api/blessings'){
   const name=campaign?.batchName||'PAW 29';
   const link=profile?new URL(blessingReferralPath(currentId,profile),url).href:'';
   return {current:campaign?{id:currentId,name,url:data.url}:null,leaderboard:ranked,personal:profile?{
-   link,message:blessingInvite(campaign,link),congratulations:blessingCongratulations(data,profile,link),points:profile.points,count:profile.count,referrals:data.registrations.filter(entry=>entry.ref===profile.id).map(entry=>entry.registrant).filter(Boolean),
+   link,message:blessingInvite(campaign,link,language),congratulations:blessingCongratulations(data,profile,link,language),points:profile.points,count:profile.count,referrals:data.registrations.filter(entry=>entry.ref===profile.id).map(entry=>entry.registrant).filter(Boolean),
    rank:profile.points?standings.findIndex(p=>p.points===profile.points)+1:null
   }:null};
  };
  if(req.method==='GET')return json({...profileResponse(),...(ownerAuthorized?{
   url:s.blessings?.url||'',active:liveId===batchId,
-  selectedName:s.batchName||'PAW 29',inviteSchedule:s.blessings?.inviteSchedule||{},invitePreview:blessingInvite(s,'[Personal referral link]'),
+  selectedName:s.batchName||'PAW 29',inviteSchedule:s.blessings?.inviteSchedule||{},invitePreview:blessingInvite(s,language==='en'?'[Personal referral link]':'[व्यक्तिगत रेफ़रल लिंक]',language),
   profiles:s.blessings?blessingStandings(s.blessings).map(({id,name,count,points})=>({id,name,count,points})):[]
  }:{})});
  if(req.method!=='POST')return json({error:'Method not allowed'},405);
@@ -243,7 +244,7 @@ if(['blessingsSetup','blessingsProfile','blessingsCredit'].includes(b.action)){
  if(b.action==='blessingsCredit'){
   const profile=blessingStandings(s.blessings).find(p=>p.id===b.ref);
   const link=new URL(blessingReferralPath(batchId,profile),url).href;
-  const message=blessingCongratulations(s.blessings,profile,link);
+  const message=blessingCongratulations(s.blessings,profile,link,b.language);
   const phone=profile.phone||'';
   const recipient=/^\+[1-9]\d{7,14}$/.test(phone)?phone.slice(1):/^[6-9]\d{9}$/.test(phone)?'91'+phone:'';
   blessingNotification={name:profile.name,message,whatsapp:recipient?'https://wa.me/'+recipient+'?text='+encodeURIComponent(message):''};
