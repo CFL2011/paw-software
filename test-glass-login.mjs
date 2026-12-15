@@ -7,6 +7,7 @@ test('staff login details target the saved WhatsApp number and keep the password
  const fields=new Map();
  const field=id=>{if(!fields.has(id))fields.set(id,{});return fields.get(id)};
  const copied=[],opened=[];
+ let savedPassword='synthetic-test-password';
  const ctx=vm.createContext({
   owner:()=>true,previewRole:'',activeBatch:'main',role:{member:'ICL Member'},
   $:field,at:(_gu,_hi,en)=>en,esc:String,callingRegion:()=> 'india',
@@ -14,7 +15,7 @@ test('staff login details target the saved WhatsApp number and keep the password
   window:{open:url=>opened.push(url)},
   D:{sharedLoginPublic:true,users:[]},location:{origin:'https://paw.test'},
   fetch:async(_path,options)=>options.body?
-   {ok:true,json:async()=>({password:'synthetic-test-password'})}:
+   {ok:true,json:async()=>({password:savedPassword})}:
    {ok:true,json:async()=>({accounts:[{member_id:'member-id',email:'test@example.test'}],rolePasswordsConfigured:{member:true}})},
  });
  vm.runInContext(teamUI,ctx);
@@ -24,13 +25,23 @@ test('staff login details target the saved WhatsApp number and keep the password
  ctx.D.users=[member];
  assert.match(ctx.staffLoginShareButton(member.id),/openMemberAccount[^<>]*false,true/);
  await ctx.openMemberAccount(member.id,false,true);
- assert.match(markup,/saved role password/);
- assert.doesNotMatch(markup,/type="password"|synthetic-test-password/);
- field('batchLoginShareForm').reset=()=>{};
+ assert.match(markup,/>Share on WhatsApp<.*>Copy details</);
+ assert.equal((markup.match(/<button /g)||[]).length,2);
+ assert.doesNotMatch(markup,/<input|<textarea|<a |synthetic-test-password/);
  await field('batchLoginShareForm').onsubmit({preventDefault(){},submitter:{value:'whatsapp'}});
  assert.match(copied[0],/Login: https:\/\/paw\.test\/member-login\n/);
  assert.match(copied[0],/Select: ICL Member\nEmail: test@example\.test\nPassword: synthetic-test-password/);
  assert.deepEqual(opened,['https://wa.me/919000000012']);
+ await field('batchLoginShareForm').onsubmit({preventDefault(){},submitter:{value:'copy'}});
+ assert.equal(copied.length,2);
+ assert.equal(opened.length,1);
+ savedPassword=null;
+ await ctx.openMemberAccount(member.id,false,true);
+ assert.equal((markup.match(/<button /g)||[]).length,2);
+ assert.doesNotMatch(markup,/<input|<textarea/);
+ await field('batchLoginShareForm').onsubmit({preventDefault(){},submitter:{value:'copy'}});
+ assert.match(field('batchLoginShareStatus').textContent,/Save the existing role passwords once/);
+ assert.equal(copied.length,2);
 });
 
 test('a roster member without a login can save contact details and open sharing',async()=>{
@@ -56,8 +67,8 @@ test('a roster member without a login can save contact details and open sharing'
  assert.match(markup,/Save &amp; share login details/);
  await form.onsubmit({target:form,preventDefault(){},submitter:{value:'share'}});
  assert.deepEqual(calls,[{action:'save',memberId:'m1',email:'test@example.test',phone:'9000000013'}]);
- assert.match(markup,/https:\/\/wa\.me\/919000000013/);
- assert.match(markup,/You can share the link and email now/);
+ assert.match(markup,/>Share on WhatsApp<.*>Copy details</);
+ assert.doesNotMatch(markup,/<input|<textarea/);
 });
 
 test('unified login submits the selected role and sends failures to the form', async () => {

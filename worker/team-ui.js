@@ -380,38 +380,37 @@ async function prepareBatchLoginShare(member,email,batch,loginUrl,passwordConfig
  openBatchLoginShare(member,email,batch,loginUrl,passwordConfigured,savedPassword);
 }
 function openBatchLoginShare(member,email,batch,loginUrl,passwordConfigured,savedPassword){
-  const number=memberWhatsAppNumber(member),roleLabel=role[member.role];
+ if(!owner()||previewRole||activeBatch!==batch)return;
+ const number=memberWhatsAppNumber(member),roleLabel=role[member.role];
+ modal('<h2>'+at('લૉગિન વિગતો શેર કરો','लॉगिन जानकारी शेयर करें','Share login details')+'</h2>'+
+  '<form id="batchLoginShareForm"><div class="toolbar">'+
+  '<button type="submit" value="whatsapp">'+at('WhatsApp પર શેર કરો','WhatsApp पर शेयर करें','Share on WhatsApp')+'</button>'+
+  '<button class="ghost" type="submit" value="copy">'+at('વિગતો કૉપી કરો','जानकारी कॉपी करें','Copy details')+'</button>'+
+  '</div></form><p id="batchLoginShareStatus" class="small" role="status" hidden></p>');
+ const form=$('batchLoginShareForm'),status=$('batchLoginShareStatus');
+ const feedback=message=>{status.textContent=message;status.hidden=false};
+ form.onsubmit=async event=>{
+  event.preventDefault();
   if(!owner()||previewRole||activeBatch!==batch)return;
-  modal('<h2>'+at('લૉગિન વિગતો શેર કરો','लॉगिन जानकारी शेयर करें','Share login details')+'</h2>'+
-   '<p><b>'+esc(member.name)+'</b> · '+esc(roleLabel)+'<br>'+esc(email)+'</p>'+
-   (number?'<p><a href="https://wa.me/'+number+'" target="_blank" rel="noopener noreferrer">WhatsApp · +'+number+'</a></p>':'')+
-   '<form id="batchLoginShareForm">'+(savedPassword?
-    '<p>'+at('આ રોલનો સાચવેલો પાસવર્ડ કૉપીમાં સામેલ થશે.','इस भूमिका का सेव किया हुआ पासवर्ड कॉपी में शामिल होगा।','The saved role password will be included when you copy.')+'</p>':passwordConfigured?
-    '<label>'+at('હાલનો બૅચ રોલ પાસવર્ડ','मौजूदा बैच रोल पासवर्ड','Current batch role password')+
-    '<input name="password" type="password" required minlength="12" maxlength="128" autocomplete="new-password"></label><p class="small">'+
-    at('આ જૂનો પાસવર્ડ છે. આગળથી આપમેળે કૉપી કરવા બૅચ સેટિંગ્સમાં એ જ પાસવર્ડ ફરી સાચવો.','यह पुराना पासवर्ड है। आगे से अपने आप कॉपी करने के लिए बैच सेटिंग्स में वही पासवर्ड फिर सेव करें।','To copy this existing password automatically next time, save the same password again in batch settings.')+
-    '</p><button type="button" class="ghost" onclick="showBatchLoginLinks(\''+encodeURIComponent(batch).replace(/'/g,'%27')+'\')">'+
-    at('બૅચ પાસવર્ડ સેટિંગ્સ','बैच पासवर्ड सेटिंग्स','Batch password settings')+'</button>':
-    '<p>'+at('હમણાં લિંક અને ઈમેઇલ શેર કરી શકો છો. પાસવર્ડ મોકલવા પહેલાં બૅચ રોલ પાસવર્ડ સેટ કરો.','अभी लिंक और ईमेल शेयर कर सकते हैं। पासवर्ड भेजने से पहले बैच रोल पासवर्ड सेट करें।','You can share the link and email now. Set the batch role password before sharing a password.')+'</p>')+
-   '<div class="toolbar"><button type="submit" value="copy">'+at('વિગતો કૉપી કરો','जानकारी कॉपी करें','Copy login details')+'</button>'+
-   (number?'<button class="ghost" type="submit" value="whatsapp">'+at('કૉપી કરો અને WhatsApp ખોલો','कॉपी करें और WhatsApp खोलें','Copy &amp; open WhatsApp')+'</button>':'')+
-   '</div></form><p id="memberResetCopyStatus" class="small" role="status"></p>'+
-   '<textarea id="memberResetManualCopy" readonly hidden aria-label="Login details"></textarea>');
-  const form=$('batchLoginShareForm');
-  form.onsubmit=async event=>{
-   event.preventDefault();
-   if(!owner()||previewRole||activeBatch!==batch)return;
-   const password=savedPassword||String(new FormData(form).get('password')||'');
-   if(passwordConfigured&&!password)return;
-   const message=['PAW Team Hub Pro · Login details','Login: '+loginUrl,'Select: '+roleLabel,'Email: '+email,
-    ...(passwordConfigured?['Password: '+password]:[])].join('\n');
-   const openChat=number&&event.submitter?.value==='whatsapp';
-   const copied=await copyStaffLoginText(message);
-   if(copied){
-    form.reset();
-    if(openChat)window.open('https://wa.me/'+number,'_blank','noopener,noreferrer');
-   }
-  };
+  if(!savedPassword){
+   feedback(passwordConfigured?
+    at('બૅચ સેટિંગ્સમાં હાલના રોલ પાસવર્ડ એક વાર ફરી સાચવો, પછી શેર કરો.','बैच सेटिंग्स में मौजूदा भूमिका पासवर्ड एक बार फिर सेव करें, फिर शेयर करें।','Save the existing role passwords once in batch settings, then share again.'):
+    at('શેર કરવા પહેલાં બૅચ સેટિંગ્સમાં રોલ પાસવર્ડ સાચવો.','शेयर करने से पहले बैच सेटिंग्स में भूमिका का पासवर्ड सेव करें।','Set the role password in batch settings before sharing.'));
+   return;
+  }
+  const whatsapp=event.submitter?.value==='whatsapp';
+  if(whatsapp&&!number){
+   feedback(at('WhatsApp માટે સાચો મોબાઇલ નંબર સેવ કરો અથવા Copy details વાપરો.','WhatsApp के लिए सही मोबाइल नंबर सेव करें या Copy details इस्तेमाल करें।','Save a valid mobile number for WhatsApp or use Copy details.'));
+   return;
+  }
+  const message=['PAW Team Hub Pro · Login details','Login: '+loginUrl,'Select: '+roleLabel,'Email: '+email,'Password: '+savedPassword].join('\n');
+  try{await navigator.clipboard.writeText(message)}
+  catch{feedback(at('કૉપી થઈ શક્યું નથી. બ્રાઉઝરમાં ક્લિપબોર્ડની પરવાનગી આપીને ફરી પ્રયત્ન કરો.','कॉपी नहीं हुआ। ब्राउज़र में क्लिपबोर्ड की अनुमति देकर फिर कोशिश करें।','Could not copy. Allow clipboard access in your browser and try again.'));return}
+  feedback(whatsapp?
+   at('વિગતો કૉપી થઈ. WhatsApp ચેટમાં પેસ્ટ કરીને મોકલો.','जानकारी कॉपी हुई। WhatsApp चैट में पेस्ट करके भेजें।','Details copied. Paste and send them in WhatsApp.'):
+   at('વિગતો કૉપી થઈ.','जानकारी कॉपी हुई।','Details copied.'));
+  if(whatsapp)window.open('https://wa.me/'+number,'_blank','noopener,noreferrer');
+ };
 }
 async function openMemberAccount(id,changeLogin=false,shareNow=false){
  if(!owner()||previewRole)return;
