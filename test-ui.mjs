@@ -32,6 +32,10 @@ for(const lang of ['hi','en']){
   assert.equal(el('teams').hidden,true);
   assert.equal(el('teams').innerHTML,'');
  }
+ vm.runInContext("D.batches=[{id:'main',name:'PAW 29'}];manageBatchesForm();delete D.batches;",context);
+ assert.match(el('modal').innerHTML,/showBatchLoginLinks[\s\S]*deleteListedBatch/);
+ assert.doesNotMatch(el('modal').innerHTML,/setLiveMemberBatch|batch-switch|data-active/);
+ el('modal').close();
  vm.runInContext("go('contacts')",context);
  assert.doesNotMatch(el('app').innerHTML,/trialMemberDesk/);
  vm.runInContext("go('masterData')",context);

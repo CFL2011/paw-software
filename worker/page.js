@@ -703,7 +703,6 @@ aside #navigationLanguage .language-picker select {
 .batch-picker select:focus-visible,.language-picker select:focus-visible,.session-action:focus-visible { outline:3px solid #2780f5; outline-offset:2px; }
 .batch-manager-row { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px 16px; padding:14px 0; border-bottom:1px solid #bccbdc; }
 .batch-manager-row small { display:table; font-weight:750; margin-top:4px; padding:2px 8px; border-radius:20px; background:#e7edf4; color:#2a3b52; }
-.batch-manager-row small[data-active] { background:#d8f3e2; color:#164d32; }
 .paw-login-language { display:grid; gap:4px; margin:0; font-weight:750; }
 .paw-login-language select { min-height:42px; margin:0; }
 .session-summary { display:grid; gap:2px; }
@@ -1633,7 +1632,7 @@ function batchToolbar(part){if(!D||D.me.role==='member'||view==='desk')return ''
  const selector='<div class="batch-selection"><label class="batch-picker'+statusClass+'"><span>'+at('બૅચ','बैच','Batch')+'</span><select aria-label="'+at('બૅચ બદલો','बैच बदलें','Change batch')+'" '+
   (previewRole||batches.length<2?'disabled ':'')+' onchange="changeBatch(this.value)">'+batches.map(b=>'<option value="'+esc(b.id)+'" '+
    (b.id===selected?'selected':'')+'>'+esc(b.name)+(canSwitch&&b.id!==selected?' · '+(b.id===D.memberLiveBatch?activeLabel:offLabel):'')+'</option>').join('')+'</select></label>'+
-  (canSwitch?'<button type="button" class="ghost batch-access-toggle'+statusClass+'" onclick="setLiveMemberBatch(\''+id+'\','+active+',this,false)" aria-label="'+
+  (canSwitch?'<button type="button" class="ghost batch-access-toggle'+statusClass+'" onclick="setLiveMemberBatch(\''+id+'\','+active+',this)" aria-label="'+
    esc((active?activeLabel:offLabel)+' · '+actionLabel)+'"><strong>'+(active?activeLabel:offLabel)+'</strong><span>'+actionLabel+'</span></button>':'')+'</div>';
  const actions=owner()&&view==='contacts'?'<button type="button" onclick="showBatchLoginLinks()">'+at('લૉગિન લિંક અને પાસવર્ડ','लॉगिन लिंक और पासवर्ड','Login link &amp; passwords')+'</button><button class="ghost" onclick="newBatchForm()">'+at('નવી બૅચ','नया बैच','New batch')+'</button><button class="ghost" onclick="manageBatchesForm()">'+at('બૅચ સંભાળો','बैच प्रबंधित करें','Manage batches')+'</button>':'';
  if(part==='selector')return selector;
@@ -1813,21 +1812,21 @@ async function copyBatchLoginLink(){
 function manageBatchesForm(){
  if(!owner()||previewRole)return;
  const rows=[...(D.batches||[]).map(b=>({...b,removed:false})),...(D.removedBatches||[]).map(b=>({...b,removed:true}))];
- modal('<h2>'+at('Batches સંભાળો','Batches प्रबंधित करें','Manage batches')+'</h2><p>'+
-  at('ICL Member, Leader અને Headને ફક્ત Active બૅચ દેખાશે. નવી બૅચ Active કરતાં જૂની બૅચ Off થશે.','ICL Member, Leader और Head को सिर्फ Active बैच दिखेगा। नया बैच Active करने पर पुराना Off हो जाएगा।','ICL Members, Leaders and Heads can see only the active batch. Activating another batch turns the previous one off.')+'</p>'+
+ modal('<h2>'+at('Batches સંભાળો','Batches प्रबंधित करें','Manage batches')+'</h2>'+
   rows.map(b=>{
-   const id=encodeURIComponent(b.id).replace(/'/g,'%27'),live=b.id===D.memberLiveBatch;
+   const id=encodeURIComponent(b.id).replace(/'/g,'%27');
    return '<article class="batch-manager-row"><div><b>'+
-    esc(b.name)+'</b><small '+(live?'data-active':'')+'>'+(b.removed?'Deleted':live?'Active':'Off')+
-    '</small></div><div class="toolbar">'+(b.removed?'':'<button class="batch-switch '+(live?'ghost':'')+'" onclick="setLiveMemberBatch(\''+id+'\','+live+',this)">'+(live?at('Off કરો','Off करें','Turn off'):at('Active કરો','Active करें','Make active'))+'</button><button class="ghost" onclick="showBatchLoginLinks(\''+id+'\')">'+at('લૉગિન લિંક્સ','लॉगिन लिंक','Login links')+'</button>')+
+    esc(b.name)+'</b>'+(b.removed?'<small>'+at('કાઢેલી','हटाया गया','Deleted')+'</small>':'')+
+    '</div><div class="toolbar">'+(b.removed?'':'<button class="ghost" onclick="showBatchLoginLinks(\''+id+'\')">'+
+      at('લૉગિન લિંક્સ','लॉगिन लिंक','Login links')+'</button>')+
     '<button class="ghost" onclick="'+(b.removed?'restoreListedBatch':'deleteListedBatch')+'(\''+esc(b.id)+'\')">' +(b.removed?'Restore':'Delete')+'</button>'+
     (b.removed&&b.id!=='main'?'<button class="ghost" onclick="purgeListedBatch(\''+id+'\')">'+at('કાયમ માટે ડિલીટ કરો','हमेशा के लिए हटाएँ','Permanently delete')+'</button>':'')+'</div></article>';
   }).join(''));
 }
-async function setLiveMemberBatch(encoded,locked,button,reopenManager=true){
+async function setLiveMemberBatch(encoded,locked,button){
  if(!owner()||previewRole||button.disabled)return;
  button.disabled=true;
- try{await save('setMemberLiveBatch',{id:locked?null:decodeURIComponent(encoded)},reopenManager?manageBatchesForm:undefined)}
+ try{await save('setMemberLiveBatch',{id:locked?null:decodeURIComponent(encoded)})}
  finally{button.disabled=false}
 }
 function deleteListedBatch(id){if(!owner()||previewRole)return;const b=(D.batches||[]).find(x=>x.id===id);if(!b)return;modal('<h2>Delete batch?</h2><p><b>'+esc(b.name)+'</b></p><p>'+at('Teamનો પ્રવેશ બંધ થશે. Team, Calls અને Files સચવાશે. Manage batchesમાંથી Restore કરી શકશો.','Team का प्रवेश बंद होगा। Team, Calls और Files सुरक्षित रहेंगे। Manage batches से Restore कर सकते हैं।','Team access will stop. Team, calls and files are retained. Restore this batch from Manage batches.')+'</p><button onclick="save(\'batchArchive\',{id:\''+esc(id)+'\'})">Confirm delete</button> <button class="ghost" onclick="manageBatchesForm()">Cancel</button>')}
