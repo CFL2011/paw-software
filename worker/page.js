@@ -594,7 +594,7 @@ main > header:after { content: ''; grid-column: 1 / -1; height: 3px; margin-top:
 /* Clear PAW brand lockup: the navy logo sits on a white plate so it stays readable
    against the dark sidebar on small installed-app windows as well as desktop. */
 .brand { width: 100%; font-size: 0; letter-spacing: 0; min-height: 84px; }
-.brand::before { content: ''; display: block; width: 100%; max-width: 214px; height: 84px; border-radius: 14px; background-color: #fff; background-image: url('/paw-login-logo.webp'); background-position: center; background-repeat: no-repeat; background-size: 92% auto; box-shadow: 0 7px 18px #02061766; }
+.brand::before { content: ''; display: block; width: 100%; max-width: 214px; height: 84px; border-radius: 14px; background-color: #fff; background-image: url('/paw-sidebar-logo.webp'); background-position: center; background-repeat: no-repeat; background-size: 92% auto; box-shadow: 0 7px 18px #02061766; }
 .brand strong { display: none; }
 .mobilebrand { font-size: 0; letter-spacing: 0; min-height: 52px; }
 .mobilebrand::before { content: ''; display: block; width: 178px; height: 52px; background: url('/paw-login-logo.webp') center/contain no-repeat; filter: drop-shadow(0 4px 8px #1d4ed833); }
