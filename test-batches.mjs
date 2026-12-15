@@ -28,18 +28,29 @@ assert.equal((await req('member','main','setMemberLiveBatch',{id:'main'})).statu
 assert.equal((await req('owner','main','setMemberLiveBatch',{id:'main'})).status,200);
 assert.equal((await req('member',id)).status,403);
 assert.equal((await req('member','main','callStart',{id:'old'})).status,200);
-assert.equal((await req('owner','main','setMemberLiveBatch',{id})).status,409);
-assert.equal((await req('member','main','call',{id:'old',status:'વાત થઈ',notes:'Finished'})).status,200);
+const oldCall= (await req('member','main')).activeCall;
+assert.equal(oldCall.contactId,'old');
+assert.equal((await req('owner','main','setMemberLiveBatch',{id})).status,200);
+const current=await req('member',id);
+assert.equal(current.batchId,id);
+assert.deepEqual(current.contacts.map(contact=>contact.id),[newContact.id]);
+assert.equal(current.activeCall,null);
+assert.equal((await req('member','main','call',{id:'old',status:'વાત થઈ',notes:'Must not save while off'})).status,404);
+assert.equal((await req('member',id,'callStart',{id:newContact.id})).status,200);
 assert.equal((await req('owner','main','setMemberLiveBatch',{id:null})).status,200);
 assert.equal((await req('member','main')).status,403);
+assert.equal((await req('member',id)).status,403);
+assert.equal((await req('owner','main','setMemberLiveBatch',{id:'main'})).status,200);
+assert.deepEqual((await req('member','main')).activeCall,oldCall);
+assert.equal((await req('member','main','call',{id:'old',status:'વાત થઈ',notes:'Finished'})).status,200);
 assert.equal((await req('owner','main','setMemberLiveBatch',{id})).status,200);
-assert.equal((await req('member',id,'callStart',{id:newContact.id})).status,200);
+assert.equal((await req('member',id)).activeCall.contactId,newContact.id);
 assert.equal((await req('member',id,'call',{id:newContact.id,status:'વાત થઈ',notes:'Finished'})).status,200);
 
 assert.equal((await req('owner',id,'batchCreate',{name:'PAW 30'})).status,400);const empty=await req('owner',id,'batchCreate',{name:'PAW 31',copyTeam:false,teamPassword:'PAW 31',schedule});assert.equal((await req('owner',empty.createdBatchId)).users.length,1);assert.equal((await req('member',empty.createdBatchId)).status,403);assert.equal((await req('owner',empty.createdBatchId,'user',{user:{name:'New member',email:'new@test.in',role:'member',team:'mission'}})).status,200);assert.equal((await req('owner','main','setMemberLiveBatch',{id:empty.createdBatchId})).status,200);const newcomer=await req('new');assert.equal(newcomer.status,200);assert.equal(newcomer.batchId,empty.createdBatchId);assert.equal(newcomer.batches.length,1);assert.equal((await req('owner','missing')).status,404);
 assert.equal((await req('owner',id,'workshop',{name:'PAW 30',dates:['2026-12-01','2026-12-03','2026-12-05','2026-12-07'],startsAt:'2026-12-01T19:00'})).status,200);assert.equal((await req('owner',id,'workshop',{name:'bad',dates:['2026-12-01','','',''],startsAt:'2026-12-02T19:00'})).status,400);
 const page=readFileSync('./worker/page.js','utf8');const ctx={Date,Map,at:(g,h,e)=>e};vm.createContext(ctx);for(const name of ['welcomeReportVisible','registrationCohort','chartGroups']){const line=page.split('\n').find(l=>l.startsWith('function '+name+'('));vm.runInContext(line,ctx)}assert.equal(ctx.welcomeReportVisible({startsAt:'2026-12-01T19:00'},Date.parse('2026-12-01T13:29:59Z')),true);assert.equal(ctx.welcomeReportVisible({startsAt:'2026-12-01T19:00'},Date.parse('2026-12-01T13:30:00Z')),false);const cohort=ctx.registrationCohort([{id:'1',phone:'111',team:'mission',status:'Registered',country:'India'},{id:'2',phone:'111',team:'during',country:'Canada'},{id:'3',team:'mission',status:'બાકી'},{id:'4',team:'during'}]);assert.equal(cohort.length,2);assert.equal(cohort[0].country,'Canada');assert.equal(ctx.chartGroups(cohort,'country').find(x=>x.label==='Information missing').count,1);assert.ok(page.includes('<th>Sr. No.</th><th>Participant</th>'));
-console.log('Passed: persistent isolated batches, empty/copy roster, preserved old records, access checks, cross-batch call gate, demographics, exact IST welcome cutoff, deduplicated registrations and missing-value charts.');
+console.log('Passed: persistent isolated batches, empty/copy roster, preserved old records, access checks, pending calls preserved independently per batch, demographics, exact IST welcome cutoff, deduplicated registrations and missing-value charts.');
 
 vm.runInContext(page.split('\n').find(l=>l.startsWith('function batchReportText(')),ctx);ctx.D={batchName:'PAW Test',contacts:[{id:'i',team:'mission',phone:'111',status:'Registered',region:'international',kind:'first'},{id:'j',team:'during',phone:'111',region:'international',kind:'first',assignments:[true,false,false,false]},{id:'k',team:'during',phone:'222',region:'india',kind:'repeater',assignments:[true,true,false,false]}]};const report=ctx.batchReportText();assert.ok(report.includes('total Registrations: 2\ninternational registration :- 1\nfirst time :- 1\nrepeater :- 1'));assert.ok(!report.includes('Mission:'));assert.equal(ctx.batchReportText('assignments'),'Assignments 1 = 2\nAssignments 2 = 1\nAssignments 3 = 0\nAssignments 4 = 0');console.log('Passed: short separate reports, deduplicated first/repeater/international counts and assignment completion totals.');
 // Owner can reversibly remove a batch without deleting its records.
