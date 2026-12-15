@@ -23,6 +23,10 @@ for(const lang of ['hi','en']){
  assert.doesNotMatch(ownerBar,/startOverviewExample/);
  assert.match(el('app').innerHTML,/owner-filter-bar[\s\S]*owner-operations/);
  assert.equal((el('app').innerHTML.match(/oninput="updateOverviewSearch/g)||[]).length,1);
+ for(const tab of ['workshop','assignmentSetup','blessings']){
+  vm.runInContext(`go('${tab}')`,context);
+  assert.doesNotMatch(el('controls').innerHTML,/changeBatch|batch-access-toggle/);
+ }
  for(const tab of ['assignmentSetup','guide','history']){
   vm.runInContext(`go('${tab}')`,context);
   assert.equal(el('teams').hidden,true);
