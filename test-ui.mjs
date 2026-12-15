@@ -111,6 +111,13 @@ for(const lang of ['hi','en']){
  const script=page.match(/<script>([\s\S]*?)<\/script>/)[1];
  const context={D:{me:{role:'owner'},batches:[{id:'main',name:'PAW 29'}]},previewRole:'',view:'overview',owner:()=>true,teamCreationButton:()=>'',esc:String,at:(g,h,e)=>e};vm.createContext(context);vm.runInContext(script.match(/function batchToolbar\(part\)\{[\s\S]*?\n\}/)[0],context);
  assert(!context.batchToolbar().includes('newBatchForm()'));
+ context.D.memberLiveBatch='main';
+ assert.match(context.batchToolbar(),/batch-is-active[\s\S]*Turn off/);
+ context.D.memberLiveBatch=null;
+ assert.match(context.batchToolbar('selector'),/batch-is-off[\s\S]*Make active/);
+ context.previewRole='owner';
+ assert.doesNotMatch(context.batchToolbar(),/batch-access-toggle/);
+ context.previewRole='';
  context.view='contacts';assert(context.batchToolbar().includes('newBatchForm()'));
  context.owner=()=>false;assert(!context.batchToolbar().includes('newBatchForm()'));
  context.owner=()=>true;context.view='members';assert(!context.batchToolbar().includes('newBatchForm()'));

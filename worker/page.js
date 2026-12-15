@@ -897,6 +897,19 @@ button.global-refresh { min-height: 46px; color: var(--cfl-blue-dark)!important;
 .desk-dial-link:hover { background: #0b2545; color: #fff; }
 .desk-dial-link:focus-visible { outline: 3px solid #2780f5; outline-offset: 2px; }
 #modal > .desk-dial-link { margin-bottom: 12px; }
+.batch-selection { display:flex; flex-wrap:wrap; align-items:center; gap:6px; min-width:0; }
+.batch-picker.batch-is-active,.batch-access-toggle.batch-is-active {
+ background:#e8f7ed; border:1px solid #4f9364; color:#164d32;
+}
+.batch-picker.batch-is-off,.batch-access-toggle.batch-is-off {
+ background:#fff0ef; border:1px solid #c57070; color:#8a1f26;
+}
+.batch-access-toggle {
+ display:inline-flex; gap:7px; align-items:center; min-height:44px;
+ padding:5px 9px; white-space:nowrap;
+}
+.batch-access-toggle span { font-size:.8rem; text-decoration:underline; }
+.batch-access-toggle:focus-visible { outline:3px solid #2780f5; outline-offset:2px; }
 </style><aside aria-label="PAW team"><div class="app-navigation"><div class="brand"><strong>PAW</strong> team</div><button type="button" class="nav-toggle" id="navToggle" aria-controls="nav" aria-expanded="false">Menu</button></div><div id="navigationLanguage"></div><div class="mobile-owner-nav" id="mobileOwnerNav" role="navigation" aria-label="Owner shortcuts"></div><nav class="nav is-collapsed" id="nav" aria-label="Main navigation"></nav><div class="asidefoot">Coach For Life<div id="allocationSidebarOwner"></div></div></aside><div class="blessings-app-bar"><span class="blessings-app-brand">PAW Blessings</span><a href="/">Open PAW Team</a></div><main><header><div><div class="mobilebrand">PAW team</div><img class="page-cfl-logo" src="/coach-for-life-logo.png" alt="Coach For Life" width="512" height="140"><h1 id="title">કામનો સારાંશ</h1><div id="allocationHeaderBatch"></div></div><div class="header-actions"><div id="headerLanguageSlot"></div><button type="button" class="ghost global-refresh" id="globalRefresh" onclick="refreshApp()" title="Reload and show the latest changes">↻ Refresh</button><div class="identity" id="identity">જોડાઈ રહ્યું છે…</div></div></header><details class="card shortcut-guide" id="home-shortcut" hidden><summary id="home-shortcut-title"></summary><p id="home-shortcut-steps"></p><div class="shortcut-guide-controls"><button id="home-shortcut-add" type="button" hidden></button><button class="ghost" id="home-shortcut-close" type="button"></button></div></details><div id="controls"></div><div id="teams" class="teams"></div><div id="app"><div class="card">ડેટા લોડ થઈ રહ્યો છે…</div></div><footer>PAW Team Hub · બધા સમય Asia/Kolkata પ્રમાણે · ફક્ત સોંપાયેલું કામ જ દેખાશે</footer></main><dialog id="modal"></dialog><div id="toast" role="status"></div><script src="/charts.js"></script><script>const navToggle = document.getElementById('navToggle');
 if (navToggle?.addEventListener) {
   const setNavigation = open => {
@@ -1610,9 +1623,18 @@ let lastWelcomeReportState=null;if(typeof setInterval==='function')setInterval((
 function welcomeReportVisible(w,now=Date.now()){if(!w?.startsAt)return true;const ts=Date.parse(w.startsAt+'+05:30');return !Number.isFinite(ts)||now<ts}
 function batchToolbar(part){if(!D||D.me.role==='member'||view==='desk')return '';
  const batches=D.batches||[{id:'main',name:'PAW 29'}];
- const selector='<label class="batch-picker"><span>'+at('બૅચ','बैच','Batch')+'</span><select aria-label="'+at('બૅચ બદલો','बैच बदलें','Change batch')+'" '+
+ const selected=D.batchId||'main';
+ const canSwitch=owner()&&!previewRole&&Object.hasOwn(D,'memberLiveBatch');
+ const active=canSwitch&&D.memberLiveBatch===selected;
+ const activeLabel=at('ચાલુ','चालू','Active'),offLabel=at('બંધ','बंद','Off');
+ const statusClass=canSwitch?' '+(active?'batch-is-active':'batch-is-off'):'';
+ const actionLabel=active?at('બંધ કરો','बंद करें','Turn off'):at('ચાલુ કરો','चालू करें','Make active');
+ const id=encodeURIComponent(selected).replace(/'/g,'%27');
+ const selector='<div class="batch-selection"><label class="batch-picker'+statusClass+'"><span>'+at('બૅચ','बैच','Batch')+'</span><select aria-label="'+at('બૅચ બદલો','बैच बदलें','Change batch')+'" '+
   (previewRole||batches.length<2?'disabled ':'')+' onchange="changeBatch(this.value)">'+batches.map(b=>'<option value="'+esc(b.id)+'" '+
-   (b.id===(D.batchId||'main')?'selected':'')+'>'+esc(b.name)+'</option>').join('')+'</select></label>';
+   (b.id===selected?'selected':'')+'>'+esc(b.name)+(canSwitch&&b.id!==selected?' · '+(b.id===D.memberLiveBatch?activeLabel:offLabel):'')+'</option>').join('')+'</select></label>'+
+  (canSwitch?'<button type="button" class="ghost batch-access-toggle'+statusClass+'" onclick="setLiveMemberBatch(\''+id+'\','+active+',this,false)" aria-label="'+
+   esc((active?activeLabel:offLabel)+' · '+actionLabel)+'"><strong>'+(active?activeLabel:offLabel)+'</strong><span>'+actionLabel+'</span></button>':'')+'</div>';
  const actions=owner()&&view==='contacts'?'<button type="button" onclick="showBatchLoginLinks()">'+at('લૉગિન લિંક અને પાસવર્ડ','लॉगिन लिंक और पासवर्ड','Login link &amp; passwords')+'</button><button class="ghost" onclick="newBatchForm()">'+at('નવી બૅચ','नया बैच','New batch')+'</button><button class="ghost" onclick="manageBatchesForm()">'+at('બૅચ સંભાળો','बैच प्रबंधित करें','Manage batches')+'</button>':'';
  if(part==='selector')return selector;
  if(part==='actions')return actions;
@@ -1802,10 +1824,10 @@ function manageBatchesForm(){
     (b.removed&&b.id!=='main'?'<button class="ghost" onclick="purgeListedBatch(\''+id+'\')">'+at('કાયમ માટે ડિલીટ કરો','हमेशा के लिए हटाएँ','Permanently delete')+'</button>':'')+'</div></article>';
   }).join(''));
 }
-async function setLiveMemberBatch(encoded,locked,button){
+async function setLiveMemberBatch(encoded,locked,button,reopenManager=true){
  if(!owner()||previewRole||button.disabled)return;
  button.disabled=true;
- try{await save('setMemberLiveBatch',{id:locked?null:decodeURIComponent(encoded)},()=>manageBatchesForm())}
+ try{await save('setMemberLiveBatch',{id:locked?null:decodeURIComponent(encoded)},reopenManager?manageBatchesForm:undefined)}
  finally{button.disabled=false}
 }
 function deleteListedBatch(id){if(!owner()||previewRole)return;const b=(D.batches||[]).find(x=>x.id===id);if(!b)return;modal('<h2>Delete batch?</h2><p><b>'+esc(b.name)+'</b></p><p>'+at('Teamનો પ્રવેશ બંધ થશે. Team, Calls અને Files સચવાશે. Manage batchesમાંથી Restore કરી શકશો.','Team का प्रवेश बंद होगा। Team, Calls और Files सुरक्षित रहेंगे। Manage batches से Restore कर सकते हैं।','Team access will stop. Team, calls and files are retained. Restore this batch from Manage batches.')+'</p><button onclick="save(\'batchArchive\',{id:\''+esc(id)+'\'})">Confirm delete</button> <button class="ghost" onclick="manageBatchesForm()">Cancel</button>')}
