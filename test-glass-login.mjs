@@ -12,19 +12,23 @@ test('staff login details target the saved WhatsApp number and keep the password
   $:field,at:(_gu,_hi,en)=>en,esc:String,callingRegion:()=> 'india',
   navigator:{clipboard:{writeText:async text=>{copied.push(text)}}},
   window:{open:url=>opened.push(url)},
-  FormData:class{get(){return 'synthetic-test-password'}},
+  D:{sharedLoginPublic:true,users:[]},location:{origin:'https://paw.test'},
+  fetch:async(_path,options)=>options.body?
+   {ok:true,json:async()=>({password:'synthetic-test-password'})}:
+   {ok:true,json:async()=>({accounts:[{member_id:'member-id',email:'test@example.test'}],rolePasswordsConfigured:{member:true}})},
  });
  vm.runInContext(teamUI,ctx);
  let markup;
  ctx.modal=html=>{markup=html};
- const member={name:'Test member',role:'member',phone:'9000000012'};
- const url='https://paw.test/member-login?batch=main';
- ctx.bindBatchLoginShare(member,'test@example.test','main',url,true);
- field('shareBatchLogin').onclick();
- assert.match(markup,/type="password"/);
+ const member={id:'member-id',active:true,name:'Test member',role:'member',phone:'9000000012'};
+ ctx.D.users=[member];
+ assert.match(ctx.staffLoginShareButton(member.id),/openMemberAccount[^<>]*false,true/);
+ await ctx.openMemberAccount(member.id,false,true);
+ assert.match(markup,/saved role password/);
+ assert.doesNotMatch(markup,/type="password"|synthetic-test-password/);
  field('batchLoginShareForm').reset=()=>{};
  await field('batchLoginShareForm').onsubmit({preventDefault(){},submitter:{value:'whatsapp'}});
- assert.match(copied[0],/Login: https:\/\/paw\.test\/member-login\?batch=main/);
+ assert.match(copied[0],/Login: https:\/\/paw\.test\/member-login\n/);
  assert.match(copied[0],/Select: ICL Member\nEmail: test@example\.test\nPassword: synthetic-test-password/);
  assert.deepEqual(opened,['https://wa.me/919000000012']);
 });

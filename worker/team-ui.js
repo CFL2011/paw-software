@@ -194,17 +194,23 @@ function editCallingHead(id){
  };
 }
 
+function staffLoginShareButton(id){
+ if(!D.sharedLoginPublic||previewRole)return '';
+ const target=encodeURIComponent(id).replace(/'/g,'%27');
+ return ' <button class="ghost staff-share" type="button" onclick="openMemberAccount(decodeURIComponent(\''+target+'\'),false,true)">'+
+  at('શેર કરો','शेयर करें','Share')+'</button>';
+}
 function callingHeadControls(){
  const heads=D.users.filter(u=>u.active&&u.role==='head'&&(u.team===team||u.team==='both'));
  return '<div class="toolbar allocation-head-heading"><strong>ICL Heads ('+heads.length+')</strong><button class="ghost" onclick="editCallingHead()">＋ '+at('ICL Head ઉમેરો','ICL Head जोड़ें','Add ICL Head')+'</button></div>'+
-  heads.map(h=>'<div class="toolbar allocation-head-row"><b>'+esc(h.name)+'</b> <span class="small">'+(h.team==='both'?at('બંને ટીમ','दोनों टीमें','Both teams'):tn(h.team))+'</span><button class="ghost" onclick="editCallingHead(\''+esc(h.id)+'\')">Edit</button><button class="ghost" onclick="openMemberAccount(\''+esc(h.id)+'\')">Login</button></div>').join('');
+  heads.map(h=>'<div class="toolbar allocation-head-row"><b>'+esc(h.name)+'</b> <span class="small">'+(h.team==='both'?at('બંને ટીમ','दोनों टीमें','Both teams'):tn(h.team))+'</span><button class="ghost" onclick="editCallingHead(\''+esc(h.id)+'\')">Edit</button><button class="ghost" onclick="openMemberAccount(\''+esc(h.id)+'\')">Login</button>'+staffLoginShareButton(h.id)+'</div>').join('');
 }
 
 function savedTeamBoard(){
  if(!owner())return '';
  const people=D.users.filter(u=>u.active&&u.team===team),leaders=people.filter(u=>u.role==='leader'),members=people.filter(u=>u.role==='member'),leaderIds=new Set(leaders.map(u=>u.id)),unlinked=members.filter(u=>!leaderIds.has(u.leader));
- const table=list=>'<table style="width:100%;table-layout:fixed;margin:0"><thead><tr style="background:#dce4ee"><th style="width:42px;padding:8px">Sr.</th><th style="padding:8px">'+at('નામ','नाम','Name')+'</th><th style="width:130px;padding:8px">'+at('ફોન નંબર','फोन नंबर','Phone number')+'</th></tr></thead><tbody>'+list.map((m,i)=>'<tr><td style="padding:8px">'+(i+1)+'</td><td style="padding:8px;overflow-wrap:anywhere">'+esc(m.name)+'<small style="display:block">'+regionName(callingRegion(m))+' · '+esc(m.country||'')+(m.staffReview?.country?' · '+at('Country ચકાસવાનો બાકી','Country जांचना बाकी','Country review pending'):'')+(m.declaredCallCapacity!=null?' · Form calls: '+Number(m.declaredCallCapacity):'')+'</small><div><button class="ghost" style="padding:4px 8px" onclick="editSavedTeamPerson(\''+esc(m.id)+'\')">Edit</button> <button class="ghost" style="padding:4px 8px" onclick="removeSavedTeamMember(\''+esc(m.id)+'\')">'+at('દૂર કરો','हटाएं','Remove')+'</button> <button class="ghost" style="padding:4px 8px" onclick="openMemberAccount(\''+esc(m.id)+'\')">Login</button></div></td><td style="padding:8px;overflow-wrap:anywhere">'+esc(m.phone||'—')+'</td></tr>').join('')+'</tbody></table>';
- return '<section class="card" id="savedTeamBoard"><h2>'+at('તમારી ટીમ · Leader અને તેમના ICL Members','आपकी टीम · Leader और उनके ICL Members','Your team · Leaders and their ICL members')+'</h2><p class="small">'+esc(D.batchName||'PAW 29')+' · '+tn(team)+' · '+leaders.length+' Leaders · '+members.length+' ICL Members</p>'+callingHeadControls()+(leaders.length?'<div>'+leaders.map(l=>{const own=members.filter(m=>m.leader===l.id);return '<details class="saved-team"><summary><b>'+esc(l.name)+'</b><span class="allocation-leader-meta"><span>'+own.length+' '+(own.length===1?'ICL Member':'ICL Members')+'</span> <span class="pill tone-blue">'+esc(regionName(callingRegion(l)))+'</span></span></summary><div class="toolbar"><button class="ghost" onclick="editSavedTeamPerson(\''+esc(l.id)+'\')">'+at('Leader સુધારો','Leader सुधारें','Edit leader')+'</button><button class="ghost" onclick="editSavedTeamPerson(null,\''+esc(l.id)+'\')">＋ Member</button><button class="ghost" onclick="openMemberAccount(\''+esc(l.id)+'\')">Login</button><button class="ghost" onclick="removeSavedTeam(\''+esc(l.id)+'\')">'+at('આખી ટીમ દૂર કરો','पूरी टीम हटाएं','Remove team')+'</button></div>'+ (own.length?'<div class="tablewrap">'+table(own)+'</div>':'<p style="padding:12px">'+at('આ Leaderની ટીમમાં હજી Member ઉમેર્યા નથી.','इस Leader की टीम में अभी Member नहीं हैं।','No members added under this leader yet.')+'</p>')+'</details>'}).join('')+'</div>':'<p>'+at('હજી ટીમ બનાવી નથી. ઉપર “ટીમ બનાવો / ફોટો ઉમેરો”થી શરૂ કરો.','अभी टीम नहीं बनी है। ऊपर “टीम बनाएं / फोटो जोड़ें” से शुरू करें।','No team created yet. Start with “Create team” above.')+'</p>')+(unlinked.length?'<div style="margin-top:18px;border:1px solid #65778e;border-radius:8px;overflow:hidden"><h3 style="padding:12px;background:#f1f5f9;margin:0">'+at('આ Members માટે Leader નક્કી કરવાના બાકી છે','इन Members के Leader चुनना बाकी है','These members still need a leader')+'</h3>'+table(unlinked)+'</div>':'')+
+ const table=list=>'<table style="width:100%;table-layout:fixed;margin:0"><thead><tr style="background:#dce4ee"><th style="width:42px;padding:8px">Sr.</th><th style="padding:8px">'+at('નામ','नाम','Name')+'</th><th style="width:130px;padding:8px">'+at('ફોન નંબર','फोन नंबर','Phone number')+'</th></tr></thead><tbody>'+list.map((m,i)=>'<tr><td style="padding:8px">'+(i+1)+'</td><td style="padding:8px;overflow-wrap:anywhere">'+esc(m.name)+'<small style="display:block">'+regionName(callingRegion(m))+' · '+esc(m.country||'')+(m.staffReview?.country?' · '+at('Country ચકાસવાનો બાકી','Country जांचना बाकी','Country review pending'):'')+(m.declaredCallCapacity!=null?' · Form calls: '+Number(m.declaredCallCapacity):'')+'</small><div><button class="ghost" style="padding:4px 8px" onclick="editSavedTeamPerson(\''+esc(m.id)+'\')">Edit</button> <button class="ghost" style="padding:4px 8px" onclick="removeSavedTeamMember(\''+esc(m.id)+'\')">'+at('દૂર કરો','हटाएं','Remove')+'</button> <button class="ghost" style="padding:4px 8px" onclick="openMemberAccount(\''+esc(m.id)+'\')">Login</button>'+staffLoginShareButton(m.id)+'</div></td><td style="padding:8px;overflow-wrap:anywhere">'+esc(m.phone||'—')+'</td></tr>').join('')+'</tbody></table>';
+ return '<section class="card" id="savedTeamBoard"><h2>'+at('તમારી ટીમ · Leader અને તેમના ICL Members','आपकी टीम · Leader और उनके ICL Members','Your team · Leaders and their ICL members')+'</h2><p class="small">'+esc(D.batchName||'PAW 29')+' · '+tn(team)+' · '+leaders.length+' Leaders · '+members.length+' ICL Members</p>'+callingHeadControls()+(leaders.length?'<div>'+leaders.map(l=>{const own=members.filter(m=>m.leader===l.id);return '<details class="saved-team"><summary><b>'+esc(l.name)+'</b><span class="allocation-leader-meta"><span>'+own.length+' '+(own.length===1?'ICL Member':'ICL Members')+'</span> <span class="pill tone-blue">'+esc(regionName(callingRegion(l)))+'</span></span></summary><div class="toolbar"><button class="ghost" onclick="editSavedTeamPerson(\''+esc(l.id)+'\')">'+at('Leader સુધારો','Leader सुधारें','Edit leader')+'</button><button class="ghost" onclick="editSavedTeamPerson(null,\''+esc(l.id)+'\')">＋ Member</button><button class="ghost" onclick="openMemberAccount(\''+esc(l.id)+'\')">Login</button>'+staffLoginShareButton(l.id)+'<button class="ghost" onclick="removeSavedTeam(\''+esc(l.id)+'\')">'+at('આખી ટીમ દૂર કરો','पूरी टीम हटाएं','Remove team')+'</button></div>'+ (own.length?'<div class="tablewrap">'+table(own)+'</div>':'<p style="padding:12px">'+at('આ Leaderની ટીમમાં હજી Member ઉમેર્યા નથી.','इस Leader की टीम में अभी Member नहीं हैं।','No members added under this leader yet.')+'</p>')+'</details>'}).join('')+'</div>':'<p>'+at('હજી ટીમ બનાવી નથી. ઉપર “ટીમ બનાવો / ફોટો ઉમેરો”થી શરૂ કરો.','अभी टीम नहीं बनी है। ऊपर “टीम बनाएं / फोटो जोड़ें” से शुरू करें।','No team created yet. Start with “Create team” above.')+'</p>')+(unlinked.length?'<div style="margin-top:18px;border:1px solid #65778e;border-radius:8px;overflow:hidden"><h3 style="padding:12px;background:#f1f5f9;margin:0">'+at('આ Members માટે Leader નક્કી કરવાના બાકી છે','इन Members के Leader चुनना बाकी है','These members still need a leader')+'</h3>'+table(unlinked)+'</div>':'')+
   D.users.filter(u=>u.active&&u.role==='incharge'&&(u.team===team||u.team==='both')).map(u=>'<div class="toolbar allocation-incharge"><b>PAW Incharge · '+esc(u.name)+'</b><button class="ghost" onclick="editUser(\''+esc(u.id)+'\')">Edit</button></div>').join('')+
   '</section>';
 }
@@ -356,17 +362,36 @@ async function copyStaffLoginText(message){
 function bindBatchLoginShare(member,email,batch,loginUrl,passwordConfigured){
  const button=$('shareBatchLogin');
  if(!button)return;
- button.onclick=()=>openBatchLoginShare(member,email,batch,loginUrl,passwordConfigured);
+ button.onclick=()=>prepareBatchLoginShare(member,email,batch,loginUrl,passwordConfigured);
 }
-function openBatchLoginShare(member,email,batch,loginUrl,passwordConfigured){
+async function prepareBatchLoginShare(member,email,batch,loginUrl,passwordConfigured){
+ let savedPassword=null;
+ if(passwordConfigured){
+  try{
+   const response=await fetch('/api/member-accounts',{method:'POST',
+    headers:{'X-Paw-Batch':batch,'Content-Type':'application/json'},
+    body:JSON.stringify({action:'share-password',memberId:member.id,email})});
+   if(!owner()||previewRole||activeBatch!==batch)return;
+   const data=await response.json();
+   if(!response.ok){toast(data.error);return}
+   savedPassword=data.password;
+  }catch{toast(at('લૉગિન વિગતો મળી નથી. ફરી પ્રયત્ન કરો.','लॉगिन जानकारी नहीं मिली। फिर कोशिश करें।','Could not load login details. Please retry.'));return}
+ }
+ openBatchLoginShare(member,email,batch,loginUrl,passwordConfigured,savedPassword);
+}
+function openBatchLoginShare(member,email,batch,loginUrl,passwordConfigured,savedPassword){
   const number=memberWhatsAppNumber(member),roleLabel=role[member.role];
   if(!owner()||previewRole||activeBatch!==batch)return;
   modal('<h2>'+at('લૉગિન વિગતો શેર કરો','लॉगिन जानकारी शेयर करें','Share login details')+'</h2>'+
    '<p><b>'+esc(member.name)+'</b> · '+esc(roleLabel)+'<br>'+esc(email)+'</p>'+
    (number?'<p><a href="https://wa.me/'+number+'" target="_blank" rel="noopener noreferrer">WhatsApp · +'+number+'</a></p>':'')+
-   '<form id="batchLoginShareForm">'+(passwordConfigured?
+   '<form id="batchLoginShareForm">'+(savedPassword?
+    '<p>'+at('આ રોલનો સાચવેલો પાસવર્ડ કૉપીમાં સામેલ થશે.','इस भूमिका का सेव किया हुआ पासवर्ड कॉपी में शामिल होगा।','The saved role password will be included when you copy.')+'</p>':passwordConfigured?
     '<label>'+at('હાલનો બૅચ રોલ પાસવર્ડ','मौजूदा बैच रोल पासवर्ड','Current batch role password')+
-    '<input name="password" type="password" required minlength="12" maxlength="128" autocomplete="off"></label>':
+    '<input name="password" type="password" required minlength="12" maxlength="128" autocomplete="new-password"></label><p class="small">'+
+    at('આ જૂનો પાસવર્ડ છે. આગળથી આપમેળે કૉપી કરવા બૅચ સેટિંગ્સમાં એ જ પાસવર્ડ ફરી સાચવો.','यह पुराना पासवर्ड है। आगे से अपने आप कॉपी करने के लिए बैच सेटिंग्स में वही पासवर्ड फिर सेव करें।','To copy this existing password automatically next time, save the same password again in batch settings.')+
+    '</p><button type="button" class="ghost" onclick="showBatchLoginLinks(\''+encodeURIComponent(batch).replace(/'/g,'%27')+'\')">'+
+    at('બૅચ પાસવર્ડ સેટિંગ્સ','बैच पासवर्ड सेटिंग्स','Batch password settings')+'</button>':
     '<p>'+at('હમણાં લિંક અને ઈમેઇલ શેર કરી શકો છો. પાસવર્ડ મોકલવા પહેલાં બૅચ રોલ પાસવર્ડ સેટ કરો.','अभी लिंक और ईमेल शेयर कर सकते हैं। पासवर्ड भेजने से पहले बैच रोल पासवर्ड सेट करें।','You can share the link and email now. Set the batch role password before sharing a password.')+'</p>')+
    '<div class="toolbar"><button type="submit" value="copy">'+at('વિગતો કૉપી કરો','जानकारी कॉपी करें','Copy login details')+'</button>'+
    (number?'<button class="ghost" type="submit" value="whatsapp">'+at('કૉપી કરો અને WhatsApp ખોલો','कॉपी करें और WhatsApp खोलें','Copy &amp; open WhatsApp')+'</button>':'')+
@@ -376,7 +401,7 @@ function openBatchLoginShare(member,email,batch,loginUrl,passwordConfigured){
   form.onsubmit=async event=>{
    event.preventDefault();
    if(!owner()||previewRole||activeBatch!==batch)return;
-   const password=String(new FormData(form).get('password')||'');
+   const password=savedPassword||String(new FormData(form).get('password')||'');
    if(passwordConfigured&&!password)return;
    const message=['PAW Team Hub Pro · Login details','Login: '+loginUrl,'Select: '+roleLabel,'Email: '+email,
     ...(passwordConfigured?['Password: '+password]:[])].join('\n');
@@ -388,7 +413,7 @@ function openBatchLoginShare(member,email,batch,loginUrl,passwordConfigured){
    }
   };
 }
-async function openMemberAccount(id,changeLogin=false){
+async function openMemberAccount(id,changeLogin=false,shareNow=false){
  if(!owner()||previewRole)return;
  const member=D.users.find(x=>x.id===id&&['member','leader','head'].includes(x.role)&&x.active);
  if(!member)return;
@@ -398,9 +423,12 @@ async function openMemberAccount(id,changeLogin=false){
  try{
   const response=await fetch('/api/member-accounts',{headers}),data=await response.json();
   if(!response.ok){toast(data.error);return}
+  if(!owner()||previewRole||activeBatch!==batch)return;
   const account=data.accounts.find(x=>x.member_id===id);
   const email=account?.email||member.email||'';
   const passwordConfigured=!!data.rolePasswordsConfigured?.[member.role];
+  if(shareNow&&directLogin&&account?.email&&!account.disabled)
+   return await prepareBatchLoginShare(member,account.email,batch,loginUrl,passwordConfigured);
   const shareButton='<button id="shareBatchLogin" type="button" class="ghost">'+
    at('લૉગિન વિગતો શેર કરો','लॉगिन जानकारी शेयर करें','Share login details')+'</button>';
   const saveAndShareButton='<button type="submit" value="share" class="ghost">'+
@@ -413,6 +441,7 @@ async function openMemberAccount(id,changeLogin=false){
    '<button type="button" class="ghost" onclick="showBatchLoginLinks(\''+encodeURIComponent(batch)+'\')">'+
    at('બૅચના પાસવર્ડ ખોલો','बैच के पासवर्ड खोलें','Open batch password settings')+'</button>':'';
   modal('<h2>'+role[member.role]+' Login · '+esc(member.name)+'</h2><p>'+esc(D.batchName||'PAW 29')+(member.leader?' · '+esc(user(member.leader)):'')+'</p>'+
+   (shareNow?'<p>'+at('શેર કરતાં પહેલાં લૉગિન ઈમેલ સાચવો.','शेयर करने से पहले लॉगिन ईमेल सेव करें।','Save the login email before sharing.')+'</p>':'')+
    '<form id="memberAccountForm"><label>Email <input name="email" type="email" required maxlength="254" autocomplete="off" value="'+esc(email)+'" '+(account&&!changeLogin?'readonly':'')+'></label>'+
    '<label>'+at('મોબાઇલ નંબર','मोबाइल नंबर','Mobile number')+
    ' <input name="phone" type="tel" maxlength="25" autocomplete="tel" value="'+esc(member.phone||'')+'"></label>'+
@@ -434,7 +463,7 @@ async function openMemberAccount(id,changeLogin=false){
      body:JSON.stringify({action:'save',memberId:id,email,...(phoneChanged?{phone}:{})})}),result=await response.json();
     if(!response.ok){toast(result.error);return}
     if(phoneChanged)member.phone=phone;
-    if(sharing){openBatchLoginShare(member,result.email,batch,loginUrl,passwordConfigured);return}
+    if(sharing){await prepareBatchLoginShare(member,result.email,batch,loginUrl,passwordConfigured);return}
     if(result.unchanged){$('modal').close();toast(at('સાચવ્યું','सेव हो गया','Saved'));return}
     const details='<p>'+esc(result.memberName)+'</p><p>Email: <b>'+esc(result.email)+'</b></p><p><a href="'+esc(loginUrl)+'">'+at('લૉગિન લિંક','लॉगिन लिंक','Login link')+'</a></p>';
     if(directLogin){

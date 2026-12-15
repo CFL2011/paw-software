@@ -156,6 +156,7 @@ for(let attempt=0;attempt<2;attempt++){
 }
 assert.equal((await req('/api/member-auth/login',{username:'reset-head@example.test',password:permanentPassword,role:'head',batch:'main'})).status,401);
 
+env.PAW_ROLE_SHARE_KEY=Buffer.alloc(32,42).toString('base64');
 const rolePasswords={member:'Shared-member-test-62',leader:'Shared-leader-test-63',head:'Shared-head-test-64'};
 const rolePasswordRevision=(await req('/api/state',null,{uid:'owner',batch:nextBatch})).data.revision;
 const rolePasswordUpdate={action:'batchRoleLoginPasswords',batchId:nextBatch,passwords:rolePasswords,revision:rolePasswordRevision};
@@ -170,3 +171,15 @@ assert.equal((await loginAs(handoffEmail,rolePasswords.leader)).status,401);
 assert.equal((await loginAs(handoffEmail,permanentPassword)).status,401);
 const rolePasswordRow=db.prepare('SELECT value FROM app_state WHERE id=?').get('main').value;
 assert(!rolePasswordRow.includes(rolePasswords.member));
+
+const sharePassword={action:'share-password',memberId:setupMember.id,email:handoffEmail};
+const getShare= (body=sharePassword,options={uid:'owner',batch:nextBatch})=>req('/api/member-accounts',body,options);
+const shared=await getShare();
+assert.equal(shared.status,200);
+assert.equal(shared.data.password,rolePasswords.member);
+assert.equal(shared.headers.get('cache-control'),'no-store');
+assert.equal((await getShare(sharePassword,{cookie:sharedRoleSession.cookie,batch:nextBatch})).status,403);
+assert.equal((await getShare({...sharePassword,email:'stale@example.test'})).status,409);
+assert.equal((await getShare(sharePassword,{uid:'owner',batch:'main'})).status,404);
+const passwordState=(await req('/api/state',null,{uid:'owner',batch:nextBatch})).data;
+assert.doesNotMatch(JSON.stringify(passwordState),/Shared-member-test|roleLoginPasswords/);

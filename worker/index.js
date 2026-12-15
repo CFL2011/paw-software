@@ -6,7 +6,7 @@ import {spreadsheetAssets} from './spreadsheet-assets.js';
 import {backupExport} from './backup.js';
 import {staffRosterService} from './staff-roster-import.js';
 import {participantApi,workshopStaffApi,assignmentTemplates,assignmentOneDemo,assignmentLanguageCodes} from './workshop-system.js';
-import {resolveMemberSession,memberAuthPublic,memberAccountsOwner,memberAuthBootstrap,memberLogoutResponse,createBatchPassword,liveMemberBatch,staffBatchAllowed,accountForMember,resolveOwnerSession,ownerPasswordAuth} from './member-auth.js';
+import {resolveMemberSession,memberAuthPublic,memberAccountsOwner,memberAuthBootstrap,memberLogoutResponse,createBatchPassword,sealBatchRolePassword,liveMemberBatch,staffBatchAllowed,accountForMember,resolveOwnerSession,ownerPasswordAuth} from './member-auth.js';
 import {ocrAssets} from './ocr-assets.js';
 import {addTeamRoster} from './team-roster.js';
 import {page} from './page.js';
@@ -272,7 +272,11 @@ else if(b.action==='batchRoleLoginPasswords'){
   const passwords=roles.map(role=>b.passwords?.[role]);
   if(passwords.some(password=>typeof password!=='string'||password.length<12||password.length>128))fail('Use 12–128 characters for each role password.');
   if(new Set(passwords).size!==roles.length)fail('Use a different password for each ICL role.');
-  target.roleLoginPasswords=Object.fromEntries(await Promise.all(roles.map(async (role,index)=>[role,await createBatchPassword(passwords[index])])));
+  target.roleLoginPasswords=Object.fromEntries(await Promise.all(roles.map(async (role,index)=>{
+   const password=passwords[index],credential=await createBatchPassword(password);
+   if(env.PAW_ROLE_SHARE_KEY)credential.share=await sealBatchRolePassword(env,targetId,role,password);
+   return [role,credential];
+  })));
   note='ICL role login passwords saved for '+(target.batchName||'PAW 29');
 }
 else if(b.action==='setMemberLiveBatch'){
