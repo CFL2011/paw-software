@@ -431,7 +431,7 @@ main:has(#app > .auth-card) #app { flex: 1; display: grid; place-items: center; 
 .master-records-panel .toolbar input { min-width: min(100%, 200px); }
 .master-records-panel .toolbar select { max-width: 100%; }
 .owner-command-bar.allocation-command-bar {
- display: flex; justify-content: center; padding: 0; border: 0; background: transparent;
+ grid-template-columns: minmax(0,1fr); justify-items: center; padding: 0; border: 0; background: transparent;
 }
 #allocationHeaderBatch:empty, #allocationSidebarOwner { display: none; }
 body:has(.allocation-command-bar) main > header > div:first-child {
@@ -449,17 +449,24 @@ body:has(.allocation-command-bar) #allocationSidebarOwner {
  border: 1px solid #dcd7ee; border-radius: 10px; background: #f7f5fc; font-weight: 650;
 }
 #allocationHeaderBatch select { width: auto; max-width: 170px; margin: 0; padding: 6px 8px; border: 0; background: transparent; }
-.allocation-batch-menu { position: relative; text-align: left; }
-.allocation-batch-menu summary {
- display: list-item; padding: 9px 12px; cursor: pointer; border: 1px solid #cbd5e1;
- border-radius: 9px; background: #fff; color: #203551; font-weight: 700; white-space: nowrap;
+.allocation-batch-actions {
+ display: grid;
+ grid-template-columns: repeat(auto-fit,minmax(min(100%,13rem),1fr));
+ gap: 10px;
+ width: 100%;
+ padding: 12px;
+ background: #fff;
+ border: 1px solid #bae6fd;
+ border-radius: 12px;
 }
-.allocation-batch-menu-items {
- position: absolute; z-index: 5; inset-inline-end: 0; top: calc(100% + 6px); display: grid; gap: 4px;
- width: max-content; min-width: 170px; padding: 6px; border-radius: 10px;
- border: 1px solid #dbe5ef; background: #fff; box-shadow: 0 9px 26px #0f172a26;
+.allocation-batch-actions button {
+ min-height: 48px;
+ padding: 8px 12px;
+ font-size: .95rem;
+ line-height: 1.3;
+ white-space: normal;
 }
-.allocation-batch-menu-items button { text-align: start; }
+.allocation-command-bar .owner-phase-switch { grid-row: auto; }
 #teams .allocation-command-bar .owner-phase-switch button.active,
 .allocation-access-strip .data-actions button:not(.ghost) {
  color: #fff; background: linear-gradient(135deg, #4f46c4, #7645c8);
@@ -498,7 +505,6 @@ body:has(.owner-command-bar) main > header::after { display: none; }
 body:has(.owner-command-bar) main > header h1 { font-size: clamp(1.05rem, 2vw, 1.4rem); margin: 0; }
 body:has(.owner-command-bar) main > header .header-actions,
 body:has(.owner-command-bar) #identity { display: flex; flex-wrap: wrap; flex-direction: row; align-items: center; gap: 8px; }
-.owner-profile { padding-inline-start: 8px; border-inline-start: 1px solid #d8e1ed; text-align: start; }
 body:has(.owner-command-bar) aside .nav button:nth-child(n) { background: transparent; border-left-color: transparent; }
 body:has(.owner-command-bar) aside .nav button:nth-child(n):hover { background: #233552; }
 body:has(.owner-command-bar) aside .nav button:nth-child(n).active {
@@ -1381,6 +1387,8 @@ function contacts(){
   const tabs=accessTeams().map(phase=>'<button type="button" class="'+(phase===team?'active':'')+
    '" aria-pressed="'+(phase===team)+'" onclick="switchTeam(\''+phase+'\')">'+tn(phase)+(D.teamLocks?.[phase]?' 🔒':'')+'</button>').join('');
   $('teams').innerHTML='<div class="owner-command-bar allocation-command-bar">'+
+   '<div class="allocation-batch-actions" role="group" aria-label="'+at('બૅચ અને લૉગિન','बैच और लॉगिन','Batch and login actions')+'">'+
+   batchToolbar('actions')+'</div>'+
    '<div class="owner-phase-switch" role="group" aria-label="Calling team">'+tabs+'</div></div>';
   $('app').innerHTML='<div class="allocation-access-strip">'+callingDataLockPanel()+callingDataActions(false)+'</div>'+
    '<div class="allocation-workspace"><div class="allocation-roster">'+teamCreationButton()+savedTeamBoard()+'</div>'+
@@ -1393,9 +1401,7 @@ function renderAllocationHeader(){
  profile.innerHTML=active?'<b>'+esc(D.me.name)+'</b><small>'+at('Owner Workspace','Owner Workspace','Owner workspace')+'</small>':'';
  if(!active)return;
  $('title').textContent=at('Data Allocation અને ટીમ','Data Allocation और टीम','Data Allocation & Team Hub');
- $('identity').innerHTML='<details class="allocation-batch-menu" onclick="if(event.target.closest(\'button\'))this.open=false"><summary>'+at('Batch અને Links','Batch और Links','Batch &amp; Links')+'</summary>'+
-  '<div class="allocation-batch-menu-items">'+batchToolbar('actions')+'</div></details>'+
-  '<span class="owner-profile">'+$('identity').innerHTML+'</span>';
+
 }
 let interactiveCallingTrial=false;
 function isInteractiveCallingTrial(){return (interactiveCallingTrial||assignedMemberTrial)&&previewRole==='member'&&D?.me.role==='member'}
