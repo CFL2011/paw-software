@@ -44,8 +44,29 @@ for(const lang of ['hi','en']){
  vm.runInContext("setOverviewScope('during');setOverviewFilter('leader',D.users.find(u=>u.role==='leader'&&u.team==='during'&&u.name==='Anjali Singh').id);setOverviewFilter('member',D.users.find(u=>u.role==='member'&&u.team==='during'&&u.name==='Meena Khivesara').id);startOverviewExample()",context);assert(el('app').innerHTML.includes('Leader: Anjali Singh'));assert(el('app').innerHTML.includes('ICL Member: Meena Khivesara'));assert(el('app').innerHTML.includes('Assignment 1 Done'));assert(el('app').innerHTML.includes('Assignment 1 Not done'));assert.equal((el('app').innerHTML.match(/data-participant=/g)||[]).length,10);vm.runInContext('followupNotDoneOnly=true;overview()',context);assert.equal((el('app').innerHTML.match(/data-participant=/g)||[]).length,6);vm.runInContext('followupNotDoneOnly=false;exitPreview()',context);
  console.log(lang+': leader/member/participant hierarchy, Done badges and Not done-only filtering passed');
  
- assert(el('app').innerHTML.includes('tone-blue'));const member={id:'m-test',name:'Test member',role:'member',team:'mission',active:true};context.memberState={me:member,users:[member],contacts:[{id:'c-test',name:'Test participant',phone:'',team:'mission',member:'m-test',calls:1,status:'વાત થઈ',notes:'Old remark',next:'',welcome:false,assignments:[false,false,false,false]}],activeCall:{id:'s-test',contactId:'c-test',startedAt:'2026-11-18T00:00:00Z'},accessibleTeams:['mission'],teamLocks:{mission:false,during:true},revision:0};
- vm.runInContext("D=memberState;liveData=D;previewRole='';view='contacts';render();resumePendingCall()",context);assert(el('modal').innerHTML.includes('name="notes" required'));assert(el('modal').innerHTML.includes('name="status" required'));assert(!el('modal').innerHTML.includes('Old remark'));assert(el('app').innerHTML.includes('disabled'));if(lang==='en')assert(!/[\u0a80-\u0aff]/.test(el('modal').innerHTML.replace(/<[^>]*>/g,'')));let originalFetch=context.fetch;context.fetch=()=>{throw new Error('No next call may be sent')};await vm.runInContext("startMemberCall('another-contact')",context);context.fetch=originalFetch;
+ assert(el('app').innerHTML.includes('tone-blue'));const member={id:'m-test',name:'Test member',role:'member',team:'mission',active:true};context.memberState={me:member,users:[member],contacts:[{id:'c-test',name:'Test participant',phone:'90000 00012',dialPhone:'+919000000012',team:'mission',member:'m-test',calls:1,status:'વાત થઈ',notes:'Old remark',next:'',welcome:false,assignments:[false,false,false,false]}],activeCall:{id:'s-test',contactId:'c-test',startedAt:'2026-11-18T00:00:00Z'},accessibleTeams:['mission'],teamLocks:{mission:false,during:true},revision:0};
+ vm.runInContext("D=memberState;liveData=D;previewRole='';view='contacts';render();resumePendingCall()",context);assert(el('modal').innerHTML.includes('name="notes" required'));assert(el('modal').innerHTML.includes('name="status" required'));assert(!el('modal').innerHTML.includes('Old remark'));assert.match(el('app').innerHTML, /class="desk-dial-link" href="tel:\+919000000012"/);
+ assert.match(el('modal').innerHTML, /href="tel:\+919000000012"/);
+ vm.runInContext("D.contacts.push({...D.contacts[0],id:'another-contact',name:'Another participant',phone:'9000000013',dialPhone:'+919000000013'});$('modal').close();render()",context);
+ assert.match(el('app').innerHTML, /type="button" disabled onclick="startMemberCall\(decodeURIComponent\('another-contact'\)/);if(lang==='en')assert(!/[\u0a80-\u0aff]/.test(el('modal').innerHTML.replace(/<[^>]*>/g,'')));let originalFetch=context.fetch;context.fetch=()=>{throw new Error('No next call may be sent')};await vm.runInContext("startMemberCall('another-contact')",context);context.fetch=originalFetch;
+ assert.equal(context.location.href,undefined);
+ await vm.runInContext("startMemberCall('c-test')",context);
+ assert.equal(context.location.href,'tel:+919000000012');
+ delete context.location.href;
+ const oldSave=context.save;
+ vm.runInContext("D.activeCall=null",context);
+ context.save=async(action,{id})=>{
+  assert.equal(action,'callStart');
+  assert.equal(id,'c-test');
+  assert.equal(context.location.href,undefined);
+  vm.runInContext("D.activeCall={id:'second-call',contactId:'c-test'}",context);
+  return true;
+ };
+ await vm.runInContext("startMemberCall('c-test')",context);
+ assert.equal(context.location.href,'tel:+919000000012');
+ context.save=oldSave;
+ delete context.location.href;
+ vm.runInContext("D.contacts.splice(1)",context);
  console.log(lang+': mandatory call form, no previous-remark autofill and blocked next-call controls passed');
 
 
