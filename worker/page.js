@@ -479,22 +479,61 @@ body:has(.allocation-command-bar) #allocationSidebarOwner {
 }
 .allocation-access-strip :is(.phase-access,.data-actions) { margin: 0; padding: 0; border: 0; box-shadow: none; background: none; align-items: center; }
 .allocation-access-strip .data-actions p { margin: 4px 0 0; }
-.allocation-workspace { display: grid; grid-template-columns: minmax(280px, 360px) minmax(0, 1fr); gap: 20px; align-items: start; margin-bottom: 20px; }
+.allocation-workspace {
+ display: grid; grid-template-columns: minmax(280px,350px) minmax(0,1fr);
+ gap: 16px; align-items: start; margin-bottom: 20px;
+}
 .allocation-workspace :is(.allocation-roster,.allocation-participants) { min-width: 0; }
-.allocation-workspace :is(#savedTeamBoard,.allocation-participants) { padding: clamp(16px, 2vw, 24px); background: #fff; }
-.allocation-roster .saved-team summary { background: #f7f9fd; border-radius: 9px; padding: 12px; }
-.allocation-roster .saved-team + .saved-team { margin-top: 8px; }
-.allocation-leader-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 5px; color: #44546a; font-size: .875rem; }
-.allocation-head-row { padding: 10px; background: #f5f8fc; border-radius: 10px; }
+.allocation-workspace :is(#savedTeamBoard,.allocation-participants) { padding: 16px; background: #fff; }
+.allocation-roster .saved-team {
+ margin-top: 10px; border: 1px solid #dce4ee; border-radius: 12px; background: #fff;
+}
+.allocation-roster .saved-team summary { background: #f7f9fd; border-radius: 11px; padding: 12px; }
+.allocation-leader-meta {
+ display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+ margin-top: 5px; color: #44546a; font-size: .875rem;
+}
+.allocation-head-row,.allocation-member-card {
+ display: grid; gap: 8px; margin: 0;
+ padding: 10px; background: #f8fafc; border: 1px solid #dce4ee; border-radius: 10px;
+}
+.allocation-head-row + .allocation-head-row { margin-top: 8px; }
+.allocation-person-info,.allocation-member-meta {
+ display: flex; align-items: center; justify-content: space-between;
+ flex-wrap: wrap; gap: 4px 8px; overflow-wrap: anywhere;
+}
+.allocation-member-meta { justify-content: start; }
+.allocation-member-phone { font-variant-numeric: tabular-nums; color: #334155; }
+.allocation-team-badge { padding: 3px 8px; border-radius: 999px; background: #ede9fe; color: #5b21b6; font-size: .8rem; }
+.allocation-person-actions { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,3.6rem),1fr)); gap: 5px; }
+.allocation-person-actions button {
+ min-width: 0; min-height: 40px; padding: 5px 6px; font-size: .85rem;
+ line-height: 1.25; white-space: normal; overflow-wrap: anywhere;
+}
+.allocation-person-actions .allocation-remove { color: #9f202c; }
+.allocation-leader-actions {
+ grid-template-columns: repeat(auto-fit,minmax(min(100%,4.5rem),1fr));
+ padding: 9px 10px;
+}
+.allocation-member-list {
+ display: grid; gap: 8px; list-style: none; margin: 0; padding: 10px;
+ border-top: 1px solid #e8edf4;
+}
+.allocation-unlinked { margin-top: 14px; border: 1px solid #dce4ee; border-radius: 10px; }
+.allocation-unlinked h3 { margin: 0; padding: 10px; }
 .allocation-head-heading button { color: #4b39a4; background: transparent; border-color: transparent; }
 .allocation-incharge { padding-top: 12px; border-top: 1px solid #dbe5ef; margin-bottom: 0; }
 .allocation-participants .toolbar { flex-wrap: wrap; }
 .allocation-participants .toolbar input { min-width: min(100%, 180px); }
-.allocation-participants thead th { background: #eff5fc; color: #172033; }
+.allocation-participants table { min-width: 46rem; }
+.allocation-participants thead th { background: #eff5fc; color: #172033; white-space: normal; }
 .allocation-participants tbody tr:nth-child(even) { background: #f8fbff; }
-.allocation-participants :is(th,td) { padding: 12px 10px; }
-@media (max-width: 1000px) {
+.allocation-participants :is(th,td) { padding: 10px 8px; }
+@media (max-width: 1150px) {
  .allocation-workspace { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+ .allocation-person-actions button { min-height: 44px; }
 }
 body:has(.owner-command-bar) main > header {
  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
