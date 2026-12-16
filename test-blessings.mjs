@@ -10,7 +10,7 @@ const state = initial('owner', 'owner@test.in');
 state.rosterImports = { [rosterImportKey]: { at: 'test' } };
 state.batches = { paw30: { ...initial('owner', 'owner@test.in'), batchName: 'PAW 30' } };
 for (const role of ['head', 'leader', 'member']) {
-  state.batches.paw30.users.push({ id: role, role, name: role, active: true, team: 'mission' });
+  state.batches.paw30.users.push({ id: role, role, name: role, active: true, team: 'mission', ...(role==='member'&&{phone:'9000000002'}) });
 }
 state.memberLiveBatch = 'paw30';
 db.prepare('INSERT INTO app_state VALUES (?,?,0)').run('main', JSON.stringify(state));
@@ -50,7 +50,12 @@ response = await ownerRequest('/api/action', 'blessingsSetup', { url, activate: 
 assert.equal(response.status, 200, await response.text());
 for (const role of ['head', 'leader', 'member']) {
   const result = await (await ownerRequest('/api/blessings', null, {}, 'paw30', role)).json();
-  assert.equal(result.current.url, url);
+  if(role==='member'){
+    assert.equal(result.current.url,undefined);
+    assert.equal(result.personal,null);
+    assert.deepEqual(result.leaderboard,[]);
+    assert.equal((await ownerRequest('/api/action','blessingsSetup',{url},'paw30','member')).status,403);
+  }else assert.equal(result.current.url,url);
   assert.equal(result.profiles, undefined);
   const fields = { batchId: 'paw30', name: 'Test ' + role, phone: '9000000001' };
   response = await ownerRequest('/api/blessings', 'create', fields, 'paw30', role);
@@ -68,6 +73,19 @@ for (const role of ['head', 'leader', 'member']) {
   assert.equal((await response.json()).personal.link, first.personal.link);
   assert.equal((await ownerRequest('/api/blessings', 'create', { ...fields, batchId: 'main' }, 'paw30', role)).status, 409);
 }
+
+const memberProfile=(await (await ownerRequest('/api/blessings')).json()).profiles.find(person=>person.name==='Test member');
+assert(memberProfile);
+const memberCredit={ref:memberProfile.id,registrationId:'registration-member',registrant:'Member referral'};
+assert.equal((await ownerRequest('/api/action','blessingsCredit',memberCredit,'paw30','member')).status,403);
+assert.equal((await ownerRequest('/api/action','blessingsCredit',memberCredit)).status,200);
+assert.equal((await ownerRequest('/api/action','blessingsCredit',memberCredit)).status,409);
+const memberView=await (await ownerRequest('/api/blessings',null,{},'paw30','member')).json();
+assert.equal(memberView.personal.count,1);
+assert.equal(memberView.personal.points,10);
+assert.doesNotMatch(JSON.stringify(memberView),/https:\/\/example\.com\/register/);
+assert.equal(memberView.invitePreview,undefined);
+assert.equal(memberView.profiles,undefined);
 
 const withPhone = (await (await ownerRequest('/api/blessings')).json()).profiles.find(person=>person.name==='Test leader');
 response = await ownerRequest('/api/action', 'blessingsCredit', {ref:withPhone.id,registrationId:'registration-2',registrant:'Sample Participant'});

@@ -173,14 +173,13 @@ if(u.role!=='owner'&&!memberSession){if(env.SHARED_LOGIN_PUBLIC==='true')return 
 if(url.pathname==='/api/blessings'){
  const language=url.searchParams.get('lang')==='en'?'en':'hi';
  const liveId=root.blessingsLiveBatch||liveMemberBatch(root);
- const currentId=ownerAuthorized?batchId:liveId;
- const current=ownerAuthorized?s:currentId==='main'?root:root.batches?.[currentId];
- const campaign=!current?.archivedAt&&current?.blessings?.url?current:null;
+ const memberView=u.role==='member';
+ const currentId=ownerAuthorized||memberView?batchId:liveId;
+ const current=ownerAuthorized||memberView?s:currentId==='main'?root:root.batches?.[currentId];
+ const campaign=(!memberView||currentId===liveId)&&!current?.archivedAt&&current?.blessings?.url?current:null;
  const account=memberSession?.id?'member:'+memberSession.id:ownerAuthorized?'owner:'+(email||uid):'staff:'+uid;
- // Staff receive one stable personal profile per batch automatically. The
- // same approved account can therefore use its referral link without creating
- // a new profile every time the Owner opens a new batch.
- if(req.method==='GET'&&campaign&&['member','leader'].includes(u.role)&&!campaign.blessings.profiles.some(profile=>profile.account===account)&&u.phone){
+ // Members create their own profile explicitly. Leaders can use their saved roster details.
+ if(req.method==='GET'&&campaign&&u.role==='leader'&&!campaign.blessings.profiles.some(profile=>profile.account===account)&&u.phone){
   try{
    personalBlessing(campaign,account,{name:u.name,phone:u.phone},message=>{throw Object.assign(new Error(message),{status:400})});
    const saved=await env.DB.prepare('UPDATE app_state SET value=?, revision=revision+1 WHERE id=? AND revision=?').bind(JSON.stringify(root),'main',row.revision).run();
@@ -193,13 +192,13 @@ if(url.pathname==='/api/blessings'){
   const standings=profiles.filter(p=>p.points>0);
   const profile=profiles.find(p=>p.account===account);
   let rank=0;
-  const ranked=standings.map((p,index)=>{
+  const ranked=memberView?[]:standings.map((p,index)=>{
    if(p.points!==standings[index-1]?.points)rank=index+1;
    return {name:p.name,count:p.count,points:p.points,rank};
   });
   const name=campaign?.batchName||'PAW 29';
   const link=profile?new URL(blessingReferralPath(currentId,profile),url).href:'';
-  return {current:campaign?{id:currentId,name,url:data.url}:null,leaderboard:ranked,personal:profile?{
+  return {current:campaign?{id:currentId,name,...(!memberView&&{url:data.url})}:null,leaderboard:ranked,personal:profile?{
    link,message:blessingInvite(campaign,link,language),congratulations:blessingCongratulations(data,profile,link,language),points:profile.points,count:profile.count,referrals:data.registrations.filter(entry=>entry.ref===profile.id).map(entry=>entry.registrant).filter(Boolean),
    rank:profile.points?standings.findIndex(p=>p.points===profile.points)+1:null
   }:null};

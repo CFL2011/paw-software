@@ -61,6 +61,25 @@ for(const lang of ['hi','en']){
  await vm.runInContext("startMemberCall('c-test')",context);
  assert.equal(context.location.href,'tel:+919000000012');
  delete context.location.href;
+ const priorFetch=context.fetch;
+ context.navigator??={};
+ context.fetch=async()=>({ok:true,json:async()=>({
+  current:{id:'main',name:'PAW',url:'https://example.test/main-registration'},leaderboard:[],profiles:[],
+ })});
+ vm.runInContext("view='blessings'",context);
+ await vm.runInContext('blessingsHome()',context);
+ assert.match(el('app').innerHTML,/name="name"[\s\S]*name="phone"/);
+ assert.doesNotMatch(el('app').innerHTML,/main-registration|blessing-url|blessing-credit|Invitation preview/);
+ context.fetch=async()=>({ok:true,json:async()=>({
+  current:{id:'main',name:'PAW'},leaderboard:[],
+  personal:{link:'https://paw.test/referral/member',message:'Join https://paw.test/referral/member',points:10,count:1},
+ })});
+ await vm.runInContext('blessingsHome()',context);
+ assert.match(el('app').innerHTML,/https:\/\/paw\.test\/referral\/member/);
+ assert.match(el('app').innerHTML,/10 (?:points|पॉइंट)/);
+ assert.doesNotMatch(el('app').innerHTML,/blessing-url|blessing-credit|blessings-self/);
+ context.fetch=priorFetch;
+ vm.runInContext("view='desk'",context);
  const oldSave=context.save;
  vm.runInContext("D.activeCall=null",context);
  context.save=async(action,{id})=>{
