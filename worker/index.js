@@ -1,3 +1,4 @@
+import {mergeCflRegistrations,syncCflRegistrations} from './cfl-sync.js';
 import {coachForLifeLogo} from './coach-for-life-logo.js';
 import {pawTeamHubLogo} from './paw-team-hub-logo.js';
 import {homeShortcutAsset} from './home-shortcut.js';
@@ -153,6 +154,7 @@ const ownerEmails=[...new Map([...configuredOwners,...(root.ownerEmails||[])].ma
  .filter(entry=>entry.email!==primaryOwnerProfile?.email?.toLowerCase());
 const delegatedOwner=!memberSession&&email&&ownerEmails.find(account=>account.email===email);
 const ownerAuthorized=primaryOwner||!!delegatedOwner;
+if(url.pathname==='/api/cfl-sync'){if(!ownerAuthorized)return json({error:'Owner only'},403);if(req.method==='GET')return json({configured:!!env.CFL_PAW_API_KEY,...root.cflSync});if(req.method!=='POST')return json({error:'Method not allowed'},405);return json(await syncCflRegistrations(env))}
 if(directOwner&&!ownerAuthorized)return json({error:'This owner login is no longer allowed.',signin:true},403);
 if(url.pathname==='/api/owner-auth/setup'){
  if(!ownerAuthorized)return json({error:'Owner only'},403);

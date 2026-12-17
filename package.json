@@ -7,6 +7,11 @@
     "test": "node --test test*.mjs",
     "dev": "node scripts/preview.mjs",
     "start": "node scripts/local.mjs",
-    "backup:local": "node scripts/local-backup.mjs"
+    "backup:local": "node scripts/local-backup.mjs",
+    "start:hosted": "node scripts/hosted.mjs",
+    "sync:cfl": "node scripts/hosted.mjs --sync-once"
+  },
+  "engines": {
+    "node": ">=24.0.0"
   }
 }
