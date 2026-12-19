@@ -1774,6 +1774,30 @@ if(typeof setInterval==='function')setInterval(()=>{if(!previewRole&&cflRecipien
 function isOwnerOverview(){
  return view==='overview'&&D?.me.role==='owner'&&!previewRole;
 }
+function staffPlacementControl(){
+ const placements=D?.staffPlacements;
+ if(previewRole||!placements||placements.length<2||!['desk','overview','members'].includes(view))return '';
+ return '<label class="batch-selector">'+at('મારી ટીમ','मेरी टीम','My team assignment')+
+  '<select onchange="switchStaffPlacement(this)">'+placements.map(placement=>
+   '<option value="'+esc(placement.id)+'"'+(placement.id===D.me.id?' selected':'')+(!placement.open?' disabled':'')+'>'+
+   esc(tn(placement.team)+(placement.leader?' · '+placement.leader:'')+(!placement.open?' 🔒':''))+'</option>'
+  ).join('')+'</select></label>';
+}
+async function switchStaffPlacement(select){
+ select.disabled=true;
+ try{
+  const response=await fetch('/api/member-auth/placement',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({memberId:select.value})});
+  const result=await response.json();
+  if(!response.ok)throw Error(result.error);
+  $('modal').close();
+  query='';statusFilter='';
+  await load();
+ }catch(error){
+  toast(error.message||'Could not switch team assignments.');
+ }finally{
+  if(select.isConnected){select.value=D?.me.id||'';select.disabled=false}
+ }
+}
 function controls(){
  const languageLabel=at('ભાષા','भाषा','Language');
  const langSelectHtml='<label class="language-picker cfl-lang-highlight"><span class="lang-globe" aria-hidden="true">🌐</span>'+
@@ -1782,7 +1806,7 @@ function controls(){
    ({gu:'ગુજરાતી',hi:'हिन्दी',en:'English'}[language])+'</option>').join('')+'</select></label>';
  $('headerLanguageSlot').innerHTML=langSelectHtml;
  $('navigationLanguage').innerHTML=langSelectHtml;
- $('controls').innerHTML=(isOwnerOverview()||((view==='masterData'||view==='contacts')&&D?.me.role==='owner'&&!previewRole)||['owners','events','guide','workshop','assignmentSetup','blessings','dailyPosts'].includes(view)?'':batchToolbar())+(view==='overview'?cflReminderBanner():'')+(['blessings','owners','events','dailyPosts'].includes(view)?'':callGateBanner())+(previewRole?'<div class="notice"><b>'+(assignedMemberTrial?at('Owner Trial · Memberનો સાચો ફાળવેલો ડેટા · Demo Calls અને Remarks Save નહીં થાય','Owner Trial · Member का असली आवंटित डेटा · Demo Calls और Remarks सेव नहीं होंगे','Owner trial · actual assigned data · simulated calls and remarks are not saved'):tr('માત્ર ઉદાહરણ · સાચો ડેટા નથી'))+(assignedMemberTrial?(D.trialLockBypassed?' · '+at('Trialમાં વિભાગ ખોલ્યો છે; સાચા Members માટે Lock યથાવત્ છે','Trial में विभाग खोला है; असली Members के लिए Lock जारी है','Section opened for owner trial; real members remain locked'):''):isInteractiveCallingTrial()?' · '+at('નવો ડેટા મળ્યાનો Trial · Demo Call દબાવો · સાચો ફોન કે Save નહીં થાય','नया डेटा मिलने का Trial · Demo Call दबाएं · असली फोन या Save नहीं होगा','Fresh-assignment trial · press Demo call · no real dialing or saved changes'):overviewExample?' · '+at('જોવા માટેનો Demo · ફેરફાર સાચવાતા નથી · સાચા ફોન થતા નથી','देखने का Demo · बदलाव Save नहीं होते · असली फोन नहीं होते','View-only demo · changes are not saved · no real phone calls'):' · '+role[previewRole])+'</b> <button class="ghost" onclick="exitPreview()">'+tr('Preview બંધ કરો')+'</button></div>':'');
+ $('controls').innerHTML=(isOwnerOverview()||((view==='masterData'||view==='contacts')&&D?.me.role==='owner'&&!previewRole)||['owners','events','guide','workshop','assignmentSetup','blessings','dailyPosts'].includes(view)?'':batchToolbar())+staffPlacementControl()+(view==='overview'?cflReminderBanner():'')+(['blessings','owners','events','dailyPosts'].includes(view)?'':callGateBanner())+(previewRole?'<div class="notice"><b>'+(assignedMemberTrial?at('Owner Trial · Memberનો સાચો ફાળવેલો ડેટા · Demo Calls અને Remarks Save નહીં થાય','Owner Trial · Member का असली आवंटित डेटा · Demo Calls और Remarks सेव नहीं होंगे','Owner trial · actual assigned data · simulated calls and remarks are not saved'):tr('માત્ર ઉદાહરણ · સાચો ડેટા નથી'))+(assignedMemberTrial?(D.trialLockBypassed?' · '+at('Trialમાં વિભાગ ખોલ્યો છે; સાચા Members માટે Lock યથાવત્ છે','Trial में विभाग खोला है; असली Members के लिए Lock जारी है','Section opened for owner trial; real members remain locked'):''):isInteractiveCallingTrial()?' · '+at('નવો ડેટા મળ્યાનો Trial · Demo Call દબાવો · સાચો ફોન કે Save નહીં થાય','नया डेटा मिलने का Trial · Demo Call दबाएं · असली फोन या Save नहीं होगा','Fresh-assignment trial · press Demo call · no real dialing or saved changes'):overviewExample?' · '+at('જોવા માટેનો Demo · ફેરફાર સાચવાતા નથી · સાચા ફોન થતા નથી','देखने का Demo · बदलाव Save नहीं होते · असली फोन नहीं होते','View-only demo · changes are not saved · no real phone calls'):' · '+role[previewRole])+'</b> <button class="ghost" onclick="exitPreview()">'+tr('Preview બંધ કરો')+'</button></div>':'');
 }
 
 function roleIntro(){const idx={gu:0,hi:1,en:2}[lang];const text={owner:['તમારું Owner Dashboard','आपका Owner Dashboard','Your owner dashboard'],head:['ICL Head Dashboard','ICL Head Dashboard','ICL head dashboard'],leader:['મારી ટીમનું Dashboard','मेरी टीम का Dashboard','My team dashboard'],member:['મારું Calling Dashboard','मेरा Calling Dashboard','My calling dashboard'],incharge:['PAW Incharge Dashboard','PAW Incharge Dashboard','PAW incharge dashboard']};const detail={owner:['પસંદ કરેલી ટીમનું કામ અહીં જુઓ.','चुनी हुई टीम का काम यहां देखें।','See the work for your selected team here.'],head:['તમારી જવાબદારીની ટીમો અને Membersની પ્રગતિ જુઓ. Leadersનું Follow-up લો; Calling Members કરશે.','जिम्मेदारी वाली टीमों और Members की प्रगति देखें। Leaders का Follow-up लें; Calling Members करेंगे।','Monitor teams and members within your scope. Follow up with leaders; members handle calls.'],leader:['ફક્ત પોતાના Members અને તેમના Participantsની પ્રગતિ. Follow-up અને Guidance તમારું કામ છે.','सिर्फ अपने Members और उनके Participants की प्रगति। Follow-up और Guidance आपका काम है।','Your members and their participants only. Follow up and help members with participant issues.'],member:['ફક્ત તમને આપેલા Participants. Call કરો, પરિણામ નોંધો અને During PAWમાં Assignmentનું Follow-up લો.','सिर्फ आपको दिए गए Participants। Call करें, परिणाम दर्ज करें और During PAW में Assignment Follow-up लें।','Only participants assigned to you. Make calls, record outcomes and follow up on During PAW assignments.'],incharge:['PAWનું નિરીક્ષણ અને માર્ગદર્શન. રોજના Calls Members કરશે.','PAW की निगरानी और मार्गदर्शन। रोज के Calls Members करेंगे।','Monitor and guide PAW. Members handle daily calling.']};return '<div class="card" style="border-left:4px solid #253c5c;margin-bottom:20px"><h2>'+text[D.me.role][idx]+'</h2><p style="margin:0">'+detail[D.me.role][idx]+'</p></div>'}

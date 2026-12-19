@@ -16,7 +16,7 @@ const modules = [
   ['backupExport', 'backup'],
   ['staffRosterService', 'staff-roster-import'],
   ['participantApi,workshopStaffApi,assignmentTemplates,assignmentOneDemo,assignmentLanguageCodes', 'workshop-system'],
-  ['resolveMemberSession,memberAuthPublic,memberAccountsOwner,memberAuthBootstrap,memberLogoutResponse,createBatchPassword,sealBatchRolePassword,liveMemberBatch,staffBatchAllowed,accountForMember,resolveOwnerSession,ownerPasswordAuth', 'member-auth'],
+  ['resolveMemberSession,memberAuthPublic,memberAccountsOwner,memberAuthBootstrap,memberLogoutResponse,staffPlacementOptions,createBatchPassword,sealBatchRolePassword,liveMemberBatch,staffBatchAllowed,accountForMember,resolveOwnerSession,ownerPasswordAuth', 'member-auth'],
   ['ocrAssets', 'ocr-assets'],
   ['addTeamRoster', 'team-roster'],
   ['masterIngest,masterOwnerApi,masterSummary,masterManagedContacts,masterLedger,persistMasterChanges,missionNumberUsage', 'master'],

@@ -20,7 +20,7 @@ export function addTeamRoster(s, payload, uuid) {
   const old=matches[0],person={id:old?.id||uuid(),name,email,phone,country,role:row.role,team:payload.team,region:row.region,leader:'',active:true};
   refs.set(ref,person);pending.push({row,old,person});
  }
- const emailKeys=new Set();
+ const emailKeys=new Map();
  for(const {row,old,person} of pending){
   if(person.role==='member'){
    const leader=refs.get(norm(row.leader))||s.users.find(u=>u.id===row.leader&&u.active&&u.team===payload.team&&u.role==='leader');
@@ -29,7 +29,13 @@ export function addTeamRoster(s, payload, uuid) {
    person.leader=leader.id;
   }
   if(old&&(old.leader!==person.leader&&person.role==='member'||old.region!==person.region))bad('This person already exists with another leader/group. Use Edit or Transfer: '+person.name);
-  if(person.email){if(emailKeys.has(person.email)||s.users.some(u=>u.id!==old?.id&&u.email===person.email))bad('Email is already in use: '+person.name);emailKeys.add(person.email)}
+  if(person.email){
+   const sameName=key(person.name),draftName=emailKeys.get(person.email);
+   const conflict=s.users.some(u=>u.active&&u.id!==old?.id&&key(u.email)===person.email&&
+    (!['head','leader','member'].includes(u.role)||key(u.name)!==sameName));
+   if(conflict||(draftName&&draftName!==sameName))bad('Check the name for this existing staff login: '+person.name);
+   emailKeys.set(person.email,sameName);
+  }
  }
  let added=0;for(const {old,person} of pending)if(!old){s.users.push(person);added++}
  return {added,skipped:pending.length-added};

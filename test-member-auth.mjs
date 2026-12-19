@@ -183,3 +183,66 @@ assert.equal((await getShare({...sharePassword,email:'stale@example.test'})).sta
 assert.equal((await getShare(sharePassword,{uid:'owner',batch:'main'})).status,404);
 const passwordState=(await req('/api/state',null,{uid:'owner',batch:nextBatch})).data;
 assert.doesNotMatch(JSON.stringify(passwordState),/Shared-member-test|roleLoginPasswords/);
+
+// Reuse one staff login across both phases, different leaders and separately scoped roles.
+assert.equal((await changeLiveBatch('main')).status,200);
+const putStaff=async user=>(await req('/api/action',{action:'user',user,
+ revision:db.prepare('SELECT revision FROM app_state WHERE id=?').get('main').revision},{uid:'owner'}));
+const multiEmail='placements@example.test';
+const multiPerson={name:'Placement Person',email:multiEmail,region:'india'};
+for(const [name,team] of [['Placement Mission Leader','mission'],['Placement Other Leader','mission'],['Placement During Leader','during']]){
+ const added=await putStaff({name,team,role:'leader',region:'india'});
+ assert.equal(added.status,200,JSON.stringify(added.data));
+}
+const loadRoster=async()=>(await req('/api/state',null,{uid:'owner'})).data.users;
+const leaders=(await loadRoster()).filter(user=>user.name.startsWith('Placement ')&&user.role==='leader');
+for(const leader of leaders){
+ const added=await putStaff({...multiPerson,role:'member',team:leader.team,leader:leader.id});
+ assert.equal(added.status,200,JSON.stringify(added.data));
+}
+const duplicate=await putStaff({...multiPerson,role:'member',team:leaders[0].team,leader:leaders[0].id});
+assert.equal(duplicate.status,200);
+for(const team of ['mission','during']){
+ const added=await putStaff({...multiPerson,name:'Alternate Spelling',role:'head',team});
+ assert.equal(added.status,200,JSON.stringify(added.data));
+}
+const placements=(await loadRoster()).filter(user=>user.email===multiEmail);
+assert.equal(placements.filter(user=>user.role==='member').length,3);
+assert.equal(placements.filter(user=>user.role==='head').length,2);
+assert(placements.every(user=>user.name===multiPerson.name));
+const credential=await req('/api/member-accounts',{action:'create',email:multiEmail,memberId:placements[0].id},{uid:'owner'});
+assert.equal(credential.status,200,JSON.stringify(credential.data));
+let fixture=JSON.parse(db.prepare('SELECT value FROM app_state WHERE id=?').get('main').value);
+fixture.teamLocks={mission:false,during:false};
+const during=placements.find(user=>user.team==='during'&&user.role==='member');
+fixture.contacts.push({id:'placement-during-contact',name:'Assigned to During Only',team:'during',member:during.id,phone:'9000012345'});
+db.prepare('UPDATE app_state SET value=? WHERE id=?').run(JSON.stringify(fixture),'main');
+const memberPlacementLogin=await req('/api/member-auth/login',{
+ username:multiEmail,password:fixture.roleLoginPasswords?.member?rolePasswords.member:credential.data.temporaryPassword,role:'member',batch:'main'
+});
+assert.equal(memberPlacementLogin.status,200,JSON.stringify(memberPlacementLogin.data));
+const session={cookie:memberPlacementLogin.cookie};
+const current=await req('/api/state',null,session);
+assert.equal(current.data.staffPlacements.length,3);
+const switchPlacement=memberId=>req('/api/member-auth/placement',{memberId},session);
+assert.equal((await switchPlacement(placements.find(user=>user.role==='head').id)).status,403);
+assert.equal((await switchPlacement(during.id)).status,200);
+const duringView=(await req('/api/state',null,session)).data;
+assert.equal(duringView.me.id,during.id);
+assert(duringView.contacts.some(contact=>contact.id==='placement-during-contact'));
+const mission=placements.find(user=>user.role==='member'&&user.team==='mission');
+assert.equal((await switchPlacement(mission.id)).status,200);
+const missionView=(await req('/api/state',null,session)).data;
+assert.equal(missionView.me.id,mission.id);
+assert(!missionView.contacts.some(contact=>contact.id==='placement-during-contact'));
+
+const headPlacementLogin=await req('/api/member-auth/login',{
+ username:multiEmail,password:fixture.roleLoginPasswords?.head?rolePasswords.head:credential.data.temporaryPassword,role:'head',batch:'main'
+});
+assert.equal(headPlacementLogin.status,200,JSON.stringify(headPlacementLogin.data));
+const headPlacements=(await req('/api/state',null,{cookie:headPlacementLogin.cookie})).data.staffPlacements;
+assert.deepEqual(headPlacements.map(placement=>placement.team).sort(),['during','mission']);
+fixture=JSON.parse(db.prepare('SELECT value FROM app_state WHERE id=?').get('main').value);
+fixture.teamLocks.during=true;
+db.prepare('UPDATE app_state SET value=? WHERE id=?').run(JSON.stringify(fixture),'main');
+assert.equal((await switchPlacement(during.id)).status,403);
