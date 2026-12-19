@@ -26,6 +26,13 @@ for(const lang of ['hi','en']){
  vm.runInContext("go('dailyPosts')",context);
  assert.match(el('nav').innerHTML,/go\('dailyPosts'\)/);
  assert.equal((el('app').innerHTML.match(/<canvas/g)||[]).length,3);
+ for (const language of ['en','hi','gu']) assert(el('app').innerHTML.includes('data-post-language="'+language+'"'));
+ vm.runInContext("setDailyPostLanguage('gu')",context);
+ assert.match(el('app').innerHTML, /class="daily-posts" lang="gu"/);
+ assert.match(el('app').innerHTML, /data-post-language="gu" aria-pressed="true"/);
+ assert.match(el('app').innerHTML, /આજની પોસ્ટ/);
+ assert.match(el('app').innerHTML, /aria-label="[\u0a80-\u0aff]/);
+ assert.equal(context.document.documentElement.lang,lang);
  assert.doesNotMatch(el('controls').innerHTML,/changeBatch|batch-access-toggle/);
  for(const tab of ['workshop','assignmentSetup','blessings']){
   vm.runInContext(`go('${tab}')`,context);
