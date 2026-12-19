@@ -2,7 +2,6 @@ export const dailyPostsUI = String.raw`
 const dailyPostSettings = {
   startDay: Date.UTC(2026, 0, 1) / 86400000,
   timeZone: 'Asia/Kolkata',
-  output: { story: 1920, feed: 1350 },
 };
 
 // The day-to-card mapping is stable. Add a new edition when this one is exhausted
@@ -73,16 +72,16 @@ const dailyPostPrompts = [
 ];
 
 const dailyPostPalettes = [
-  ['#091d36', '#193f76', '#ecf7ff', '#8be4fb'],
-  ['#112a28', '#155954', '#effdf3', '#a8edb1'],
-  ['#281b43', '#55427f', '#fcf4ff', '#d7bdff'],
-  ['#351c24', '#7c3a45', '#fff3ef', '#ffb4a9'],
-  ['#2a2217', '#695124', '#fff8e5', '#ffd47f'],
-  ['#15233d', '#374763', '#f4f7ff', '#b7cbff'],
+  ['#f1f8ff', '#ffdf5b', '#0b284f', '#a3222b'],
+  ['#eef7f3', '#cceba0', '#133e39', '#a32636'],
+  ['#fff3e8', '#ffd69a', '#452137', '#a31830'],
+  ['#fff0ee', '#ffde60', '#162d50', '#b31e32'],
+  ['#fff8e7', '#ffda54', '#0b3159', '#ae2e27'],
+  ['#f5f0ff', '#ded0ff', '#252049', '#a92845'],
 ];
 
 const dailyPostLanguages = {
-  en: {label: 'English', index: 0, font: 'system-ui, sans-serif'},
+  en: {label: 'English', index: 0, font: '"Noto Sans", system-ui, sans-serif'},
   hi: {label: 'हिन्दी', index: 1, font: '"Noto Sans Devanagari", "Nirmala UI", sans-serif'},
   gu: {label: 'ગુજરાતી', index: 2, font: '"Noto Sans Gujarati", "Gujarati Sangam MN", "Nirmala UI", sans-serif'},
 };
@@ -122,108 +121,136 @@ function dailyPostEdition(now, language) {
   return {date, posts};
 }
 
-function drawDailyPost(canvas, post, date, format, language) {
+let dailyPostAssets;
+function loadDailyPostAssets() {
+  function loadImage(path) {
+    return new Promise((resolve, reject) => {
+      const image = new Image();
+      image.onload = () => resolve(image);
+      image.onerror = reject;
+      image.src = path;
+    });
+  }
+  dailyPostAssets ??= Promise.all([
+    loadImage('/coach-for-life-logo.png'),
+    loadImage('/paw-daily-portraits.webp'),
+  ]).catch(error => {
+    dailyPostAssets = undefined;
+    throw error;
+  });
+  return dailyPostAssets;
+}
+
+function drawDailyPost(canvas, post, language, [logo, portraits]) {
   const width = canvas.width = 1080;
-  const height = canvas.height = dailyPostSettings.output[format];
+  const height = canvas.height = 1350;
   const context = canvas.getContext('2d');
   if (!context) throw new Error('Image rendering is unavailable.');
-  const [dark, base, ink, accent] = post.palette;
-  const background = context.createLinearGradient(0, 0, width, height);
-  background.addColorStop(0, dark);
-  background.addColorStop(1, base);
-  context.fillStyle = background;
-  context.fillRect(0, 0, width, height);
-
-  // Three art directions with geometry that varies across the edition.
-  const phase = post.id / (dailyPostScenes.length * dailyPostPractices.length * dailyPostPrompts.length);
-  const centerX = [850, 780, 875][post.layout] + phase * 66;
-  const centerY = (height === 1920 ? 488 : 305) + phase * 92;
-  context.save();
-  context.translate(centerX, centerY);
-  context.rotate(-0.7 + phase * 1.35);
-  context.strokeStyle = accent;
-  context.fillStyle = accent;
-  for (let i = 0; i < 8; i++) {
-    const radius = 85 + i * (19 + phase * 8);
-    context.lineWidth = 2 + i / 2;
-    context.globalAlpha = 0.48 - i * 0.042;
-    context.beginPath();
-    if (post.layout === 0) context.ellipse(0, 0, radius * 1.4, radius, 0, 0, Math.PI * 2);
-    if (post.layout === 1) context.roundRect(-radius, -radius, radius * 2, radius * 2, 30);
-    if (post.layout === 2) context.ellipse(i * 13, i * 9, radius, radius * 1.22, i * 0.22, 0.2, Math.PI * 1.6);
-    context.stroke();
-  }
-  context.globalAlpha = 0.92;
-  context.beginPath();
-  context.arc(31 + phase * 115, -64 + phase * 42, 9 + post.layout * 3, 0, Math.PI * 2);
-  context.fill();
-  context.restore();
-
+  const [paper, highlight, ink, accent] = post.palette;
   const typography = dailyPostLanguages[language].font;
-  const inset = 96;
-  const story = format === 'story';
-  const textTop = story ? 668 : 480;
-  function wrap(text, size, bold) {
-    const font = bold + ' ' + size + 'px ' + typography;
-    context.font = font;
-    const rows = [];
-    let line = '';
-    for (const word of text.split(' ')) {
-      const next = line ? line + ' ' + word : word;
-      if (line && context.measureText(next).width > width - inset * 2) {
-        rows.push(line);
-        line = word;
-      } else {
-        line = next;
-      }
-    }
-    rows.push(line);
-    return {rows, font};
-  }
+  const local = (en, hi, gu) => [en, hi, gu][dailyPostLanguages[language].index];
 
-  function paint(block, y, color, lineHeight) {
-    context.font = block.font;
+  function panel(x, y, w, h, radius, color) {
     context.fillStyle = color;
-    for (const line of block.rows) {
-      context.fillText(line, inset, y);
-      y += lineHeight;
-    }
-    return y;
+    context.beginPath();
+    context.roundRect(x, y, w, h, radius);
+    context.fill();
   }
 
-  const logoY = story ? 290 : 156;
-  paint(wrap('PAW', 66, 800), logoY, ink, 78);
-  paint(wrap('PERSONALITY AWARENESS WORKSHOP', 23, 650), logoY + 51, accent, 34);
+  function textBlock(value, x, y, maxWidth, maxHeight, size, weight, color, font = typography) {
+    while (size > 23) {
+      context.font = weight + ' ' + size + 'px ' + font;
+      const rows = [];
+      let line = '';
+      for (const word of value.split(' ')) {
+        const next = line ? line + ' ' + word : word;
+        if (line && context.measureText(next).width > maxWidth) {
+          rows.push(line);
+          line = word;
+        } else {
+          line = next;
+        }
+      }
+      rows.push(line);
+      const leading = Math.ceil(size * 1.29);
+      if (rows.length * leading <= maxHeight && rows.every(row => context.measureText(row).width <= maxWidth)) {
+        context.fillStyle = color;
+        rows.forEach((row, index) => context.fillText(row, x, y + size + index * leading));
+        return y + rows.length * leading;
+      }
+      size -= 2;
+    }
+    context.fillStyle = color;
+    context.fillText(value, x, y + 23, maxWidth);
+    return y + 30;
+  }
 
-  const heading = wrap(post.heading, 38, 650);
-  const scene = wrap(post.scene, 72, 750);
-  const practice = wrap(post.practice, 52, 500);
-  const reflection = wrap(post.reflection, 40, 500);
-  const reflectionTop = heading.rows.length * 54 + 45 + scene.rows.length * 91 + 42 + practice.rows.length * 70 + 96;
-  const textHeight = reflectionTop + (reflection.rows.length - 1) * 56 + 16;
-  const footer = height - (story ? 266 : 80);
-  const scale = Math.min(1, (footer - 54 - textTop) / textHeight);
+  context.fillStyle = paper;
+  context.fillRect(0, 0, width, height);
+  panel(36, 30, 1008, 128, 31, '#ffffff');
+  const logoWidth = Math.min(374, 105 * logo.naturalWidth / logo.naturalHeight);
+  const logoHeight = logoWidth * logo.naturalHeight / logo.naturalWidth;
+  context.drawImage(logo, 61, 94 - logoHeight / 2, logoWidth, logoHeight);
+  panel(466, 61, 2, 67, 1, '#d6dfed');
+  textBlock('PAW', 495, 55, 150, 83, 65, 900, '#b81c2c', dailyPostLanguages.en.font);
+  textBlock('Personality Awareness Workshop', 660, 63, 340, 78, 27, 700, ink, dailyPostLanguages.en.font);
 
+  panel(60, 193, 545, 61, 19, highlight);
+  textBlock(post.heading, 82, 202, 502, 44, 34, 800, ink);
+  const titleEnd = textBlock(post.scene, 61, 264, 952, 122, 65, 900, ink);
+  panel(63, titleEnd + 8, 160, 9, 5, accent);
+
+  const portraitX = post.layout === 1 ? 558 : 48;
+  const portraitY = 421;
+  const portraitWidth = 474;
+  const portraitHeight = 812;
+  const columns = 4;
+  const rows = 3;
+  const tile = post.id % (columns * rows);
+  const tileWidth = portraits.naturalWidth / columns;
+  const tileHeight = portraits.naturalHeight / rows;
+  const imageScale = Math.max(portraitWidth / (tileWidth - 12), portraitHeight / (tileHeight - 12));
+  const cropWidth = portraitWidth / imageScale;
+  const cropHeight = portraitHeight / imageScale;
   context.save();
-  context.translate(inset * (1 - scale), textTop);
-  context.scale(scale, scale);
-  let y = paint(heading, 0, accent, 54);
-  y = paint(scene, y + 45, ink, 91);
-  y = paint(practice, y + 42, ink, 70);
-  context.strokeStyle = accent;
-  context.lineWidth = 4;
   context.beginPath();
-  context.moveTo(inset, y + 14);
-  context.lineTo(inset + 92, y + 14);
-  context.stroke();
-  paint(reflection, reflectionTop, accent, 56);
+  context.roundRect(portraitX, portraitY, portraitWidth, portraitHeight, 38);
+  context.clip();
+  context.drawImage(portraits,
+    (tile % columns) * tileWidth + (tileWidth - cropWidth) / 2,
+    Math.floor(tile / columns) * tileHeight + (tileHeight - cropHeight) / 2,
+    cropWidth, cropHeight, portraitX, portraitY, portraitWidth, portraitHeight);
   context.restore();
-  paint(wrap('Coach For Life', 32, 700), footer, ink, 42);
+
+  // Overlapping paper, binding rings, and highlighted reflection mirror the print references.
+  const noteX = post.layout === 1 ? 55 : 502;
+  const noteY = 467;
+  context.save();
+  context.shadowColor = '#0c22302e';
+  context.shadowBlur = 28;
+  context.shadowOffsetY = 12;
+  panel(noteX, noteY, 520, 706, 27, '#ffffff');
+  context.restore();
+  for (let i = 0; i < 6; i++) {
+    const x = noteX + 49 + 84 * i;
+    panel(x - 5, noteY - 13, 12, 38, 6, '#3b536b');
+  }
+
+  const textX = noteX + 40;
+  panel(textX, 521, 440, 64, 13, highlight);
+  textBlock(local('Try this', 'यह करके देखें', 'આ અજમાવો'), textX + 19, 530, 405, 48, 37, 800, ink);
+  textBlock(post.practice, textX, 606, 436, 244, 47, 700, ink);
+  panel(textX, 866, 439, 3, 1, '#d9e3ed');
+  textBlock(local('Ask yourself', 'खुद से पूछिए', 'પોતાને પૂછો'), textX, 895, 440, 48, 35, 800, accent);
+  textBlock(post.reflection, textX, 956, 436, 174, 43, 700, ink);
+
+  panel(48, 1254, 984, 61, 18, ink);
+  textBlock(local('Know yourself. Grow yourself.', 'खुद को जानें। आगे बढ़ें।', 'પોતાને ઓળખો. આગળ વધો.'),
+    78, 1265, 925, 45, 34, 700, '#ffffff');
 }
 
 let dailyPostsTimer;
 let dailyPostLanguage;
-const dailyPostFormats = [];
 
 function getDailyPostLanguage() {
   if (dailyPostLanguage) return dailyPostLanguage;
@@ -264,22 +291,13 @@ function dailyPostsHome() {
       '<button class="ghost" type="button" lang="' + code + '" data-post-language="' + code + '" aria-pressed="' +
       (code === language) + '" onclick="setDailyPostLanguage(this.dataset.postLanguage)">' + label + '</button>'
     ).join('') + '</div></div></div>';
-  const formatLabels = {
-    story: local('Story / Status', 'स्टोरी / स्टेटस', 'સ્ટોરી / સ્ટેટસ'),
-    feed: local('Feed post', 'फ़ीड पोस्ट', 'ફીડ પોસ્ટ'),
-  };
-
   app.innerHTML = '<section class="daily-posts" lang="' + language + '">' + title + (posts.length
-    ? '<div class="daily-posts-grid">' + posts.map((post, index) =>
-      '<article class="card daily-post-card"><canvas role="img" aria-label="' +
+    ? '<div class="daily-posts-grid">' + posts.map(post =>
+      '<article class="card daily-post-card"><canvas width="1080" height="1350" role="img" aria-label="' +
       esc([post.scene, post.practice, post.reflection].join(' ')) + '"></canvas>' +
       '<div class="daily-post-card-body"><h3>' + esc(post.scene) + '</h3>' +
-      '<label>' + local('Image format', 'इमेज का आकार', 'ઇમેજનું કદ') + '<select>' +
-      Object.entries(formatLabels).map(([value, label]) => '<option value="' + value + '"' + ((dailyPostFormats[index] || 'story') === value ? ' selected' : '') + '>' + label + '</option>').join('') +
-      '</select></label><div class="daily-post-actions">' +
-      '<button class="primary" type="button" data-share disabled>' + local('Share image', 'इमेज शेयर करें', 'ઇમેજ શેર કરો') + '</button>' +
+      '<div class="daily-post-actions">' +
       '<button class="ghost" type="button" data-download disabled>' + local('Download PNG', 'PNG डाउनलोड करें', 'PNG ડાઉનલોડ કરો') + '</button>' +
-      '<button class="ghost" type="button" data-copy>' + local('Copy caption', 'कैप्शन कॉपी करें', 'કૅપ્શન કૉપી કરો') + '</button>' +
       '</div><div class="small daily-post-message" role="status"></div></div></article>'
     ).join('') + '</div>'
     : '<div class="card">' + local('There are no posts for this date.', 'इस तारीख की कोई पोस्ट नहीं है।', 'આ તારીખ માટે કોઈ પોસ્ટ નથી.') + '</div>') + '</section>';
@@ -300,51 +318,27 @@ function dailyPostsHome() {
   app.querySelectorAll('.daily-post-card').forEach((card, index) => {
     const post = posts[index];
     const canvas = card.querySelector('canvas');
-    const format = card.querySelector('select');
-    const share = card.querySelector('[data-share]');
     const download = card.querySelector('[data-download]');
-    const copy = card.querySelector('[data-copy]');
     const message = card.querySelector('[role="status"]');
+    const imageError = local('Could not prepare the image.', 'इमेज तैयार नहीं हो सकी।', 'ઇમેજ તૈયાર થઈ શકી નહીં.');
     let imageFile;
-    let generation = 0;
 
-    function buildImage() {
-      const version = ++generation;
-      const size = format.value;
-      imageFile = undefined;
-      share.disabled = download.disabled = true;
-      message.textContent = '';
-      try {
-        drawDailyPost(canvas, post, date, size, language);
-        canvas.toBlob(blob => {
-          if (generation !== version || !canvas.isConnected) return;
-          if (!blob) {
-            message.textContent = local('Could not prepare the image.', 'इमेज तैयार नहीं हो सकी।', 'ઇમેજ તૈયાર થઈ શકી નહીં.');
-            return;
-          }
-          imageFile = new File([blob], 'PAW-' + date + '-' + (index + 1) + '-' + language + '-' + size + '.png', {type: 'image/png'});
-          share.hidden = !navigator.canShare?.({files: [imageFile]});
-          share.disabled = download.disabled = false;
-        }, 'image/png');
-      } catch {
-        message.textContent = local('Could not prepare the image.', 'इमेज तैयार नहीं हो सकी।', 'ઇમેજ તૈયાર થઈ શકી નહીં.');
-      }
-    }
-
-    format.addEventListener('change', () => {
-      dailyPostFormats[index] = format.value;
-      if (renderIfDayChanged()) buildImage();
-    });
-    share.addEventListener('click', async () => {
-      if (!renderIfDayChanged() || !imageFile) return;
-      try {
-        await navigator.share({files: [imageFile]});
-      } catch (error) {
-        if (error.name !== 'AbortError') {
-          message.textContent = local('Download the image and add it from your gallery.', 'इमेज डाउनलोड करें और अपनी गैलरी से जोड़ें।', 'ઇમેજ ડાઉનલોડ કરીને તમારી ગૅલેરીમાંથી ઉમેરો.');
+    loadDailyPostAssets().then(assets => {
+      if (!canvas.isConnected) return;
+      drawDailyPost(canvas, post, language, assets);
+      canvas.toBlob(blob => {
+        if (!canvas.isConnected) return;
+        if (!blob) {
+          message.textContent = imageError;
+          return;
         }
-      }
+        imageFile = new File([blob], 'PAW-' + date + '-' + (index + 1) + '-' + language + '.png', {type: 'image/png'});
+        download.disabled = false;
+      }, 'image/png');
+    }).catch(() => {
+      message.textContent = imageError;
     });
+
     download.addEventListener('click', () => {
       if (!renderIfDayChanged() || !imageFile) return;
       const url = URL.createObjectURL(imageFile);
@@ -356,16 +350,6 @@ function dailyPostsHome() {
       link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 60000);
     });
-    copy.addEventListener('click', async () => {
-      if (!renderIfDayChanged()) return;
-      try {
-        await navigator.clipboard.writeText([post.scene, post.practice, post.reflection, 'PAW · Coach For Life'].join('\n\n'));
-        message.textContent = local('Caption copied.', 'कैप्शन कॉपी हो गया।', 'કૅપ્શન કૉપી થઈ ગયું.');
-      } catch {
-        message.textContent = local('Could not copy the caption.', 'कैप्शन कॉपी नहीं हो सका।', 'કૅપ્શન કૉપી થઈ શક્યું નહીં.');
-      }
-    });
-    buildImage();
   });
 }
 `;

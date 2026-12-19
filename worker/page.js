@@ -966,10 +966,9 @@ button.global-refresh { min-height: 46px; color: var(--cfl-blue-dark)!important;
 .daily-post-languages button[aria-pressed="true"] { background: #17486c; color: #fff; border-color: #17486c; }
 .daily-posts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); gap: 18px; align-items: start; }
 .daily-post-card.card { min-width: 0; margin: 0; padding: 0; overflow: hidden; }
-.daily-post-card canvas { display: block; width: 100%; height: auto; background: #091d36; }
+.daily-post-card canvas { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; background: #eff5fa; }
 .daily-post-card-body { display: grid; row-gap: 10px; padding: 15px; }
 .daily-post-card-body h3 { margin: 0; }
-.daily-post-card-body label { display: grid; gap: 4px; font-size: .88rem; }
 .daily-post-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .daily-post-actions button { min-height: 44px; }
 .daily-post-message:empty { display: none; }

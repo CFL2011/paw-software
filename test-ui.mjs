@@ -31,6 +31,9 @@ for(const lang of ['hi','en']){
  assert.match(el('app').innerHTML, /class="daily-posts" lang="gu"/);
  assert.match(el('app').innerHTML, /data-post-language="gu" aria-pressed="true"/);
  assert.match(el('app').innerHTML, /આજની પોસ્ટ/);
+ assert.equal((el('app').innerHTML.match(/data-download/g)||[]).length,3);
+ assert.match(el('app').innerHTML, /<canvas width="1080" height="1350"/);
+ assert.doesNotMatch(el('app').innerHTML, /data-share|data-copy|<select/);
  assert.match(el('app').innerHTML, /aria-label="[\u0a80-\u0aff]/);
  assert.equal(context.document.documentElement.lang,lang);
  assert.doesNotMatch(el('controls').innerHTML,/changeBatch|batch-access-toggle/);

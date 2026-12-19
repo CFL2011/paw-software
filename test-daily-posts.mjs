@@ -53,3 +53,32 @@ test('the edition never reissues a card or full caption', () => {
   assert.equal(ids.size, 4608);
   assert.equal(edition(new Date(start + 1536 * dayLength), 'en').posts.length, 0);
 });
+
+test('feed artwork draws the official logo and each card’s portrait at 1080 × 1350', () => {
+  const render = vm.runInContext('drawDailyPost', context);
+  const logo = {naturalWidth: 512, naturalHeight: 172};
+  const portraits = {naturalWidth: 2048, naturalHeight: 1536};
+  const {posts} = edition(new Date('2026-12-19T18:30:00Z'), 'gu');
+  const crops = new Set();
+  for (const post of posts) {
+    const images = [];
+    const printed = [];
+    const graphics = {
+      beginPath() {}, roundRect() {}, fill() {}, clip() {},
+      fillRect() {}, save() {}, restore() {},
+      drawImage(image, ...geometry) { images.push({image, geometry}); },
+      measureText(text) { return {width: text.length * 16}; },
+      fillText(text) { printed.push(text); },
+    };
+    const canvas = {getContext: () => graphics};
+    render(canvas, post, 'gu', [logo, portraits]);
+    assert.equal(canvas.width, 1080);
+    assert.equal(canvas.height, 1350);
+    assert.equal(images[0].image, logo);
+    assert.equal(images[1].image, portraits);
+    crops.add(images[1].geometry.slice(0, 2).join(','));
+    assert.match(printed.join(' '), /પોતાને પૂછો/);
+    assert(printed.join(' ').includes(post.scene));
+  }
+  assert.equal(crops.size, 3);
+});
