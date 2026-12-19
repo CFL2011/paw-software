@@ -1,7 +1,7 @@
 import vm from'node:vm';import assert from'node:assert/strict';import{page}from'./worker/page.js';import{initial,importScreenshotRoster}from'./worker/index.js';
 for(const lang of ['hi','en']){
- const els=new Map();const el=id=>{if(!els.has(id))els.set(id,{innerHTML:'',textContent:'',style:{},close(){},showModal(){}});return els.get(id)};
- const context={document:{getElementById:el,documentElement:{},body:{},createTreeWalker(){return{nextNode(){return null}}}},NodeFilter:{SHOW_TEXT:4},localStorage:{getItem(){return lang}},URLSearchParams,location:{origin:'https://paw.test',reload(){}},setTimeout(){},fetch:async()=>({ok:true,json:async()=>({...initial('owner','owner@test.in'),me:{id:'owner',name:'Owner',role:'owner',team:'both'},revision:0})}),console};vm.createContext(context);vm.runInContext(page.match(/<script>([\s\S]*?)<\/script>/)[1],context);await new Promise(r=>setImmediate(r));
+ const els=new Map();const el=id=>{if(!els.has(id))els.set(id,{innerHTML:'',textContent:'',style:{},close(){},showModal(){},querySelectorAll(){return []}});return els.get(id)};
+ const context={document:{getElementById:el,documentElement:{},body:{},createTreeWalker(){return{nextNode(){return null}}}},NodeFilter:{SHOW_TEXT:4},localStorage:{getItem(){return lang}},URLSearchParams,location:{origin:'https://paw.test',reload(){}},setTimeout(){},clearTimeout(){},fetch:async()=>({ok:true,json:async()=>({...initial('owner','owner@test.in'),me:{id:'owner',name:'Owner',role:'owner',team:'both'},revision:0})}),console};vm.createContext(context);vm.runInContext(page.match(/<script>([\s\S]*?)<\/script>/)[1],context);await new Promise(r=>setImmediate(r));
  assert.equal(context.document.documentElement.lang,lang);vm.runInContext("D={...initialDummy,me:initialDummy.users[0],canManageLocks:true,revision:0};liveData=D;render()",Object.assign(context,{initialDummy:initial('owner','owner@test.in')}));
  assert.equal(el('headerLanguageSlot').innerHTML,el('navigationLanguage').innerHTML);
  assert.match(el('headerLanguageSlot').innerHTML,/cfl-lang-highlight[\s\S]*setLanguage/);
@@ -23,6 +23,10 @@ for(const lang of ['hi','en']){
  assert.doesNotMatch(ownerBar,/startOverviewExample/);
  assert.match(el('app').innerHTML,/owner-filter-bar[\s\S]*owner-operations/);
  assert.equal((el('app').innerHTML.match(/oninput="updateOverviewSearch/g)||[]).length,1);
+ vm.runInContext("go('dailyPosts')",context);
+ assert.match(el('nav').innerHTML,/go\('dailyPosts'\)/);
+ assert.equal((el('app').innerHTML.match(/<canvas/g)||[]).length,3);
+ assert.doesNotMatch(el('controls').innerHTML,/changeBatch|batch-access-toggle/);
  for(const tab of ['workshop','assignmentSetup','blessings']){
   vm.runInContext(`go('${tab}')`,context);
   assert.doesNotMatch(el('controls').innerHTML,/changeBatch|batch-access-toggle/);
@@ -53,6 +57,8 @@ for(const lang of ['hi','en']){
  console.log(lang+': leader/member/participant hierarchy, Done badges and Not done-only filtering passed');
  
  assert(el('app').innerHTML.includes('tone-blue'));const member={id:'m-test',name:'Test member',role:'member',team:'mission',active:true};context.memberState={me:member,users:[member],contacts:[{id:'c-test',name:'Test participant',phone:'90000 00012',dialPhone:'+919000000012',team:'mission',member:'m-test',calls:1,status:'વાત થઈ',notes:'Old remark',next:'',welcome:false,assignments:[false,false,false,false]}],activeCall:{id:'s-test',contactId:'c-test',startedAt:'2026-11-18T00:00:00Z'},accessibleTeams:['mission'],teamLocks:{mission:false,during:true},revision:0};
+ vm.runInContext("D=memberState;liveData=D;previewRole='';go('dailyPosts')",context);
+ assert.equal((el('app').innerHTML.match(/<canvas/g)||[]).length,3);
  vm.runInContext("D=memberState;liveData=D;previewRole='';view='contacts';render();resumePendingCall()",context);assert(el('modal').innerHTML.includes('name="notes" required'));assert(el('modal').innerHTML.includes('name="status" required'));assert(!el('modal').innerHTML.includes('Old remark'));assert.match(el('app').innerHTML, /class="desk-dial-link" href="tel:\+919000000012"/);
  assert.match(el('modal').innerHTML, /href="tel:\+919000000012"/);
  vm.runInContext("D.contacts.push({...D.contacts[0],id:'another-contact',name:'Another participant',phone:'9000000013',dialPhone:'+919000000013'});$('modal').close();render()",context);
