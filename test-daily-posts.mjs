@@ -58,6 +58,7 @@ test('feed artwork draws the official logo and each card’s portrait at 1080 ×
   const render = vm.runInContext('drawDailyPost', context);
   const logo = {naturalWidth: 512, naturalHeight: 172};
   const portraits = {naturalWidth: 2048, naturalHeight: 1536};
+  const registrationQr = {naturalWidth: 205, naturalHeight: 205};
   const {posts} = edition(new Date('2026-12-19T18:30:00Z'), 'gu');
   const crops = new Set();
   for (const post of posts) {
@@ -71,13 +72,14 @@ test('feed artwork draws the official logo and each card’s portrait at 1080 ×
       fillText(text) { printed.push(text); },
     };
     const canvas = {getContext: () => graphics};
-    render(canvas, post, 'gu', [logo, portraits]);
+    render(canvas, post, 'gu', [logo, portraits, registrationQr]);
     assert.equal(canvas.width, 1080);
     assert.equal(canvas.height, 1350);
     assert.equal(images[0].image, logo);
     assert.equal(images[1].image, portraits);
+    assert.equal(images[2].image, registrationQr);
     crops.add(images[1].geometry.slice(0, 2).join(','));
-    assert.match(printed.join(' '), /પોતાને પૂછો/);
+    assert.match(printed.join(' '), /વર્કશોપ માટે રજિસ્ટર કરો/);
     assert(printed.join(' ').includes(post.scene));
   }
   assert.equal(crops.size, 3);
