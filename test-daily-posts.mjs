@@ -61,7 +61,7 @@ test('feed artwork draws the official logo and each card’s portrait at 1080 ×
   const registrationQr = {naturalWidth: 205, naturalHeight: 205};
   const {posts} = edition(new Date('2026-12-19T18:30:00Z'), 'gu');
   const crops = new Set();
-  for (const post of posts) {
+  for (const [tile, post] of posts.entries()) {
     const images = [];
     const printed = [];
     const graphics = {
@@ -72,7 +72,7 @@ test('feed artwork draws the official logo and each card’s portrait at 1080 ×
       fillText(text) { printed.push(text); },
     };
     const canvas = {getContext: () => graphics};
-    render(canvas, post, 'gu', [logo, portraits, registrationQr]);
+    render(canvas, post, 'gu', [logo, portraits, registrationQr], tile);
     assert.equal(canvas.width, 1080);
     assert.equal(canvas.height, 1350);
     assert.equal(images[0].image, logo);
@@ -83,4 +83,24 @@ test('feed artwork draws the official logo and each card’s portrait at 1080 ×
     assert(printed.join(' ').includes(post.scene));
   }
   assert.equal(crops.size, 3);
+});
+
+test('portraits rotate on every refresh and on a new IST day without skipping on a language change', () => {
+  const select = vm.runInContext('dailyPostPortraitSelection', context);
+  const day = '2026-12-23';
+  let current = select(day, null);
+  const sets = new Set([current.set]);
+  for (let i = 0; i < 7; i++) {
+    const refreshed = select(day, current, true);
+    assert.notEqual(refreshed.set, current.set);
+    sets.add(refreshed.set);
+    current = refreshed;
+  }
+  assert.equal(sets.size, 8);
+  assert.notEqual(select(day, current, true).set, current.set);
+  assert.equal(select(day, current).set, current.set);
+  const tomorrow = select('2026-12-24', current);
+  assert.notEqual(tomorrow.set, current.set);
+  assert.equal(select(tomorrow.date, tomorrow).set, tomorrow.set);
+  assert.notEqual(select('2027-01-01', current).set, current.set);
 });

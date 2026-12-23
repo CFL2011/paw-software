@@ -27,7 +27,11 @@ for(const lang of ['hi','en']){
  assert.match(el('nav').innerHTML,/go\('dailyPosts'\)/);
  assert.equal((el('app').innerHTML.match(/<canvas/g)||[]).length,3);
  for (const language of ['en','hi','gu']) assert(el('app').innerHTML.includes('data-post-language="'+language+'"'));
+ const initialPortraitSet=vm.runInContext('dailyPostPortraitState.set',context);
  vm.runInContext("setDailyPostLanguage('gu')",context);
+ assert.equal(vm.runInContext('dailyPostPortraitState.set',context),initialPortraitSet);
+ vm.runInContext("refreshApp()",context);
+ assert.notEqual(vm.runInContext('dailyPostPortraitState.set',context),initialPortraitSet);
  assert.match(el('app').innerHTML, /class="daily-posts" lang="gu"/);
  assert.match(el('app').innerHTML, /data-post-language="gu" aria-pressed="true"/);
  assert.match(el('app').innerHTML, /આજની પોસ્ટ/);

@@ -7,7 +7,7 @@ const dailyPostSettings = {
 };
 
 // The day-to-card mapping is stable. Add a new edition when this one is exhausted
-// so published cards keep their original text and artwork.
+// so the daily topics keep their original order.
 const dailyPostScenes = [
   ['Why do small things turn into big arguments?', 'छोटी-सी बात बड़ा झगड़ा क्यों बन जाती है?', 'નાની વાત મોટી દલીલ કેમ બની જાય છે?'],
   ['Do you say yes when you mean no?', 'क्या “ना” कहना हो, तब भी आप “हाँ” कह देते हैं?', 'ના કહેવું હોય તોય હા કહી દો છો?'],
@@ -123,28 +123,67 @@ function dailyPostEdition(now, language) {
   return {date, posts};
 }
 
-let dailyPostAssets;
-function loadDailyPostAssets() {
-  function loadImage(path) {
-    return new Promise((resolve, reject) => {
+const dailyPostPortraitSheets = [
+  '/paw-daily-portraits-2.webp',
+  '/paw-daily-portraits.webp',
+];
+const dailyPostPortraitsPerSheet = 12;
+const dailyPostPortraitSetSize = 3;
+const dailyPostPortraitKey = 'paw-daily-portraits-v2';
+const dailyPostPortraitSetCount = dailyPostPortraitSheets.length * dailyPostPortraitsPerSheet / dailyPostPortraitSetSize;
+let dailyPostPortraitState;
+let dailyPostReloadChecked = false;
+
+function dailyPostPortraitSelection(date, previous, refresh = false) {
+  const day = Date.parse(date + 'T00:00:00Z') / 86400000 - dailyPostSettings.startDay;
+  const valid = previous && Number.isInteger(previous.set) && previous.set >= 0 && previous.set < dailyPostPortraitSetCount;
+  const set = valid
+    ? (previous.set + Number(previous.date !== date || refresh)) % dailyPostPortraitSetCount
+    : (Math.max(0, day) + Number(refresh)) % (dailyPostPortraitsPerSheet / dailyPostPortraitSetSize);
+  return {date, set};
+}
+
+function dailyPostPortraitSet(date, refresh) {
+  let previous = dailyPostPortraitState;
+  if (!previous) {
+    try { previous = JSON.parse(localStorage.getItem(dailyPostPortraitKey)); } catch {}
+  }
+  const selected = dailyPostPortraitSelection(date, previous, refresh);
+  if (previous?.date !== selected.date || previous?.set !== selected.set) {
+    try { localStorage.setItem(dailyPostPortraitKey, JSON.stringify(selected)); } catch {}
+  }
+  dailyPostPortraitState = selected;
+  const setsPerSheet = dailyPostPortraitsPerSheet / dailyPostPortraitSetSize;
+  const sheet = Math.floor(selected.set / setsPerSheet);
+  const firstTile = (selected.set % setsPerSheet) * dailyPostPortraitSetSize;
+  return {sheet, firstTile, set: selected.set};
+}
+
+const dailyPostImageCache = new Map();
+function loadDailyPostImage(path) {
+  if (!dailyPostImageCache.has(path)) {
+    dailyPostImageCache.set(path, new Promise((resolve, reject) => {
       const image = new Image();
       image.onload = () => resolve(image);
       image.onerror = reject;
       image.src = path;
-    });
+    }).catch(error => {
+      dailyPostImageCache.delete(path);
+      throw error;
+    }));
   }
-  dailyPostAssets ??= Promise.all([
-    loadImage('/coach-for-life-logo.png'),
-    loadImage('/paw-daily-portraits.webp'),
-    loadImage('/paw-30-registration-qr.png'),
-  ]).catch(error => {
-    dailyPostAssets = undefined;
-    throw error;
-  });
-  return dailyPostAssets;
+  return dailyPostImageCache.get(path);
 }
 
-function drawDailyPost(canvas, post, language, [logo, portraits, registrationQr]) {
+function loadDailyPostAssets(sheet) {
+  return Promise.all([
+    loadDailyPostImage('/coach-for-life-logo.png'),
+    loadDailyPostImage(dailyPostPortraitSheets[sheet]),
+    loadDailyPostImage('/paw-30-registration-qr.png'),
+  ]);
+}
+
+function drawDailyPost(canvas, post, language, [logo, portraits, registrationQr], tile) {
   const width = canvas.width = 1080;
   const height = canvas.height = 1350;
   const context = canvas.getContext('2d');
@@ -209,7 +248,6 @@ function drawDailyPost(canvas, post, language, [logo, portraits, registrationQr]
   const portraitHeight = 666;
   const columns = 4;
   const rows = 3;
-  const tile = post.id % (columns * rows);
   const tileWidth = portraits.naturalWidth / columns;
   const tileHeight = portraits.naturalHeight / rows;
   const imageScale = Math.max(portraitWidth / (tileWidth - 12), portraitHeight / (tileHeight - 12));
@@ -282,10 +320,18 @@ function stopDailyPostsTimer() {
   dailyPostsTimer = undefined;
 }
 
-function dailyPostsHome() {
+function refreshDailyPostPortraits() {
+  dailyPostsHome(true);
+}
+
+function dailyPostsHome(refresh = false) {
+  const browserReload = !dailyPostReloadChecked &&
+    globalThis.performance?.getEntriesByType?.('navigation')[0]?.type === 'reload';
+  dailyPostReloadChecked = true;
   const language = getDailyPostLanguage();
   const edition = dailyPostEdition(new Date(), language);
   const {date, posts} = edition;
+  const portraits = dailyPostPortraitSet(date, refresh || browserReload);
   const app = $('app');
   const local = (en, hi, gu) => [en, hi, gu][dailyPostLanguages[language].index];
   const friendlyDate = new Intl.DateTimeFormat(language + '-IN', {
@@ -333,16 +379,16 @@ function dailyPostsHome() {
     const imageError = local('Could not prepare the image.', 'इमेज तैयार नहीं हो सकी।', 'ઇમેજ તૈયાર થઈ શકી નહીં.');
     let imageFile;
 
-    loadDailyPostAssets().then(assets => {
+    loadDailyPostAssets(portraits.sheet).then(assets => {
       if (!canvas.isConnected) return;
-      drawDailyPost(canvas, post, language, assets);
+      drawDailyPost(canvas, post, language, assets, portraits.firstTile + index);
       canvas.toBlob(blob => {
         if (!canvas.isConnected) return;
         if (!blob) {
           message.textContent = imageError;
           return;
         }
-        imageFile = new File([blob], 'PAW-' + date + '-' + (index + 1) + '-' + language + '.png', {type: 'image/png'});
+        imageFile = new File([blob], 'PAW-' + date + '-' + (index + 1) + '-' + language + '-photo-' + (portraits.set + 1) + '.png', {type: 'image/png'});
         download.disabled = false;
       }, 'image/png');
     }).catch(() => {
