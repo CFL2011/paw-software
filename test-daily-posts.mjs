@@ -104,3 +104,26 @@ test('portraits rotate on every refresh and on a new IST day without skipping on
   assert.equal(select(tomorrow.date, tomorrow).set, tomorrow.set);
   assert.notEqual(select('2027-01-01', current).set, current.set);
 });
+
+test('refresh changes each headline and its supporting copy in all three languages', () => {
+  const now = new Date('2026-12-23T15:00:00+05:30');
+  const tomorrow = new Date('2026-12-24T00:00:00+05:30');
+  for (const language of ['en', 'hi', 'gu']) {
+    const setCount = vm.runInContext('dailyPostPortraitSetCount', context);
+    const seenQuotes = new Set();
+    for (let set = 0; set < setCount; set++) {
+      const current = edition(now, language, set);
+      const next = (set + 1) % setCount;
+      const refreshed = edition(now, language, next);
+      const nextDay = edition(tomorrow, language, next);
+      assert.equal(refreshed.date, current.date);
+      for (const [index, post] of current.posts.entries()) {
+        assert(!seenQuotes.has(post.scene));
+        seenQuotes.add(post.scene);
+        assert.notEqual(post.practice, refreshed.posts[index].practice);
+        assert.notEqual(post.reflection, refreshed.posts[index].reflection);
+        assert(!nextDay.posts.some(nextPost => nextPost.scene === post.scene));
+      }
+    }
+  }
+});

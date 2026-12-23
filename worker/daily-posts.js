@@ -98,7 +98,7 @@ function dailyPostDate(now) {
   return parts.year + '-' + parts.month + '-' + parts.day;
 }
 
-function dailyPostEdition(now, language) {
+function dailyPostEdition(now, language, refreshSet = 0) {
   const date = dailyPostDate(now);
   const day = Date.parse(date + 'T00:00:00Z') / 86400000 - dailyPostSettings.startDay;
   const combinations = dailyPostScenes.length * dailyPostPractices.length * dailyPostPrompts.length;
@@ -109,11 +109,13 @@ function dailyPostEdition(now, language) {
   for (let layout = 0; layout < 3; layout++) {
     // 137 is coprime to the edition size (4,608). This visits every
     // combination once, and the three cards use different scenes and practices.
-    const id = ((day * 3 + layout) * 137 + 83) % combinations;
+    // Each step selects another group of three headlines from the current rotation.
+    const id = (((day + refreshSet) * 3 + layout) * 137 + 83) % combinations;
     const scene = dailyPostScenes[id % dailyPostScenes.length];
     const practiceIndex = Math.floor(id / dailyPostScenes.length);
-    const practice = dailyPostPractices[practiceIndex % dailyPostPractices.length];
-    const [heading, reflection] = dailyPostPrompts[Math.floor(practiceIndex / dailyPostPractices.length)][translation];
+    const practice = dailyPostPractices[(practiceIndex + refreshSet) % dailyPostPractices.length];
+    const promptIndex = (Math.floor(practiceIndex / dailyPostPractices.length) + refreshSet) % dailyPostPrompts.length;
+    const [heading, reflection] = dailyPostPrompts[promptIndex][translation];
     posts.push({
       id, layout, scene: scene[translation], practice: practice[translation],
       heading, reflection,
@@ -329,9 +331,10 @@ function dailyPostsHome(refresh = false) {
     globalThis.performance?.getEntriesByType?.('navigation')[0]?.type === 'reload';
   dailyPostReloadChecked = true;
   const language = getDailyPostLanguage();
-  const edition = dailyPostEdition(new Date(), language);
-  const {date, posts} = edition;
+  const now = new Date();
+  const date = dailyPostDate(now);
   const portraits = dailyPostPortraitSet(date, refresh || browserReload);
+  const {posts} = dailyPostEdition(now, language, portraits.set);
   const app = $('app');
   const local = (en, hi, gu) => [en, hi, gu][dailyPostLanguages[language].index];
   const friendlyDate = new Intl.DateTimeFormat(language + '-IN', {

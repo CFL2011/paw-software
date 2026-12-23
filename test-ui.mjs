@@ -30,8 +30,12 @@ for(const lang of ['hi','en']){
  const initialPortraitSet=vm.runInContext('dailyPostPortraitState.set',context);
  vm.runInContext("setDailyPostLanguage('gu')",context);
  assert.equal(vm.runInContext('dailyPostPortraitState.set',context),initialPortraitSet);
+ const quotesBeforeRefresh=Array.from(el('app').innerHTML.matchAll(/<h3>(.*?)<\/h3>/g),entry=>entry[1]);
  vm.runInContext("refreshApp()",context);
  assert.notEqual(vm.runInContext('dailyPostPortraitState.set',context),initialPortraitSet);
+ const quotesAfterRefresh=Array.from(el('app').innerHTML.matchAll(/<h3>(.*?)<\/h3>/g),entry=>entry[1]);
+ assert.equal(quotesAfterRefresh.length,3);
+ assert(quotesAfterRefresh.every(quote=>!quotesBeforeRefresh.includes(quote)));
  assert.match(el('app').innerHTML, /class="daily-posts" lang="gu"/);
  assert.match(el('app').innerHTML, /data-post-language="gu" aria-pressed="true"/);
  assert.match(el('app').innerHTML, /આજની પોસ્ટ/);
