@@ -959,6 +959,7 @@ button.global-refresh { min-height: 46px; color: var(--cfl-blue-dark)!important;
 .daily-posts-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 20px; }
 .daily-posts-heading h2 { margin: 0; font-size: clamp(23px, 3vw, 32px); }
 .daily-posts-heading p { margin: 6px 0 0; color: #425673; }
+.daily-post-registration { display: inline-block; margin-top: 7px; font-weight: 700; text-underline-offset: 3px; }
 .daily-posts-heading time { color: #425673; font-size: .9rem; font-weight: 600; }
 .daily-posts-options { display: grid; justify-items: start; gap: 8px; }
 .daily-post-languages { display: flex; flex-wrap: wrap; gap: 5px; padding: 4px; border: 1px solid #c8d8e7; border-radius: 12px; background: #f6fbff; }

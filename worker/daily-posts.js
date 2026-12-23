@@ -1,4 +1,6 @@
 export const dailyPostsUI = String.raw`
+const dailyPostRegistration = 'https://dashboard.coachforlife.in/register/r-07t8028';
+
 const dailyPostSettings = {
   startDay: Date.UTC(2026, 0, 1) / 86400000,
   timeZone: 'Asia/Kolkata',
@@ -134,7 +136,7 @@ function loadDailyPostAssets() {
   dailyPostAssets ??= Promise.all([
     loadImage('/coach-for-life-logo.png'),
     loadImage('/paw-daily-portraits.webp'),
-    loadImage('/paw-registration-qr.png'),
+    loadImage('/paw-30-registration-qr.png'),
   ]).catch(error => {
     dailyPostAssets = undefined;
     throw error;
@@ -244,14 +246,14 @@ function drawDailyPost(canvas, post, language, [logo, portraits, registrationQr]
   panel(textX, 830, 439, 3, 1, '#d9e3ed');
   textBlock(post.reflection, textX, 855, 436, 155, 38, 700, accent);
 
-  panel(46, 1094, 988, 217, 27, '#102c51');
+  panel(46, 1083, 988, 245, 27, '#102c51');
   textBlock(local('Register for PAW', 'वर्कशॉप के लिए रजिस्टर करें', 'વર્કશોપ માટે રજિસ્ટર કરો'),
-    76, 1124, 700, 79, 56, 900, '#ffffff');
-  textBlock(local('Scan the QR code and tap Register Now.', 'क्यूआर स्कैन करके रजिस्टर करें।', 'ક્યૂઆર સ્કૅન કરીને રજિસ્ટર કરો.'),
-    78, 1204, 693, 52, 31, 700, '#ffdb67');
-  textBlock('coachforlife.in', 78, 1252, 675, 42, 25, 700, '#ffffff', dailyPostLanguages.en.font);
+    76, 1112, 675, 77, 55, 900, '#ffffff');
+  textBlock(local('Scan to open the PAW 30 registration form.', 'स्कैन करें और पंजीकरण फ़ॉर्म खोलें।', 'સ્કૅન કરો અને રજિસ્ટ્રેશન ફૉર્મ ખોલો.'),
+    78, 1194, 650, 45, 30, 700, '#ffdb67');
+  textBlock(dailyPostRegistration.slice('https://'.length), 78, 1247, 660, 70, 29, 700, '#ffffff', dailyPostLanguages.en.font);
   context.imageSmoothingEnabled = false;
-  context.drawImage(registrationQr, 824, 1112, 181, 181);
+  context.drawImage(registrationQr, 1011 - registrationQr.naturalWidth, 1093);
   context.imageSmoothingEnabled = true;
 }
 
@@ -291,7 +293,9 @@ function dailyPostsHome() {
   }).format(new Date(date + 'T12:00:00Z'));
   const title = '<div class="daily-posts-heading"><div><h2>' + local('Today’s posts', 'आज की पोस्ट', 'આજની પોસ્ટ') +
     '</h2><p>' + local('Download a PAW invitation for WhatsApp or Instagram. Each poster links to workshop registration by QR.', 'WhatsApp या Instagram के लिए PAW का निमंत्रण डाउनलोड करें। हर पोस्ट का QR रजिस्ट्रेशन पेज खोलता है।', 'WhatsApp અથવા Instagram માટે PAWનું આમંત્રણ ડાઉનલોડ કરો. દરેક પોસ્ટનો QR રજિસ્ટ્રેશન પેજ ખોલે છે.') +
-    '</p></div><div class="daily-posts-options"><time datetime="' + date + '">' + esc(friendlyDate) + '</time>' +
+    '</p><a class="daily-post-registration" href="' + dailyPostRegistration + '" target="_blank" rel="noopener noreferrer">' +
+    local('Open PAW 30 registration form', 'PAW 30 का पंजीकरण फ़ॉर्म खोलें', 'PAW 30નું રજિસ્ટ્રેશન ફૉર્મ ખોલો') +
+    '</a></div><div class="daily-posts-options"><time datetime="' + date + '">' + esc(friendlyDate) + '</time>' +
     '<div class="daily-post-languages" role="group" aria-label="' + local('Post language', 'पोस्ट की भाषा', 'પોસ્ટની ભાષા') + '">' +
     Object.entries(dailyPostLanguages).map(([code, {label}]) =>
       '<button class="ghost" type="button" lang="' + code + '" data-post-language="' + code + '" aria-pressed="' +

@@ -36,5 +36,6 @@ export function homeShortcutAsset(path) {
   const oldIcon = /^\/paw-(?:brand-)?icon-(180|192|512)\.png$/.exec(path);
   if (oldIcon) return pawBrandAsset('/paw-app-icon-' + oldIcon[1] + '.png');
   if (path === '/favicon.ico') return pawBrandAsset('/paw-desktop-icon.ico');
+  if (path === '/paw-registration-qr.png') return pawBrandAsset('/paw-30-registration-qr.png');
   return pawBrandAsset(path);
 }
