@@ -1,0 +1,1 @@
+{"mode":"master","records":10000,"called":400,"totalCalls":3544,"logs":3544,"allNotesValid":true,"activeCalls":0,"elapsedMs":478681,"cpuMicros":{"user":65312604,"system":2192568},"memory":{"rss":79691776,"heapTotal":52903936,"heapUsed":42326992,"external":14302077,"arrayBuffers":993043},"eventLoopP95Ms":23.642111,"eventLoopMaxMs":1907.359743}
