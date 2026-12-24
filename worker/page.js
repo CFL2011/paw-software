@@ -973,7 +973,235 @@ button.global-refresh { min-height: 46px; color: var(--cfl-blue-dark)!important;
 .daily-post-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .daily-post-actions button { min-height: 44px; }
 .daily-post-message:empty { display: none; }
-</style><aside aria-label="PAW team"><div class="app-navigation"><div class="brand"><strong>PAW</strong> team</div><button type="button" class="nav-toggle" id="navToggle" aria-controls="nav" aria-expanded="false">Menu</button></div><div id="navigationLanguage"></div><div class="mobile-owner-nav" id="mobileOwnerNav" role="navigation" aria-label="Owner shortcuts"></div><nav class="nav is-collapsed" id="nav" aria-label="Main navigation"></nav><div class="asidefoot">Coach For Life<div id="allocationSidebarOwner"></div></div></aside><div class="blessings-app-bar"><span class="blessings-app-brand">PAW Blessings</span><a href="/">Open PAW Team</a></div><main><header><div><div class="mobilebrand">PAW team</div><img class="page-cfl-logo" src="/coach-for-life-logo.png" alt="Coach For Life" width="512" height="140"><h1 id="title">કામનો સારાંશ</h1><div id="allocationHeaderBatch"></div></div><div class="header-actions"><div id="headerLanguageSlot"></div><button type="button" class="ghost global-refresh" id="globalRefresh" onclick="refreshApp()" title="Reload and show the latest changes">↻ Refresh</button><div class="identity" id="identity">જોડાઈ રહ્યું છે…</div></div></header><details class="card shortcut-guide" id="home-shortcut" hidden><summary id="home-shortcut-title"></summary><p id="home-shortcut-steps"></p><div class="shortcut-guide-controls"><button id="home-shortcut-add" type="button" hidden></button><button class="ghost" id="home-shortcut-close" type="button"></button></div></details><div id="controls"></div><div id="teams" class="teams"></div><div id="app"><div class="card">ડેટા લોડ થઈ રહ્યો છે…</div></div><footer>PAW Team Hub · બધા સમય Asia/Kolkata પ્રમાણે · ફક્ત સોંપાયેલું કામ જ દેખાશે</footer></main><dialog id="modal"></dialog><div id="toast" role="status"></div><script src="/charts.js"></script><script>const navToggle = document.getElementById('navToggle');
+/* PAW workspace theme based on the supplied redesign v2. */
+body:has(.session-summary) {
+ --cfl-navy: #143b5c;
+ --cfl-blue: #1b5a87;
+ --cfl-blue-dark: #134466;
+ --cfl-blue-soft: #eaf2f8;
+ --cfl-lime: #a6d63a;
+ --cfl-lime-soft: #f1f8de;
+ --cfl-danger: #a62626;
+ --surface: #fff;
+ --surface-alt: #f7fafc;
+ --ink: #102a43;
+ --muted: #526a80;
+ --line: #d5e2ec;
+ --accent: var(--cfl-blue);
+ --accent-dark: var(--cfl-blue-dark);
+ --accent-soft: var(--cfl-blue-soft);
+ --sidebar-width: 260px;
+ background: #f1f6fa;
+}
+body:has(.session-summary) aside[aria-label="PAW team"] {
+ background: var(--cfl-navy);
+ border-color: #1f4d73;
+}
+body:has(.session-summary) aside .brand {
+ border: 1px solid var(--line);
+ border-radius: 10px;
+}
+body:has(.session-summary) aside .nav button:nth-child(n) {
+ min-height: 48px;
+ padding: 8px 13px;
+ border: 1px solid #ffffff15;
+ border-radius: 10px;
+ background: #1f4d73;
+ color: #e2eef7;
+ box-shadow: none;
+}
+body:has(.session-summary) aside .nav button:nth-child(n):hover {
+ background: #285e8b;
+ color: #fff;
+}
+body:has(.session-summary) aside .nav button:nth-child(n).active {
+ background: var(--cfl-lime);
+ border-color: var(--cfl-lime);
+ color: #0f2537;
+}
+body:has(.session-summary) aside .nav button.active small { color: #264700; }
+body:has(.session-summary) main > header {
+ gap: 12px 18px;
+ padding: 13px 20px;
+ border-color: var(--line);
+ border-radius: 14px;
+ box-shadow: 0 1px 3px #143b5c14;
+}
+body:has(.session-summary) main > header h1 { color: var(--cfl-navy); }
+body:has(.session-summary) #identity {
+ display: flex;
+ align-items: center;
+ gap: 9px;
+ min-width: 0;
+ padding: 5px 10px;
+ border: 1px solid var(--line);
+ border-radius: 10px;
+ background: #f1f6fa;
+ text-align: start;
+}
+.session-avatar {
+ display: grid;
+ flex: 0 0 34px;
+ width: 34px;
+ height: 34px;
+ place-items: center;
+ border-radius: 50%;
+ color: #fff;
+ background: #143b5c;
+ font-size: .79rem;
+ font-weight: 800;
+}
+.session-summary > span { font-size: .77rem; color: var(--muted); }
+#sidebarSessionAction { display: none; }
+body:has(.session-summary) #headerLanguageSlot .cfl-lang-highlight,
+body:has(.session-summary) aside #navigationLanguage .cfl-lang-highlight {
+ border: 1px solid #58b99d;
+ color: #246b56;
+ background: #ebf8f4;
+ box-shadow: none;
+}
+body:has(.session-summary) #headerLanguageSlot .cfl-lang-highlight select,
+body:has(.session-summary) aside #navigationLanguage .cfl-lang-highlight select {
+ border-color: transparent;
+ color: #246b56;
+ background: transparent;
+}
+body:has(.session-summary) :is(#app,#controls,#teams,#modal) :is(button,.file-download,.desk-dial-link),
+body:has(.session-summary) #globalRefresh {
+ min-height: 42px;
+ padding: 8px 14px;
+ border-radius: 10px;
+ font-weight: 700;
+ box-shadow: none;
+ transform: none;
+}
+body:has(.session-summary) :is(#app,#controls,#teams,#modal) button:not(.ghost,.close,.danger,.active):enabled,
+body:has(.session-summary) :is(.desk-dial-link,.file-download) {
+ background: var(--cfl-blue);
+ border-color: var(--cfl-blue);
+ color: #fff;
+}
+body:has(.session-summary) :is(#app,#controls,#teams,#modal) button:not(.ghost,.close,.danger,.active):enabled:hover,
+body:has(.session-summary) :is(.desk-dial-link,.file-download):hover {
+ background: var(--cfl-blue-dark);
+ border-color: var(--cfl-blue-dark);
+}
+body:has(.session-summary) :is(#app,#controls,#teams,#modal) button.ghost:not(.danger,.active,.close,.batch-access-toggle),
+body:has(.session-summary) #globalRefresh {
+ background: #fff;
+ border-color: var(--line) !important;
+ color: var(--cfl-navy) !important;
+}
+body:has(.session-summary) :is(#app,#controls,#teams,#modal) button.ghost:not(.danger,.active,.close,.batch-access-toggle):enabled:hover,
+body:has(.session-summary) #globalRefresh:hover {
+ background: var(--cfl-blue-soft);
+ border-color: var(--cfl-blue) !important;
+}
+body:has(.session-summary) :is(#app,#controls,#teams,#modal) button:disabled {
+ opacity: .58;
+ transform: none;
+ cursor: not-allowed;
+}
+body:has(.session-summary) #teams .master-upload-button:not(:disabled),
+body:has(.session-summary) #app .allocation-access-strip .data-actions > button:not(.ghost):enabled {
+ color: #0f2537;
+ background: var(--cfl-lime);
+ border-color: #8cb82a;
+}
+body:has(.session-summary) #teams .master-upload-button:not(:disabled):hover,
+body:has(.session-summary) #app .allocation-access-strip .data-actions > button:not(.ghost):enabled:hover {
+ color: #0f2537;
+ background: #91c22b;
+ border-color: #719d14;
+}
+body:has(.session-summary) #teams .owner-phase-switch > button:not(.active),
+body:has(.session-summary) #teams.teams > button:not(.active) {
+ background: #fff;
+ border-color: var(--line);
+ color: var(--cfl-navy);
+}
+body:has(.session-summary) #teams .owner-phase-switch > button:not(.active):enabled:hover,
+body:has(.session-summary) #teams.teams > button:not(.active):enabled:hover {
+ background: var(--cfl-blue-soft);
+ border-color: var(--cfl-blue);
+ color: var(--cfl-blue-dark);
+}
+body:has(.session-summary) #teams .owner-phase-switch > button.active,
+body:has(.session-summary) #teams.teams > button.active,
+body:has(.session-summary) #app .daily-post-languages button[aria-pressed="true"] {
+ background: var(--cfl-navy);
+ border-color: var(--cfl-navy);
+ color: #fff !important;
+}
+body:has(.session-summary) .session-action.cfl-logout-btn { background: var(--cfl-danger); color: #fff; }
+body:has(.session-summary) .session-action.cfl-logout-btn:hover { background: #8c1d1d; }
+body:has(.session-summary) :is(#app .card,#app .stat,.batch-toolbar,.data-actions,.owner-filter-bar,.calling-sheet-header,#modal) {
+ border-radius: 14px;
+ border-color: var(--line);
+ box-shadow: 0 1px 3px #143b5c14;
+}
+body:has(.session-summary) :is(#app .card:not([class*="tone-"]),#app .stat,#modal,.data-actions,.batch-toolbar,.owner-filter-bar) {
+ background: var(--surface);
+}
+body:has(.session-summary) #app .stat[class*="tone-"] {
+ background: var(--surface) !important;
+ border: 1px solid var(--line) !important;
+}
+body:has(.session-summary) #app .stat::after { content: none; }
+body:has(.session-summary) #app .stat strong { font-size: clamp(1.5rem, 2.4vw, 1.85rem); }
+body:has(.session-summary) #app :is(thead th,.allocation-participants thead th) {
+ background: #f4f8fb;
+ border-bottom-color: var(--line);
+ color: var(--cfl-navy);
+}
+body:has(.session-summary) #app tbody td { border-bottom-color: var(--line); }
+body:has(.session-summary) #app .tablewrap tbody tr:hover { background: #eef5fa; }
+body:has(.session-summary) :is(#app,#controls,#teams,#modal) :is(input,select,textarea):not([type="checkbox"],[type="radio"]) {
+ border-color: var(--line);
+ border-radius: 10px;
+}
+body:has(.session-summary) :is(#app,#controls,#teams,#modal) :is(input,select,textarea):focus {
+ border-color: var(--cfl-blue);
+ box-shadow: 0 0 0 3px #1b5a871f;
+}
+body:has(.session-summary) #app .daily-post-card { padding: 13px; }
+body:has(.session-summary) #app .daily-post-card canvas { border-radius: 10px; }
+body:has(.session-summary) #app .daily-post-card-body { padding: 11px 0 0; }
+body:has(.session-summary) #app .daily-post-actions [data-download]:enabled {
+ width: 100%;
+ background: var(--cfl-blue);
+ border-color: var(--cfl-blue) !important;
+ color: #fff !important;
+}
+body:has(.session-summary) #app .daily-post-actions [data-download]:enabled:hover { background: var(--cfl-blue-dark); }
+body:has(.session-summary) #app .owner-operations {
+ background: var(--cfl-blue-soft);
+ border-color: var(--line);
+}
+body:has(.session-summary) #app .next-paw-banner {
+ background: linear-gradient(90deg, var(--cfl-navy), var(--cfl-blue)) !important;
+ border-color: var(--cfl-navy) !important;
+ color: #fff !important;
+}
+body:has(.session-summary) #app .next-paw-banner > :is(h2,p,strong,a) { color: #fff; }
+.paw-guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr)); gap: 14px; margin-top: 16px; }
+.paw-guide-item { padding: 15px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-alt); }
+.paw-guide-item > h3 { margin: 0 0 8px; }
+.paw-guide-item > p { margin: 0; }
+@media (min-width: 901px) and (min-height: 541px) {
+ body:has(.session-summary) aside[aria-label="PAW team"] { display: flex; flex-direction: column; }
+ body:has(.session-summary) aside .app-navigation { flex: none; }
+ body:has(.session-summary) aside #nav { flex: 1 1 auto; overflow-y: auto; min-height: 0; }
+ body:has(.session-summary) aside .asidefoot { flex: none; padding: 12px 0 0; border-top: 1px solid #ffffff29; color: #e2eef7; }
+ body:has(.session-summary) #sidebarSessionAction:not(:empty) { display: block; margin-top: 6px; padding-bottom: 4px; }
+ body:has(.session-summary) #sidebarSessionAction .session-action { width: 100%; }
+ body:has(#sidebarSessionAction:not(:empty)) #identity > .session-action { display: none; }
+}
+@media (max-width: 900px), (max-height: 540px) {
+ #sidebarSessionAction { display: none; }
+ body:has(.session-summary) main > header { padding: 12px 14px; }
+}
+</style><aside aria-label="PAW team"><div class="app-navigation"><div class="brand"><strong>PAW</strong> team</div><button type="button" class="nav-toggle" id="navToggle" aria-controls="nav" aria-expanded="false">Menu</button></div><div id="navigationLanguage"></div><div class="mobile-owner-nav" id="mobileOwnerNav" role="navigation" aria-label="Owner shortcuts"></div><nav class="nav is-collapsed" id="nav" aria-label="Main navigation"></nav><div class="asidefoot">Coach For Life<div id="allocationSidebarOwner"></div><div id="sidebarSessionAction"></div></div></aside><div class="blessings-app-bar"><span class="blessings-app-brand">PAW Blessings</span><a href="/">Open PAW Team</a></div><main><header><div><div class="mobilebrand">PAW team</div><img class="page-cfl-logo" src="/coach-for-life-logo.png" alt="Coach For Life" width="512" height="140"><h1 id="title">કામનો સારાંશ</h1><div id="allocationHeaderBatch"></div></div><div class="header-actions"><div id="headerLanguageSlot"></div><button type="button" class="ghost global-refresh" id="globalRefresh" onclick="refreshApp()" title="Reload and show the latest changes">↻ Refresh</button><div class="identity" id="identity">જોડાઈ રહ્યું છે…</div></div></header><details class="card shortcut-guide" id="home-shortcut" hidden><summary id="home-shortcut-title"></summary><p id="home-shortcut-steps"></p><div class="shortcut-guide-controls"><button id="home-shortcut-add" type="button" hidden></button><button class="ghost" id="home-shortcut-close" type="button"></button></div></details><div id="controls"></div><div id="teams" class="teams"></div><div id="app"><div class="card">ડેટા લોડ થઈ રહ્યો છે…</div></div><footer>PAW Team Hub · બધા સમય Asia/Kolkata પ્રમાણે · ફક્ત સોંપાયેલું કામ જ દેખાશે</footer></main><dialog id="modal"></dialog><div id="toast" role="status"></div><script src="/charts.js"></script><script>const navToggle = document.getElementById('navToggle');
 if (navToggle?.addEventListener) {
   const setNavigation = open => {
     document.getElementById('nav').classList.toggle('is-collapsed', !open);
@@ -1088,7 +1316,9 @@ function go(v){view=D?.me.role==='member'&&!['blessings','dailyPosts'].includes(
   '<button class="session-action cfl-logout-btn" type="button" onclick="logoutMember()">'+logoutLabel+'</button>':
   D.auth?.kind==='owner-password'?'<button class="session-action cfl-logout-btn" type="button" onclick="logoutOwner()">'+logoutLabel+'</button>':
   '<a class="session-action cfl-logout-btn" target="_top" href="/signout-with-chatgpt?return_to=%2F">'+logoutLabel+'</a>';
- $('identity').innerHTML='<div class="session-summary"><b>'+esc(D.me.name)+'</b><span>'+role[D.me.role]+'</span></div>'+sessionAction;
+ const initials=String(D.me.name||role[D.me.role]||'PAW').trim().split(/\s+/).slice(0,2).map(part=>Array.from(part)[0]||'').join('').toUpperCase();
+ $('identity').innerHTML='<span class="session-avatar" aria-hidden="true">'+esc(initials)+'</span><div class="session-summary"><b>'+esc(D.me.name)+'</b><span>'+role[D.me.role]+'</span></div>'+sessionAction;
+ $('sidebarSessionAction').innerHTML=sessionAction;
  if(isOwnerOverview())$('title').textContent=at('PAW Owner Dashboard','PAW Owner Dashboard','PAW Team Hub Pro · Owner Dashboard');
  renderAllocationHeader();
  if(view==='masterData'&&owner()&&!previewRole)
@@ -1767,7 +1997,7 @@ async function refreshCflEvents(manual=false){if(previewRole){if(manual)toast(at
 function maybeRefreshCflEvents(){if(D&&owner()&&!previewRole&&(!D.events?.checkedAt||Date.now()-Date.parse(D.events.checkedAt)>6*3600000))refreshCflEvents()}
 function cflStatus(status){return {opportunity:at('તક છે · નક્કી બાકી','अवसर है · तय करना बाकी','Opportunity · not confirmed'),planned:at('Announcement નક્કી કર્યું','Announcement तय है','Announcement planned'),done:at('Announcement પૂર્ણ','Announcement पूरा','Announcement done'),skipped:at('આ સત્રમાં નહીં','इस सत्र में नहीं','Skip this session')}[status]||status}
 function cflDateLabel(date){return date?new Date(date+'T00:00:00+05:30').toLocaleDateString(lang==='gu'?'gu-IN':lang==='hi'?'hi-IN':'en-IN',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Kolkata'}):'—'}
-function legacyEventsHome(){if(!cflRecipient()){go('desk');return}const board=D.events,nowPaw=board?.nextPaw&&board.nextPaw.date>=board.today?board.nextPaw:null;$('app').innerHTML='<div class="sectionhead"><h2>'+at('આગામી PAW અને Announcement Reminders','अगला PAW और Announcement Reminders','Next PAW and announcement reminders')+'</h2>'+(owner()?'<button class="ghost" onclick="refreshCflEvents(true)">↻ '+at('Website તપાસો','Website जांचें','Check website')+'</button>':'')+'</div><section class="card tone-blue"><h2>Next PAW</h2>'+(nowPaw?'<strong style="font-size:26px">'+esc(cflDateLabel(nowPaw.date))+'</strong><p>'+esc(nowPaw.startTime||'—')+' – '+esc(nowPaw.endTime||'—')+' IST</p><p>'+at('આ તારીખ CFL Websiteના મુખ્ય ભાગમાં દર્શાવેલી છે. હાલની Batchની તારીખો આપમેળે બદલાતી નથી.','यह तारीख CFL Website के मुख्य भाग में है। वर्तमान Batch की तारीखें अपने आप नहीं बदलतीं।','Date reported in the main section of the CFL website. Existing batch dates are preserved.')+'</p>'+(nowPaw.conflictingDates?'<div class="notice">'+at('આ જ Pageના FAQમાં બીજી/જૂની તારીખ છે. મુખ્ય તારીખ અહીં બતાવી છે; Announcement પહેલાં ખાતરી કરો.','उसी Page के FAQ में दूसरी/पुरानी तारीख है। यहां मुख्य तारीख है; Announcement से पहले पुष्टि करें।','The same page contains another/older date in its FAQ. Confirm the main date before announcing.')+'</div>':''):'<p>'+(!board?at('Websiteની તપાસ શરૂ કરો; હજી તારીખ ચકાસાઈ નથી.','Website जांचें; तारीख अभी जांची नहीं है।','Check the website to verify the next date.'):at('આગામી PAWની નવી તારીખ ચકાસાઈ નથી. જૂની તારીખને આગામી ગણાવી નથી.','अगले PAW की नई तारीख सत्यापित नहीं है। पुरानी तारीख अगली नहीं मानी है।','A future PAW date is not verified. Past dates are not treated as upcoming.'))+'</p>')+'<a href="https://coachforlife.in/personality-awareness-workshop-paw/" target="_blank" rel="noopener">CFL · PAW ↗</a></section>'+(board?'<p class="small">'+at('છેલ્લી Website તપાસ','आखिरी Website जांच','Last website check')+': '+esc(new Date(board.checkedAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}))+' IST · <a href="https://coachforlife.in/upcoming-events/" target="_blank" rel="noopener">CFL Upcoming Events ↗</a></p>'+(board.stale?'<div class="notice">'+at('માહિતી જૂની હોઈ શકે છે અથવા Websiteની અમુક તપાસ નિષ્ફળ છે. Source તપાસીને જ Announcement નક્કી કરો.','जानकारी पुरानी हो सकती है या Website जांच अधूरी है। Source देखकर Announcement तय करें।','Some information may be stale or a source check failed. Verify the source before confirming announcements.')+'</div>':'')+(board.dateChange?'<div class="notice">'+at('Website પર PAWની તારીખ બદલાઈ','Website पर PAW की तारीख बदली','PAW website date changed')+': '+esc(board.dateChange.from)+' → '+esc(board.dateChange.to)+'</div>':'')+'<section class="card" style="margin:20px 0"><h2>'+at('આજનાં Announcement Reminders','आज के Announcement Reminders','Today’s announcement reminders')+'</h2><p class="small">'+at('Owner અને ICL Head માટે. તક દેખાવાનો અર્થ Announcement નક્કી થયું એવો નથી. બંનેને એક જ Update દેખાશે.','Owner और ICL Head के लिए। अवसर का अर्थ Announcement तय होना नहीं है। दोनों को एक ही Update दिखेगा।','For Owner and ICL Head. An opportunity is not a confirmed announcement. Status updates are shared.')+'</p>'+cflOccurrenceList(board.occurrences.filter(e=>e.today))+'</section><section class="card" style="margin:20px 0"><h2>'+at('આગામી Workshopsમાં તક','आने वाली Workshops में अवसर','Upcoming announcement opportunities')+'</h2>'+cflOccurrenceList(board.occurrences.filter(e=>!e.today))+'</section><details class="card"><summary>'+at('તારીખ બાકી હોય તેવી Workshops','जिन Workshops की तारीख बाकी है','Workshops awaiting dates')+' · '+board.undated.length+'</summary>'+board.undated.map(e=>'<p><b>'+esc(e.title)+'</b><br><a href="'+esc(e.detailsUrl)+'" target="_blank" rel="noopener">'+at('વિગતો / તારીખ તપાસો','विवरण / तारीख देखें','Check details / date')+' ↗</a></p>').join('')+'<p class="small">'+at('જૂની તારીખવાળી Workshopsને આજનો Reminder બનાવ્યો નથી.','पुरानी तारीख वाली Workshops को आज का Reminder नहीं बनाया है।','Past-dated workshops are excluded from today’s reminders.')+'</p></details>':'')}
+function legacyEventsHome(){if(!cflRecipient()){go('desk');return}const board=D.events,nowPaw=board?.nextPaw&&board.nextPaw.date>=board.today?board.nextPaw:null;$('app').innerHTML='<div class="sectionhead"><h2>'+at('આગામી PAW અને Announcement Reminders','अगला PAW और Announcement Reminders','Next PAW and announcement reminders')+'</h2>'+(owner()?'<button class="ghost" onclick="refreshCflEvents(true)">↻ '+at('Website તપાસો','Website जांचें','Check website')+'</button>':'')+'</div><section class="card tone-blue next-paw-banner"><h2>Next PAW</h2>'+(nowPaw?'<strong style="font-size:26px">'+esc(cflDateLabel(nowPaw.date))+'</strong><p>'+esc(nowPaw.startTime||'—')+' – '+esc(nowPaw.endTime||'—')+' IST</p><p>'+at('આ તારીખ CFL Websiteના મુખ્ય ભાગમાં દર્શાવેલી છે. હાલની Batchની તારીખો આપમેળે બદલાતી નથી.','यह तारीख CFL Website के मुख्य भाग में है। वर्तमान Batch की तारीखें अपने आप नहीं बदलतीं।','Date reported in the main section of the CFL website. Existing batch dates are preserved.')+'</p>'+(nowPaw.conflictingDates?'<div class="notice">'+at('આ જ Pageના FAQમાં બીજી/જૂની તારીખ છે. મુખ્ય તારીખ અહીં બતાવી છે; Announcement પહેલાં ખાતરી કરો.','उसी Page के FAQ में दूसरी/पुरानी तारीख है। यहां मुख्य तारीख है; Announcement से पहले पुष्टि करें।','The same page contains another/older date in its FAQ. Confirm the main date before announcing.')+'</div>':''):'<p>'+(!board?at('Websiteની તપાસ શરૂ કરો; હજી તારીખ ચકાસાઈ નથી.','Website जांचें; तारीख अभी जांची नहीं है।','Check the website to verify the next date.'):at('આગામી PAWની નવી તારીખ ચકાસાઈ નથી. જૂની તારીખને આગામી ગણાવી નથી.','अगले PAW की नई तारीख सत्यापित नहीं है। पुरानी तारीख अगली नहीं मानी है।','A future PAW date is not verified. Past dates are not treated as upcoming.'))+'</p>')+'<a href="https://coachforlife.in/personality-awareness-workshop-paw/" target="_blank" rel="noopener">CFL · PAW ↗</a></section>'+(board?'<p class="small">'+at('છેલ્લી Website તપાસ','आखिरी Website जांच','Last website check')+': '+esc(new Date(board.checkedAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}))+' IST · <a href="https://coachforlife.in/upcoming-events/" target="_blank" rel="noopener">CFL Upcoming Events ↗</a></p>'+(board.stale?'<div class="notice">'+at('માહિતી જૂની હોઈ શકે છે અથવા Websiteની અમુક તપાસ નિષ્ફળ છે. Source તપાસીને જ Announcement નક્કી કરો.','जानकारी पुरानी हो सकती है या Website जांच अधूरी है। Source देखकर Announcement तय करें।','Some information may be stale or a source check failed. Verify the source before confirming announcements.')+'</div>':'')+(board.dateChange?'<div class="notice">'+at('Website પર PAWની તારીખ બદલાઈ','Website पर PAW की तारीख बदली','PAW website date changed')+': '+esc(board.dateChange.from)+' → '+esc(board.dateChange.to)+'</div>':'')+'<section class="card" style="margin:20px 0"><h2>'+at('આજનાં Announcement Reminders','आज के Announcement Reminders','Today’s announcement reminders')+'</h2><p class="small">'+at('Owner અને ICL Head માટે. તક દેખાવાનો અર્થ Announcement નક્કી થયું એવો નથી. બંનેને એક જ Update દેખાશે.','Owner और ICL Head के लिए। अवसर का अर्थ Announcement तय होना नहीं है। दोनों को एक ही Update दिखेगा।','For Owner and ICL Head. An opportunity is not a confirmed announcement. Status updates are shared.')+'</p>'+cflOccurrenceList(board.occurrences.filter(e=>e.today))+'</section><section class="card" style="margin:20px 0"><h2>'+at('આગામી Workshopsમાં તક','आने वाली Workshops में अवसर','Upcoming announcement opportunities')+'</h2>'+cflOccurrenceList(board.occurrences.filter(e=>!e.today))+'</section><details class="card"><summary>'+at('તારીખ બાકી હોય તેવી Workshops','जिन Workshops की तारीख बाकी है','Workshops awaiting dates')+' · '+board.undated.length+'</summary>'+board.undated.map(e=>'<p><b>'+esc(e.title)+'</b><br><a href="'+esc(e.detailsUrl)+'" target="_blank" rel="noopener">'+at('વિગતો / તારીખ તપાસો','विवरण / तारीख देखें','Check details / date')+' ↗</a></p>').join('')+'<p class="small">'+at('જૂની તારીખવાળી Workshopsને આજનો Reminder બનાવ્યો નથી.','पुरानी तारीख वाली Workshops को आज का Reminder नहीं बनाया है।','Past-dated workshops are excluded from today’s reminders.')+'</p></details>':'')}
 function cflOccurrenceList(rows){if(!rows.length)return '<p class="muted">'+at('આ સમય માટે Workshopની ચકાસેલી નોંધ નથી.','इस समय के लिए Workshop का सत्यापित रिकॉर्ड नहीं है।','No verified workshop entry for this period.')+'</p>';return rows.map(e=>'<article style="padding:16px 0;border-top:1px solid #dce4ee"><div class="sectionhead"><b>'+esc(e.title)+'</b><span class="pill tone-'+({opportunity:'amber',planned:'blue',done:'green',skipped:'slate'}[e.status])+'">'+cflStatus(e.status)+'</span></div><p>'+esc(cflDateLabel(e.date))+' · '+esc(e.startTime||'—')+' – '+esc(e.endTime||'—')+' IST'+(e.location?' · '+esc(e.location):'')+'</p>'+(e.recurrenceInferred?'<p class="small">'+at('Websiteના 1લી/16મીથી શરૂ થતા 15 દિવસના કાર્યક્રમ પરથી આ દિવસની તક બતાવી છે. આજનું સત્ર અને Announcement માટે Organizer સાથે ખાતરી કરવી બાકી છે.','Website के 1/16 तारीख से शुरू होने वाले 15 दिन के कार्यक्रम से यह अवसर है। आज का सत्र और Announcement Organizer से पुष्टि करना बाकी है।','Opportunity inferred from the website’s 1st/16th, 15-day programme. Confirm today’s session and announcement slot with the organiser.')+'</p>':'')+(e.ended?'<p class="small">'+at('સત્રનો દર્શાવેલો સમય પૂરો થઈ ગયો છે; Announcement થયું હોય તો Update કરો.','दिखाया गया सत्र समय पूरा हो चुका है; Announcement हुआ हो तो Update करें।','The listed session time has ended; update the status if the announcement was made.')+'</p>':'')+(e.remark?'<p style="white-space:pre-wrap">'+esc(e.remark)+'</p>':'')+(e.updatedBy?'<p class="small">'+esc(e.updatedBy)+' · '+esc(new Date(e.updatedAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}))+' IST</p>':'')+'<div class="toolbar">'+(owner()?'<button class="ghost" onclick="editAnnouncement(\''+encodeURIComponent(e.key)+'\')">'+at('Status Update કરો','Status Update करें','Update status')+'</button>':'')+'<a href="'+esc(e.detailsUrl)+'" target="_blank" rel="noopener">CFL ↗</a></div></article>').join('')}
 function editAnnouncement(encoded){if(!D||!owner())return;const e=D.events?.occurrences.find(x=>x.key===decodeURIComponent(encoded));if(!e)return;modal('<h2>'+esc(e.title)+'</h2><p>'+esc(cflDateLabel(e.date))+' · '+esc(e.startTime)+' IST</p><form id="announcementForm"><label>Status<select name="status">'+['opportunity','planned','done','skipped'].map(s=>'<option value="'+s+'" '+(s===e.status?'selected':'')+'>'+cflStatus(s)+'</option>').join('')+'</select></label><label>Remark<textarea name="remark" rows="3" maxlength="1000">'+esc(e.remark||'')+'</textarea></label><button>'+tr('સાચવો')+'</button></form>');$('announcementForm').onsubmit=event=>{event.preventDefault();const form=new FormData(event.target);save('announcement',{key:e.key,status:form.get('status'),remark:form.get('remark')})}}
 if(typeof setInterval==='function')setInterval(()=>{if(!previewRole&&cflRecipient()&&view==='events'&&!$('modal').open)load()},60000);
