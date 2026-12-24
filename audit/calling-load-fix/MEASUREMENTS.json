@@ -1,0 +1,550 @@
+{
+  "native": [
+    {
+      "phase": "smoke",
+      "started": 14,
+      "completed": 14,
+      "failed": 0,
+      "peak_users": 5,
+      "aborted": null,
+      "cancelled_read": 0,
+      "interrupted_write": 0,
+      "unfinished": 0,
+      "initial_member_count": 5,
+      "http_requests": 70,
+      "http_failures": 0,
+      "steady_seconds_observed": 6.0148632526397705,
+      "http_and_workflow_histograms_ms": {
+        "ramp-or-drain|GET|Calling sheet": {
+          "samples": 15,
+          "p50": 42,
+          "p95": 79,
+          "p99": 79
+        },
+        "ramp-or-drain|POST|Call start": {
+          "samples": 5,
+          "p50": 52,
+          "p95": 75,
+          "p99": 75
+        },
+        "ramp-or-drain|POST|Call remark": {
+          "samples": 5,
+          "p50": 41,
+          "p95": 61,
+          "p99": 61
+        },
+        "ramp-or-drain|JOURNEY|Calling workflow": {
+          "samples": 4,
+          "p50": 215,
+          "p95": 250,
+          "p99": 250
+        },
+        "steady|JOURNEY|Calling workflow": {
+          "samples": 10,
+          "p50": 30,
+          "p95": 268,
+          "p99": 268
+        },
+        "steady|GET|Calling sheet": {
+          "samples": 27,
+          "p50": 6,
+          "p95": 13,
+          "p99": 15
+        },
+        "steady|POST|Call start": {
+          "samples": 9,
+          "p50": 8,
+          "p95": 13,
+          "p99": 13
+        },
+        "steady|POST|Call remark": {
+          "samples": 9,
+          "p50": 7,
+          "p95": 10,
+          "p99": 10
+        }
+      },
+      "generator_cpu_max_one_core_percent": 2.3,
+      "generator_peak_rss": 69533696,
+      "backend_peak_rss": 148488192
+    },
+    {
+      "phase": "300",
+      "started": 1522,
+      "completed": 1518,
+      "failed": 0,
+      "peak_users": 300,
+      "aborted": null,
+      "cancelled_read": 4,
+      "interrupted_write": 0,
+      "unfinished": 0,
+      "initial_member_count": 300,
+      "http_requests": 7590,
+      "http_failures": 0,
+      "steady_seconds_observed": 29.482810020446777,
+      "http_and_workflow_histograms_ms": {
+        "ramp-or-drain|GET|Calling sheet": {
+          "samples": 1177,
+          "p50": 1077,
+          "p95": 2391,
+          "p99": 2475
+        },
+        "ramp-or-drain|POST|Call start": {
+          "samples": 354,
+          "p50": 1089,
+          "p95": 2385,
+          "p99": 2473
+        },
+        "ramp-or-drain|POST|Call remark": {
+          "samples": 428,
+          "p50": 786,
+          "p95": 2386,
+          "p99": 2486
+        },
+        "ramp-or-drain|JOURNEY|Calling workflow": {
+          "samples": 458,
+          "p50": 5680,
+          "p95": 7158,
+          "p99": 7244
+        },
+        "steady|JOURNEY|Calling workflow": {
+          "samples": 1060,
+          "p50": 3589,
+          "p95": 7261,
+          "p99": 7297
+        },
+        "steady|GET|Calling sheet": {
+          "samples": 3377,
+          "p50": 588,
+          "p95": 2060,
+          "p99": 2852
+        },
+        "steady|POST|Call start": {
+          "samples": 1164,
+          "p50": 614,
+          "p95": 1270,
+          "p99": 2515
+        },
+        "steady|POST|Call remark": {
+          "samples": 1090,
+          "p50": 623,
+          "p95": 2420,
+          "p99": 2853
+        }
+      },
+      "generator_cpu_max_one_core_percent": 24.8,
+      "generator_peak_rss": 108068864,
+      "backend_peak_rss": 232865792
+    },
+    {
+      "phase": "400",
+      "started": 27078,
+      "completed": 27076,
+      "failed": 0,
+      "peak_users": 400,
+      "aborted": null,
+      "cancelled_read": 2,
+      "interrupted_write": 0,
+      "unfinished": 0,
+      "initial_member_count": 400,
+      "http_requests": 135380,
+      "http_failures": 0,
+      "steady_seconds_observed": 610.5563440322876,
+      "http_and_workflow_histograms_ms": {
+        "ramp-or-drain|GET|Calling sheet": {
+          "samples": 1612,
+          "p50": 1146,
+          "p95": 2329,
+          "p99": 2445
+        },
+        "ramp-or-drain|POST|Call start": {
+          "samples": 486,
+          "p50": 1122,
+          "p95": 2321,
+          "p99": 2437
+        },
+        "ramp-or-drain|POST|Call remark": {
+          "samples": 590,
+          "p50": 1087,
+          "p95": 2349,
+          "p99": 2484
+        },
+        "ramp-or-drain|JOURNEY|Calling workflow": {
+          "samples": 637,
+          "p50": 5721,
+          "p95": 7567,
+          "p99": 7797
+        },
+        "steady|JOURNEY|Calling workflow": {
+          "samples": 26439,
+          "p50": 5196,
+          "p95": 6233,
+          "p99": 7143
+        },
+        "steady|GET|Calling sheet": {
+          "samples": 79616,
+          "p50": 1029,
+          "p95": 1304,
+          "p99": 1686
+        },
+        "steady|POST|Call start": {
+          "samples": 26590,
+          "p50": 1032,
+          "p95": 1293,
+          "p99": 1682
+        },
+        "steady|POST|Call remark": {
+          "samples": 26486,
+          "p50": 1034,
+          "p95": 1315,
+          "p99": 1694
+        }
+      },
+      "generator_cpu_max_one_core_percent": 26.3,
+      "generator_peak_rss": 134971392,
+      "backend_peak_rss": 400392192
+    },
+    {
+      "phase": "recovery",
+      "started": 18,
+      "completed": 18,
+      "failed": 0,
+      "peak_users": 5,
+      "aborted": null,
+      "cancelled_read": 0,
+      "interrupted_write": 0,
+      "unfinished": 0,
+      "initial_member_count": 5,
+      "http_requests": 90,
+      "http_failures": 0,
+      "steady_seconds_observed": 8.023964166641235,
+      "http_and_workflow_histograms_ms": {
+        "ramp-or-drain|GET|Calling sheet": {
+          "samples": 15,
+          "p50": 23,
+          "p95": 37,
+          "p99": 37
+        },
+        "ramp-or-drain|POST|Call start": {
+          "samples": 5,
+          "p50": 28,
+          "p95": 41,
+          "p99": 41
+        },
+        "ramp-or-drain|POST|Call remark": {
+          "samples": 5,
+          "p50": 21,
+          "p95": 34,
+          "p99": 34
+        },
+        "ramp-or-drain|JOURNEY|Calling workflow": {
+          "samples": 4,
+          "p50": 103,
+          "p95": 126,
+          "p99": 126
+        },
+        "steady|JOURNEY|Calling workflow": {
+          "samples": 14,
+          "p50": 37,
+          "p95": 137,
+          "p99": 137
+        },
+        "steady|GET|Calling sheet": {
+          "samples": 39,
+          "p50": 6,
+          "p95": 13,
+          "p99": 13
+        },
+        "steady|POST|Call start": {
+          "samples": 13,
+          "p50": 10,
+          "p95": 12,
+          "p99": 12
+        },
+        "steady|POST|Call remark": {
+          "samples": 13,
+          "p50": 8,
+          "p95": 9,
+          "p99": 9
+        }
+      },
+      "generator_cpu_max_one_core_percent": 1.8,
+      "generator_peak_rss": 71041024,
+      "backend_peak_rss": 297910272
+    }
+  ],
+  "master": [
+    {
+      "phase": "smoke",
+      "started": 15,
+      "completed": 15,
+      "failed": 0,
+      "peak_users": 5,
+      "aborted": null,
+      "cancelled_read": 0,
+      "interrupted_write": 0,
+      "unfinished": 0,
+      "initial_member_count": 5,
+      "http_requests": 75,
+      "http_failures": 0,
+      "steady_seconds_observed": 6.014376163482666,
+      "http_and_workflow_histograms_ms": {
+        "ramp-or-drain|GET|Calling sheet": {
+          "samples": 15,
+          "p50": 20,
+          "p95": 31,
+          "p99": 31
+        },
+        "ramp-or-drain|POST|Call start": {
+          "samples": 5,
+          "p50": 26,
+          "p95": 37,
+          "p99": 37
+        },
+        "ramp-or-drain|POST|Call remark": {
+          "samples": 5,
+          "p50": 21,
+          "p95": 28,
+          "p99": 28
+        },
+        "ramp-or-drain|JOURNEY|Calling workflow": {
+          "samples": 4,
+          "p50": 98,
+          "p95": 116,
+          "p99": 116
+        },
+        "steady|JOURNEY|Calling workflow": {
+          "samples": 11,
+          "p50": 23,
+          "p95": 125,
+          "p99": 125
+        },
+        "steady|GET|Calling sheet": {
+          "samples": 30,
+          "p50": 4,
+          "p95": 11,
+          "p99": 12
+        },
+        "steady|POST|Call start": {
+          "samples": 10,
+          "p50": 5,
+          "p95": 8,
+          "p99": 8
+        },
+        "steady|POST|Call remark": {
+          "samples": 10,
+          "p50": 4,
+          "p95": 5,
+          "p99": 5
+        }
+      },
+      "generator_cpu_max_one_core_percent": 1.7,
+      "generator_peak_rss": 69992448,
+      "backend_peak_rss": 196001792
+    },
+    {
+      "phase": "300",
+      "started": 2390,
+      "completed": 2353,
+      "failed": 0,
+      "peak_users": 300,
+      "aborted": null,
+      "cancelled_read": 37,
+      "interrupted_write": 0,
+      "unfinished": 0,
+      "initial_member_count": 300,
+      "http_requests": 11765,
+      "http_failures": 0,
+      "steady_seconds_observed": 35.65015888214111,
+      "http_and_workflow_histograms_ms": {
+        "ramp-or-drain|GET|Calling sheet": {
+          "samples": 932,
+          "p50": 656,
+          "p95": 772,
+          "p99": 808
+        },
+        "ramp-or-drain|POST|Call start": {
+          "samples": 310,
+          "p50": 412,
+          "p95": 743,
+          "p99": 1115
+        },
+        "ramp-or-drain|POST|Call remark": {
+          "samples": 318,
+          "p50": 429,
+          "p95": 802,
+          "p99": 829
+        },
+        "ramp-or-drain|JOURNEY|Calling workflow": {
+          "samples": 318,
+          "p50": 2247,
+          "p95": 2847,
+          "p99": 2885
+        },
+        "steady|JOURNEY|Calling workflow": {
+          "samples": 2035,
+          "p50": 148,
+          "p95": 2708,
+          "p99": 3182
+        },
+        "steady|GET|Calling sheet": {
+          "samples": 6127,
+          "p50": 29,
+          "p95": 615,
+          "p99": 724
+        },
+        "steady|POST|Call start": {
+          "samples": 2043,
+          "p50": 30,
+          "p95": 535,
+          "p99": 686
+        },
+        "steady|POST|Call remark": {
+          "samples": 2035,
+          "p50": 30,
+          "p95": 581,
+          "p99": 688
+        }
+      },
+      "generator_cpu_max_one_core_percent": 35.6,
+      "generator_peak_rss": 121880576,
+      "backend_peak_rss": 319176704
+    },
+    {
+      "phase": "400",
+      "started": 5650,
+      "completed": 5649,
+      "failed": 0,
+      "peak_users": 400,
+      "aborted": null,
+      "cancelled_read": 1,
+      "interrupted_write": 0,
+      "unfinished": 0,
+      "initial_member_count": 400,
+      "http_requests": 28245,
+      "http_failures": 0,
+      "steady_seconds_observed": 74.47959661483765,
+      "http_and_workflow_histograms_ms": {
+        "ramp-or-drain|GET|Calling sheet": {
+          "samples": 1368,
+          "p50": 1050,
+          "p95": 1298,
+          "p99": 1397
+        },
+        "ramp-or-drain|POST|Call start": {
+          "samples": 434,
+          "p50": 841,
+          "p95": 1400,
+          "p99": 1444
+        },
+        "ramp-or-drain|POST|Call remark": {
+          "samples": 476,
+          "p50": 649,
+          "p95": 1279,
+          "p99": 1332
+        },
+        "ramp-or-drain|JOURNEY|Calling workflow": {
+          "samples": 497,
+          "p50": 3813,
+          "p95": 4779,
+          "p99": 4916
+        },
+        "steady|JOURNEY|Calling workflow": {
+          "samples": 5152,
+          "p50": 1099,
+          "p95": 6266,
+          "p99": 6923
+        },
+        "steady|GET|Calling sheet": {
+          "samples": 15579,
+          "p50": 214,
+          "p95": 1100,
+          "p99": 1979
+        },
+        "steady|POST|Call start": {
+          "samples": 5215,
+          "p50": 216,
+          "p95": 1164,
+          "p99": 2064
+        },
+        "steady|POST|Call remark": {
+          "samples": 5173,
+          "p50": 216,
+          "p95": 1002,
+          "p99": 1999
+        }
+      },
+      "generator_cpu_max_one_core_percent": 38.2,
+      "generator_peak_rss": 133005312,
+      "backend_peak_rss": 251150336
+    },
+    {
+      "phase": "recovery",
+      "started": 15,
+      "completed": 15,
+      "failed": 0,
+      "peak_users": 5,
+      "aborted": null,
+      "cancelled_read": 0,
+      "interrupted_write": 0,
+      "unfinished": 0,
+      "initial_member_count": 5,
+      "http_requests": 75,
+      "http_failures": 0,
+      "steady_seconds_observed": 8.016943216323853,
+      "http_and_workflow_histograms_ms": {
+        "ramp-or-drain|GET|Calling sheet": {
+          "samples": 15,
+          "p50": 16,
+          "p95": 21,
+          "p99": 21
+        },
+        "ramp-or-drain|POST|Call start": {
+          "samples": 5,
+          "p50": 18,
+          "p95": 25,
+          "p99": 25
+        },
+        "ramp-or-drain|POST|Call remark": {
+          "samples": 5,
+          "p50": 12,
+          "p95": 20,
+          "p99": 20
+        },
+        "ramp-or-drain|JOURNEY|Calling workflow": {
+          "samples": 4,
+          "p50": 70,
+          "p95": 85,
+          "p99": 85
+        },
+        "steady|JOURNEY|Calling workflow": {
+          "samples": 11,
+          "p50": 25,
+          "p95": 94,
+          "p99": 94
+        },
+        "steady|GET|Calling sheet": {
+          "samples": 30,
+          "p50": 4,
+          "p95": 10,
+          "p99": 11
+        },
+        "steady|POST|Call start": {
+          "samples": 10,
+          "p50": 5,
+          "p95": 7,
+          "p99": 7
+        },
+        "steady|POST|Call remark": {
+          "samples": 10,
+          "p50": 5,
+          "p95": 7,
+          "p99": 7
+        }
+      },
+      "generator_cpu_max_one_core_percent": 1.8,
+      "generator_peak_rss": 70451200,
+      "backend_peak_rss": 228442112
+    }
+  ]
+}

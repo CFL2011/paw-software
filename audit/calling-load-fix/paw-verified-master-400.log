@@ -1,0 +1,29 @@
+/tmp/paw-load-venv/lib/python3.14/site-packages/locust/user/users.py:35: DeprecationWarning: geventhttpclient.useragent.ConnectionError is deprecated, use RequestError
+  from geventhttpclient.useragent import ConnectionError
+/tmp/paw-load-venv/lib/python3.14/site-packages/locust/contrib/fasthttp.py:30: DeprecationWarning: geventhttpclient.useragent.ConnectionError is deprecated, use RequestError
+  from geventhttpclient.useragent import CompatRequest, CompatResponse, ConnectionError, UserAgent
+[2026-12-24 21:59:20,817] Yogeshs-MacBook-Pro-1903/INFO/locust.main: Starting Locust 2.48.0
+[2026-12-24 21:59:20,818] Yogeshs-MacBook-Pro-1903/INFO/locust.main: Run time limit set to 90 seconds
+[2026-12-24 21:59:20,820] Yogeshs-MacBook-Pro-1903/INFO/locust.runners: Ramping to 400 users at a rate of 40.00 per second
+[2026-12-24 21:59:29,864] Yogeshs-MacBook-Pro-1903/INFO/locust.runners: All users spawned: {"CallingMember": 400} (400 total users)
+[2026-12-24 22:00:50,269] Yogeshs-MacBook-Pro-1903/INFO/locust.main: --run-time limit reached, shutting down
+[2026-12-24 22:00:51,054] Yogeshs-MacBook-Pro-1903/INFO/locust.main: Shutting down (exit code 0)
+Type     Name                                                                          # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+POST     Call remark                                                                     5649     0(0.00%) |    368       3    2132    240 |   62.61        0.00
+POST     Call start                                                                      5649     0(0.00%) |    379       2    2123    230 |   62.61        0.00
+GET      Calling sheet                                                                  16947     0(0.00%) |    365       2    2128    220 |  187.84        0.00
+JOURNEY  Calling workflow                                                                5649     0(0.00%) |   1843      14    7138   1200 |   62.61        0.00
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                                                                     33894     0(0.00%) |    614       2    7138    260 |  375.68        0.00
+
+Response time percentiles (approximated)
+Type     Name                                                                                  50%    66%    75%    80%    90%    95%    98%    99%  99.9% 99.99%   100% # reqs
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+POST     Call remark                                                                           240    300    410    500    930   1200   1600   2000   2100   2100   2100   5649
+POST     Call start                                                                            230    300    400    500    960   1300   2000   2100   2100   2100   2100   5649
+GET      Calling sheet                                                                         220    290    400    470    990   1200   1600   2000   2100   2100   2100  16947
+JOURNEY  Calling workflow                                                                     1200   1500   2100   2700   4800   6100   6800   6900   7100   7100   7100   5649
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+         Aggregated                                                                            260    420    740    930   1300   2100   4500   5800   7000   7100   7100  33894
+

@@ -1,0 +1,9 @@
+{
+  "dbPath": "/tmp/paw-load-durable-ZUbkPU/paw.sqlite",
+  "integrity": "ok",
+  "contacts": 10000,
+  "totalCalls": 8032,
+  "called": 400,
+  "activeCalls": 0,
+  "allNotesValid": true
+}

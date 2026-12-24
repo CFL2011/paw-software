@@ -1,0 +1,46 @@
+{
+  "mode": "master",
+  "node": "v24.24.0",
+  "dbPath": "/tmp/paw-load-durable-ZUbkPU/paw.sqlite",
+  "cache": {
+    "hits": 80363,
+    "loads": 1,
+    "revision": 16064,
+    "pending": 0
+  },
+  "requestGate": {
+    "active": 0,
+    "queued": 0,
+    "peakActive": 8,
+    "peakQueued": 392,
+    "rejected": 0,
+    "concurrency": 8,
+    "maxQueue": 1024
+  },
+  "sql": {
+    "queries": 329427,
+    "totalMs": 20511.712436004404,
+    "maxMs": 123.0751670000027,
+    "cachedStatements": 17
+  },
+  "records": 10000,
+  "called": 400,
+  "totalCalls": 8032,
+  "logs": 8032,
+  "allNotesValid": true,
+  "activeCalls": 0,
+  "elapsedMs": 167962,
+  "cpuMicros": {
+    "user": 95457037,
+    "system": 8946254
+  },
+  "memory": {
+    "rss": 118145024,
+    "heapTotal": 76578816,
+    "heapUsed": 50719944,
+    "external": 26216845,
+    "arrayBuffers": 541524
+  },
+  "eventLoopP95Ms": 39.518207,
+  "eventLoopMaxMs": 686.292991
+}
