@@ -1,3 +1,5 @@
+import {createSqliteD1} from './sqlite-d1.mjs';
+import {createRequestGate,configureCallingHttp} from './request-gate.mjs';
 import { readFileSync, readdirSync, mkdirSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { join, resolve } from 'node:path';
@@ -58,6 +60,11 @@ if (!existing) {
     throw error;
   }
 }
+db.exec('BEGIN IMMEDIATE');try{
+ for(const migration of ['0012_state_revision_guard.sql','0013_calling_runtime.sql'])db.exec(readFileSync(join(root,'drizzle',migration),'utf8'));
+ db.exec('COMMIT');
+}catch(error){if(db.isTransaction)db.exec('ROLLBACK');throw error;}
+
 db.exec('CREATE TABLE IF NOT EXISTS local_files (key TEXT PRIMARY KEY, body BLOB NOT NULL, uploaded TEXT NOT NULL)');
 db.exec('PRAGMA foreign_keys=ON');
 const saved = db.prepare("SELECT value FROM app_state WHERE id = 'main'").get();
@@ -66,40 +73,11 @@ if(!saved) db.prepare('INSERT INTO app_state VALUES(?,?,0)').run('main',JSON.str
 db.exec('PRAGMA journal_mode=WAL; PRAGMA busy_timeout=10000');
 installOwnerReset(db);
 
-function statement(sql, args = []) {
-  const execute = () => {
-    const query = db.prepare(sql);
-    return query.columns().length
-      ? { results: query.all(...args), meta: { changes: 0 } }
-      : { meta: { changes: query.run(...args).changes } };
-  };
-  return {
-    bind: (...values) => statement(sql, values),
-    first: async () => db.prepare(sql).get(...args) ?? null,
-    all: async () => execute(),
-    run: async () => execute(),
-    execute,
-  };
-}
-
 const env = {
   SHARED_LOGIN_PUBLIC: 'true',
   CFL_BASE_URL: process.env.CFL_BASE_URL,
   CFL_PAW_API_KEY: process.env.CFL_PAW_API_KEY,
-  DB: {
-    prepare: statement,
-    async batch(statements) {
-      db.exec('BEGIN');
-      try {
-        const results = statements.map(query => query.execute());
-        db.exec('COMMIT');
-        return results;
-      } catch (error) {
-        db.exec('ROLLBACK');
-        throw error;
-      }
-    },
-  },
+  DB: createSqliteD1(db),
   FILES: {
     async put(key, data) {
       db.prepare('INSERT OR REPLACE INTO local_files VALUES (?, ?, ?)').run(
@@ -131,6 +109,7 @@ if(!origin || new URL(origin).protocol!=='https:' || new URL(origin).origin!==or
 const configuredSync=()=>syncCflRegistrations(env).then(r=>console.log('CFL sync:',JSON.stringify(r.result)));
 if(process.argv.includes('--sync-once')) {await configuredSync();db.close();process.exit(0)}
 if (process.env.PAW_OWNER_PASSWORD) await applyOwnerEnvironment(db,ownerEmail,process.env.PAW_OWNER_PASSWORD);
+const requestGate=createRequestGate();
 const server = createServer(async (incoming, outgoing) => {
   try {
     const url = new URL(incoming.url, origin);
@@ -176,7 +155,7 @@ const server = createServer(async (incoming, outgoing) => {
       const response=await ownerPasswordAuth(new Request(new URL('/api/owner-auth/setup',origin),request),env,email=>email===ownerEmail);
       outgoing.writeHead(response.status,Object.fromEntries(response.headers)).end(await response.text());return;
     }
-    const response = await worker.fetch(request, env);
+    const response = await requestGate.run(()=>worker.fetch(request, env));
     const responseHeaders = Object.fromEntries(response.headers);
     const cookies = response.headers.getSetCookie();
     if (cookies.length) responseHeaders['set-cookie'] = cookies;
@@ -188,9 +167,10 @@ const server = createServer(async (incoming, outgoing) => {
     }
   } catch (error) {
     console.error(error.message);
-    if (!outgoing.headersSent) outgoing.writeHead(500);
-    outgoing.end();
+    if (!outgoing.headersSent) outgoing.writeHead(error.status===503?503:500,error.status===503?{'Retry-After':'1','Content-Type':'application/json'}:{});
+    outgoing.end(error.status===503?JSON.stringify({error:'PAW is busy. Please try again shortly.'}):undefined);
   }
 });
-server.listen(port, '0.0.0.0', () => console.log('PAW Team Hub: ' + origin));
+configureCallingHttp(server);
+server.listen({port,host:'0.0.0.0',backlog:2048}, () => console.log('PAW Team Hub: ' + origin));
 

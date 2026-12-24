@@ -1,3 +1,5 @@
+import {hasCallingRuntime} from './calling-runtime.js';
+import {hydrateCallingRuntime,serializeCallingRoot} from './calling-runtime.js';
 // Server-only CFL registration import. Credentials are never sent to the browser.
 const text=(v,n=200)=>typeof v==='string'?v.trim().slice(0,n):'';
 const phone=v=>{const d=text(v,40).replace(/\D/g,'');return d.length===10?'91'+d:d};
@@ -35,7 +37,7 @@ export function mergeCflRegistrations(original,feed,now=new Date().toISOString()
    if(all.length!==1||(all[0].contact.cflRegistrationIds||[id]).length!==1)throw Error('A source transfer needs review because multiple registrations share this PAW contact.');
    const previous=all[0],source=previous.batchId==='main'?root:root.batches[previous.batchId];
    if(target.batch.contacts.some(c=>c.team==='during'&&phone(c.phone)===number))throw Error('A source transfer conflicts with an existing contact. Review the two records first.');
-   source.contacts=source.contacts.filter(c=>c!==previous.contact);
+   source.contacts=source.contacts.filter(c=>c!==previous.contact);result.transferred=(result.transferred||0)+1;
    previous.contact.member='';previous.contact.cflMovedAt=now;target.batch.contacts.push(previous.contact);previous.batchId=target.batchId;
   }
   if(all.length>1)throw Error('CFL registration has duplicate PAW links.');
@@ -79,9 +81,9 @@ export async function syncCflRegistrations(env,fetcher=fetch){
   for(let attempt=0;attempt<5;attempt++){
    const row=await env.DB.prepare('SELECT value,revision FROM app_state WHERE id=?').bind('main').first();
    if(!row)throw Error('Initialize the PAW owner before syncing.');
-   const merged=mergeCflRegistrations(JSON.parse(row.value),feed);
+   const merged=mergeCflRegistrations(await hydrateCallingRuntime(env,JSON.parse(row.value)),feed);
    merged.root.cflSync={lastSuccess:new Date().toISOString(),result:merged.result,intervalSeconds:60,lastError:null};
-   const saved=await env.DB.prepare('UPDATE app_state SET value=?,revision=revision+1 WHERE id=? AND revision=?').bind(JSON.stringify(merged.root),'main',row.revision).run();
+   const saved=await persistCflRoot(env,row,merged);
    if(saved.meta.changes)return merged.root.cflSync;
   }
   throw Error('PAW is busy. Sync will retry on the next interval.');
@@ -130,4 +132,13 @@ export function cflBatchSummary(root,batchId,now=new Date()){
  const date=d=>{const value=new Date(d);return Number.isNaN(+value)?'':new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(value)};
  const today=date(now),contacts=(batch.contacts||[]).filter(c=>c.cflRegistrationId);
  return {connected:!!batch.cflWorkshopId,workshopId:batch.cflWorkshopId,workshopTitle:batch.cflWorkshopTitle,sourceBatchId:batch.cflSourceBatchId||'',sourceBatchName:batch.cflSourceBatchName||'',total:contacts.length,registeredToday:contacts.filter(c=>date(c.cflRegisteredAt)===today).length,importedToday:contacts.filter(c=>date(c.cflImportedAt)===today).length,missing:contacts.filter(c=>c.cflSourceMissing).length,unresolved:contacts.filter(c=>c.cflBatchUnresolved).length,lastSuccess:root.cflSync?.lastSuccess||null,lastError:root.cflSync?.lastError||null,intervalSeconds:60};
+}
+
+export async function persistCflRoot(env,row,merged){
+ // Call-only writes change revision but not canonical profiles. Normal imports
+ // can safely compare the root value, because call fields live in durable rows.
+ // A cross-batch move still requires a stable revision so a just-saved call is
+ // rehydrated before its source runtime row can be retired.
+ const valueGuard=await hasCallingRuntime(env)&&!merged.result.transferred;
+ return env.DB.prepare('UPDATE app_state SET value=?,revision=revision+1 WHERE id=? AND '+(valueGuard?'value=?':'revision=?')).bind(serializeCallingRoot(merged.root),'main',valueGuard?row.value:row.revision).run();
 }

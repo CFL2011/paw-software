@@ -8,8 +8,10 @@ const page = readWorker('page').replace('export const page=', 'const page=')
   .replace("import {dailyPostsUI} from './daily-posts.js';", () => readWorker('daily-posts').replace('export const', 'const'));
 
 const modules = [
+  ['hydrateCallingRuntime,serializeCallingRoot', 'calling-runtime'],
+  ['memberCallingSnapshot,callingSnapshotMetrics', 'calling-state'],
   ['persistCallWrite', 'call-writes'],
-  ['mergeCflRegistrations,syncCflRegistrations,fetchCflFeed,connectCflBatch,cflBatchSummary', 'cfl-sync'],
+  ['mergeCflRegistrations,syncCflRegistrations,fetchCflFeed,connectCflBatch,cflBatchSummary,persistCflRoot', 'cfl-sync'],
   ['coachForLifeLogo', 'coach-for-life-logo'],
   ['pawTeamHubLogo', 'paw-team-hub-logo'],
   ['homeShortcutAsset', 'home-shortcut'],
@@ -30,6 +32,9 @@ const modules = [
 let server = readWorker('index').replace("import {page} from './page.js';", () => page);
 for (const [imports, name] of modules) {
   const source = readWorker(name)
+    .replace("import {hasCallingRuntime} from './calling-runtime.js';", '')
+    .replace(/import \{(?:callingAuthRoot|rememberCallingWrite)\} from '\.\/calling-state\.js';/g, '')
+    .replace(/import \{(?:hydrateCallingRuntime(?:,serializeCallingRoot)?|hasCallingRuntime,persistRuntimeCall)\} from '\.\/calling-runtime\.js';/g, '')
     .replace("import {personalityScoreCard} from './personality-result.js';", () =>
       name==='workshop-system'?readWorker('personality-result').replace(/^export /gm, ''):'')
     .replace("import {personalityProfile} from './personality-profile.js';", () => readWorker('personality-profile').replace(/^export /gm, ''))

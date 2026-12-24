@@ -112,3 +112,19 @@ transfer between connected scopes moves the contact and clears its former member
 allocation; notes/progress are retained. Shared-registration or phone conflicts fail
 closed for review. A record removed from a complete source snapshot is flagged for
 review and retained in PAW. No local calling history is deleted by source removal.
+
+Calling storage and rollback (2026-12-24)
+The hosted launcher atomically installs revision/normalized-calling migrations
+0012 and 0013 on startup and on cron invocations, including existing databases.
+Call state, session receipts and activity now persist in calling_records,
+calling_sessions and calling_activity; the root document retains profiles and
+allocations. Full SQLite backups include these tables. Do not restore only the
+app_state row or deploy an older release directly after new calls have occurred.
+
+To revert to legacy code: enter maintenance, stop all application/cron writers,
+ensure no active calls, then use Node 24 to run
+`node scripts/materialize-calling-runtime.mjs /absolute/path/paw.sqlite`.
+The tool creates a SQLite backup, atomically materializes the calling fields into
+app_state and clears normalized rows; it refuses active calls. Keep the backup
+and verify notes before deploying old code. Resume writers only after verification.
+Normal deployments retain the external PAW_DATA_DIR database and minute cron.

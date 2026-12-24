@@ -10,7 +10,8 @@ function fixture(count=400){
  for(let i=0;i<count;i++){root.users.push({id:'u'+i,name:'Synthetic '+i,role:'member',team:'during',active:true});root.contacts.push({id:'c'+i,name:'Fixture '+i,team:'during',member:'u'+i,country:'India',calls:0});}
  db.prepare('INSERT INTO app_state VALUES(?,?,0)').run('main',JSON.stringify(root));
  const call=async(i,body)=>{const r=await worker.fetch(new Request('https://paw.test/api/action',{method:'POST',headers:{Origin:'https://paw.test','Content-Type':'application/json','oai-authenticated-user-id':'u'+i},body:JSON.stringify({revision:0,...body})}),env);return {status:r.status,...await r.json()}};
- const state=()=>JSON.parse(db.prepare("SELECT value FROM app_state WHERE id='main'").get().value);
+ // Independent durable SQL readback; call rows no longer rewrite the root JSON.
+ const state=()=>{const s=JSON.parse(db.prepare("SELECT value FROM app_state WHERE id='main'").get().value);for(const r of db.prepare('SELECT * FROM calling_records').all())Object.assign(s.contacts.find(c=>c.id===r.contact_id),JSON.parse(r.record_json));s.activeCalls=Object.fromEntries(db.prepare('SELECT member_id,session_json FROM calling_sessions WHERE session_json IS NOT NULL').all().map(r=>[r.member_id,JSON.parse(r.session_json)]));s.history.push(...db.prepare('SELECT history_json FROM calling_activity ORDER BY seq').all().map(r=>JSON.parse(r.history_json)));return s;};
  return {db,env,root,call,state};
 }
 test('400 unrelated starts and remarks save on first attempt with a shared stale global revision',async()=>{

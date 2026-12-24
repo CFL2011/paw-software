@@ -49,6 +49,10 @@ if (!existing) {
     throw error;
   }
 }
+db.exec('BEGIN IMMEDIATE');try{
+ for(const migration of ['0012_state_revision_guard.sql','0013_calling_runtime.sql'])db.exec(readFileSync(join(root,'drizzle',migration),'utf8'));
+ db.exec('COMMIT');
+}catch(error){if(db.isTransaction)db.exec('ROLLBACK');throw error;}
 db.exec('CREATE TABLE IF NOT EXISTS local_files (key TEXT PRIMARY KEY, body BLOB NOT NULL, uploaded TEXT NOT NULL)');
 db.exec('PRAGMA foreign_keys=ON');
 const saved = db.prepare("SELECT value FROM app_state WHERE id = 'main'").get();
