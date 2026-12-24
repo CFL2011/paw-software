@@ -1,4 +1,15 @@
-import assert from 'node:assert/strict';import vm from 'node:vm';import {teamUI} from './worker/team-ui.js';
-const ctx={};vm.createContext(ctx);vm.runInContext(teamUI,ctx);const users=[{id:'h',name:'Ankur Head',role:'head',team:'both',active:true},{id:'l',name:'Same Person',role:'leader',team:'during',active:true},{id:'m',name:'Same Person',role:'member',team:'mission',leader:'h',active:true}];
-let rows=ctx.rosterEmailRows([{name:'Ankur Head',email:'ankur@example.test',role:'ICL Head'},{name:'Same Person',email:'same@example.test',role:'member',team:'mission'},{name:'Same Person',email:'same@example.test',role:'leader',team:'during'}],users,'mission');assert.equal(rows.length,3);assert(rows.every(x=>!x.error));assert.equal(rows[0].memberId,'h');assert.equal(rows[1].memberId,'m');assert.equal(rows[2].memberId,'l');rows=ctx.rosterEmailRows([{name:'Ankur Head',email:'shared@example.test',role:'head'},{name:'Same Person',email:'shared@example.test',role:'member'}],users,'mission');assert(rows[1].error);rows=ctx.rosterEmailRows([{name:'Missing',email:'missing@example.test',role:'head'}],users,'mission');assert(rows[0].error);assert.equal(rows[0].memberId,'');rows=ctx.rosterEmailRows([{name:'Same Person',email:'bad',role:'member'}],users,'mission');assert(rows[0].error);
-console.log('Passed: explicit roster email/role mapping, shared identity for the same person across phases, and ambiguous/missing/invalid email rejection before account creation.');
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {addTeamRoster} from './worker/team-roster.js';
+test('roster import shares a known staff identity across phases and rejects ambiguous email ownership',()=>{
+ const s={users:[{id:'m',name:'Same Person',email:'same@example.test',role:'member',team:'mission',active:true}]};let id=0;
+ const payload={team:'during',reviewed:true,rows:[{ref:'leader',name:'Same Person',email:'same@example.test',role:'leader',region:'india'}]};
+ assert.deepEqual(addTeamRoster(s,payload,()=>String(++id)),{added:1,skipped:0});
+ assert.deepEqual(addTeamRoster(s,payload,()=>String(++id)),{added:0,skipped:1});
+ assert.equal(s.users.filter(u=>u.email==='same@example.test').length,2);
+ const before=JSON.stringify(s);
+ assert.throws(()=>addTeamRoster(s,{...payload,rows:[{...payload.rows[0],ref:'bad',name:'Different Person'}]},()=>String(++id)));
+ assert.equal(JSON.stringify(s),before);
+ assert.throws(()=>addTeamRoster(s,{...payload,rows:[{...payload.rows[0],ref:'invalid',email:'bad'}]},()=>String(++id)));
+ assert.equal(JSON.stringify(s),before);
+});

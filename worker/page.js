@@ -1291,7 +1291,7 @@ async function load(requestedBatch=activeBatch){
   return false;
  }
 }
-async function save(action,body,onSaved){if(isInteractiveCallingTrial()&&['callStart','call'].includes(action))return saveCallingTrial(action,body);if(previewRole){toast(tr('આ Previewમાં Save થતું નથી. સાચા કામમાં પાછા જઈને ફેરફાર કરો.'));return false}try{let r=await fetch('/api/action',{method:'POST',headers:{'Content-Type':'application/json','X-Paw-Batch':activeBatch},body:JSON.stringify({action,revision:D.revision,...body})});let x=await r.json();if(!r.ok){toast(x.error);if(r.status===409||r.status===403)await load();return false}toast(x.message);if(x.createdBatchId)activeBatch=x.createdBatchId;$('modal').close();await load();onSaved?.(x);return true}catch(e){toast(tr('જોડાણ તૂટ્યું. Update સાચવાયું છે કે નહીં તે Refresh કરીને તપાસો.'));return false}}
+async function save(action,body,onSaved){if(isInteractiveCallingTrial()&&['callStart','call'].includes(action))return saveCallingTrial(action,body);if(previewRole){toast(tr('આ Previewમાં Save થતું નથી. સાચા કામમાં પાછા જઈને ફેરફાર કરો.'));return false}try{let r=await fetch('/api/action',{method:'POST',headers:{'Content-Type':'application/json','X-Paw-Batch':activeBatch},body:JSON.stringify({action,revision:D.revision,...(['call','callStart'].includes(action)?{callVersion:D.contacts.find(c=>c.id===body.id)?.callVersion||0,...(action==='call'?{callSessionId:D.activeCall?.id}:{} )}:{}),...body})});let x=await r.json();if(!r.ok){toast(x.error);if(r.status===409||r.status===403)await load();return false}toast(x.message);if(x.createdBatchId)activeBatch=x.createdBatchId;$('modal').close();await load();onSaved?.(x);return true}catch(e){toast(tr('જોડાણ તૂટ્યું. Update સાચવાયું છે કે નહીં તે Refresh કરીને તપાસો.'));return false}}
 const mobileOwnerPages={masterData:'Master Data',contacts:'Data Allocation',desk:'Calling Desk'};
 function renderMobileOwnerNav(){
  $('mobileOwnerNav').innerHTML=owner()?Object.entries(mobileOwnerPages).map(([key,label])=>
@@ -1665,12 +1665,12 @@ function masterData(){
    '<div class="owner-phase-switch" role="group" aria-label="Calling team">'+tabs+'</div>'+
    '<div class="owner-command-actions"><button type="button" class="ghost" onclick="manageBatchesForm()">'+
     at('બૅચ સંભાળો','बैच प्रबंधित करें','Manage batches')+'</button>'+
-   (teamLocked?'':'<button type="button" class="master-upload-button" onclick="openCallingUpload()">'+
-    at('ફાઇલ અપલોડ કરો','फ़ाइल अपलोड करें','Upload file')+' (Excel / CSV)</button>')+'</div></div>';
+   ('<button type="button" class="master-upload-button" onclick="openCallingUpload()">'+
+    at('ફાઇલ અપલોડ કરો','फ़ाइल अपलोड करें','Upload file')+' (Excel / CSV / Dashboard)</button>')+'</div></div>';
   $('app').innerHTML='<div class="master-data-layout"><div class="owner-filter-bar master-filter-bar">'+callingRegionControl()+
    (mission?'<input class="owner-smart-search" type="search" aria-label="Search master records" placeholder="'+
     at('નામ અથવા ફોન શોધો…','नाम या फोन खोजें…','Search name or phone…')+'" value="'+esc(masterQuery)+'" data-master-search oninput="updateMasterSearch(this)">':'')+'</div>'+
-   '<section class="owner-operations"><h2>'+at('Data Upload અને Poolનો સારાંશ','Data Upload और Pool का सारांश','Data Upload &amp; Pool Summary')+'</h2>'+
+   cflSyncPanel()+'<section class="owner-operations"><h2>'+at('Data Upload અને Poolનો સારાંશ','Data Upload और Pool का सारांश','Data Upload &amp; Pool Summary')+'</h2>'+
    '<p class="owner-operations-scope">'+esc(D.batchName||'PAW')+' · '+esc(tn(team))+'</p><p>'+description+'</p>'+
    (teamLocked?'<p>'+at('અપલોડ પહેલાં આ ટીમ Unlock કરો.','अपलोड से पहले टीम अनलॉक करें।','Unlock this team to upload data.')+'</p>':'')+
    '<details class="master-upload-format"><summary>'+at('ફાઇલનું ફોર્મેટ જુઓ','फ़ाइल का फ़ॉर्मैट देखें','View upload format')+'</summary>'+
@@ -1691,7 +1691,7 @@ function contacts(){
    '<div class="allocation-batch-actions" role="group" aria-label="'+at('બૅચ અને લૉગિન','बैच और लॉगिन','Batch and login actions')+'">'+
    batchToolbar('actions')+'</div>'+
    '<div class="owner-phase-switch" role="group" aria-label="Calling team">'+tabs+'</div></div>';
-  $('app').innerHTML='<div class="allocation-access-strip">'+callingDataLockPanel()+callingDataActions(false)+'</div>'+
+  $('app').innerHTML=cflSyncPanel()+'<div class="allocation-access-strip">'+callingDataLockPanel()+callingDataActions(false)+'</div>'+
    '<div class="allocation-workspace"><div class="allocation-roster">'+teamCreationButton()+savedTeamBoard()+'</div>'+
    allocationParticipantsPanel()+'</div>'+allocationLedgerPanel();
 }

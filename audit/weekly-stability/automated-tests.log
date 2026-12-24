@@ -1,0 +1,112 @@
+Passed: normalized duplicate blocking across batches, single-member allocation, private owner ledger, explicit transfer trail, head names without contact details, and persistent sheet-style call fields.
+✔ test-allocation-ledger.mjs (487.762666ms)
+Passed: Assignment 1 four-language option alignment and identical same-index scores; Assignments 2–4 Hindi/English-only content.
+✔ test-assignment-languages.mjs (111.839375ms)
+Passed: export requires scoped key, non-browser origin, unexpired configuration and is disabled by default.
+✔ test-backup.mjs (182.493542ms)
+Passed: persistent isolated batches, empty/copy roster, preserved old records, access checks, pending calls preserved independently per batch, demographics, exact IST welcome cutoff, deduplicated registrations and missing-value charts.
+Passed: short separate reports, deduplicated first/repeater/international counts and assignment completion totals.
+Passed: owner-only archive/restore, retained team/data, hidden active list and denied archived access.
+✔ test-batches.mjs (815.295666ms)
+✔ test-blessings.mjs (535.656875ms)
+✔ 400 unrelated starts and remarks save on first attempt with a shared stale global revision (5029.974542ms)
+Passed: persisted single-call gate, mandatory trimmed remark/outcome, independent members, no duplicate saves, visible conclusions, cancellation without fake counts, and transfer recovery.
+Passed: Done reminders blocked, Not done allowed, per-assignment scope, fresh completion updates, leader hierarchy and unrelated support calls preserved.
+✔ test-call-gate.mjs (449.580917ms)
+✔ only completed During participants can download a certificate with saved assets (111.49775ms)
+✔ CFL endpoints are owner-only, list metadata without participant data, and connect atomically (98.887708ms)
+✔ backfill 37 registrations; repeat sync creates no duplicates and keeps workshop separation (16.526ms)
+✔ links existing PAW-30 and national phone without overwriting calling work (0.55625ms)
+✔ fails closed on duplicate IDs, missing workshop and ambiguous mapping (1.521458ms)
+✔ SQLite import persists atomically and retains data on API failure (32.5855ms)
+✔ source labels never rename an existing software batch or move its records (0.2305ms)
+✔ explicit connection imports only selected batch, keeps empty sources, rejects overlapping connections (36.663125ms)
+✔ source edits preserve notes and allocations; source removal is flagged without deletion (0.228458ms)
+✔ registration transfer moves once to the connected destination while retaining work (0.602833ms)
+✔ partial responses cannot be treated as the full source snapshot (0.997417ms)
+✔ unconnected Dashboard workshops never create or match software batches, including legacy state (0.733458ms)
+✔ reversible batch-list cleanup preserves records, local batches and source connection (1.9595ms)
+✔ daily posts change at midnight India time and stay consistent within the day (2.865584ms)
+✔ the edition never reissues a card or full caption (96.748625ms)
+✔ feed artwork draws the official logo and each card’s portrait at 1080 × 1350 (1.063708ms)
+✔ portraits rotate on every refresh and on a new IST day without skipping on a language change (0.1985ms)
+✔ refresh changes each headline and its supporting copy in all three languages (6.906791ms)
+✔ test-db.mjs (96.643125ms)
+Passed: source headline vs stale FAQ, 12-hour time parsing, deduplicated workshops, inferred recurring opportunities, old/undated exclusion, IST boundaries, shared owner/head statuses, member denial, cache throttling, failure retention and private service refresh isolation.
+✔ test-events.mjs (443.291875ms)
+Passed: import, first-time allocation, member-only call update, completion import, transfer with preserved history, inactive access denied, leader visibility.
+Passed: default locks, owner-only stable-ID control, head bypass, locked read/write denial and preserved records after reopening.
+Passed: 4 draft templates, owner-only editing, language isolation, profile 4-option validation, written-only assignments 2–4, draft privacy and phase locks.
+✔ test-flow.mjs (515.149625ms)
+✔ staff login details target the saved WhatsApp number and keep the password out of the URL (9.904833ms)
+✔ a roster member without a login can save contact details and open sharing (1.627625ms)
+✔ unified login submits the selected role and sends failures to the form (3.626333ms)
+✔ hosted runtime strips spoofed identity; owner setup is scoped and one-time; login persists (648.599375ms)
+Passed: international-only allocation and transfers, unknown countries held, country/group consistency, no phone-number guessing, phase isolation and preserved international roles after leader transfer.
+✔ test-international.mjs (394.757583ms)
+Passed: transient login retry and no retries for invalid credentials.
+Passed: batch management code stays inside the page script, with no source text after HTML.
+✔ test-login-retry.mjs (147.479125ms)
+Passed: full 23,064-row normalized import, 47 idempotent chunks, exact readback, no automatic allocation, held invalid phones, name-review flags, owner pagination, member privacy, country matching, atomic concurrent allocation, persisted calls/transfers and a small legacy root state.
+Passed: leader move updates master rows and old/new leader permissions; assigned-member removal requires a transfer; unassigned removal disables the member.
+✔ test-master.mjs (4067.884458ms)
+Passed: real ID/email login, owner-controlled passwords and direct sheet access, salted hashes, opaque secure sessions, owner/member isolation, own-data calls, resets/revocation, disabled accounts, rate limits, CSRF and one-time bootstrap.
+✔ test-member-auth.mjs (1770.190834ms)
+Passed: language preferences, assignment demo fallback, and canonical staff names.
+✔ test-name-language.mjs (224.090792ms)
+Passed: distinct participants vs attempts, leader denominators, empty-group handling, welcome progress, assignment record counts and IST follow-up deadlines.
+Passed: every leader/member group and metric uses the same exact selection; locked phases excluded.
+Passed: exact 6 = 3 attended + 2 callback + 1 no answer, legacy missing outcomes and pending remarks.
+✔ test-overview.mjs (99.722458ms)
+✔ test-owner-login.mjs (585.178209ms)
+✔ admin grant expires, is hashed at rest, and does not alter the current password (26.686541ms)
+✔ bad origin, wrong owner, weak password and mismatch cannot consume the code (30.799834ms)
+✔ one successful reset consumes the grant and revokes owner sessions atomically (30.107958ms)
+✔ reissuing a grant invalidates the previous code; streamed requests are bounded (20.937625ms)
+✔ hosting owner password is scoped, repeatable, revokes sessions and blocks reset override (87.30375ms)
+Passed: exact screenshot group sizes, matching leader links, separate roles/teams, idempotent persisted import, preserved edits/work and no invented logins or call data.
+✔ test-roster.mjs (237.179917ms)
+✔ roster import shares a known staff identity across phases and rejects ambiguous email ownership (1.712125ms)
+Passed: exact-scoped roster import, all Member/no leader/no email, phase preferences, international review flags, template retirement, preserved previous batch/work, idempotent receipt and no automatic login or call allocation.
+✔ test-staff-roster-import.mjs (262.768916ms)
+Passed: any-email entry with team password, durable pending profile, role validation, CSRF, no data access, no self-promotion or profile overwrite.
+Passed: new-email onboarding uses separate rate limits and does not inherit failed member-login locks.
+Passed: required batch password, salted storage, latest-batch entry and batch-scoped requests.
+✔ test-team-join.mjs (368.5785ms)
+Passed: owner-only atomic bulk roster, idempotent duplicates, manual role/leader mapping, country groups, English names, two-column screenshot parsing and self-hosted OCR assets.
+Passed: owner-only whole-team removal, assigned-work guard, retained records and unaffected other teams.
+✔ test-team-roster.mjs (1167.003166ms)
+hi: role previews, locked menus, owner controls, guide and rendering passed
+hi: owner toolbar, example data, exact member-scoped cards, blocked sample writes and exit-to-live passed
+hi: no Both option, no leader ranking, simple counts and exact leader/member table filtering passed
+hi: leader/member/participant hierarchy, Done badges and Not done-only filtering passed
+hi: mandatory call form, no previous-remark autofill and blocked next-call controls passed
+hi: authenticated member lands directly on assigned calls.
+hi: screenshot hierarchy, exact sheet columns, safe sample numbers and member-only view passed.
+en: role previews, locked menus, owner controls, guide and rendering passed
+en: owner toolbar, example data, exact member-scoped cards, blocked sample writes and exit-to-live passed
+en: no Both option, no leader ranking, simple counts and exact leader/member table filtering passed
+en: leader/member/participant hierarchy, Done badges and Not done-only filtering passed
+en: mandatory call form, no previous-remark autofill and blocked next-call controls passed
+en: authenticated member lands directly on assigned calls.
+en: screenshot hierarchy, exact sheet columns, safe sample numbers and member-only view passed.
+Passed: paginated owner master rendering, English-only default, review flags and no owner dialing action.
+✔ test-ui.mjs (1124.868875ms)
+Passed: private Workshop files, participant-only links, four assignment schedules/session gates, complete profile choices, typed/photo answers, wrong-participant denial and automatic Done in the assigned member sheet.
+Passed: certificate setup persistence, five-facilitator limit, signatory validation and owner-only image upload/download.
+Passed: 32 MB multipart Workshop file, owner-only entry, size limit and idempotent completion.
+Passed: 9 MB notebook multipart upload, 500 MB boundary, participant scoping and photo review requirement.
+✔ test-workshop-system.mjs (1010.785125ms)
+✔ role scoping separates teams and member ownership (1.0235ms)
+✔ missing identity cannot access private records (155.684ms)
+✔ no fake persistence on unavailable database (1.053292ms)
+✔ embedded browser script parses (8.32175ms)
+✔ CSV handles quotes, newline and leading BOM (1.242625ms)
+ℹ tests 56
+ℹ suites 0
+ℹ pass 56
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5312.089417

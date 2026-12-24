@@ -1,0 +1,311 @@
+{
+  "counts": {
+    "started": 14,
+    "completed": 14,
+    "failed": 0,
+    "peak_users": 5,
+    "initial_members": [
+      "u1",
+      "u2",
+      "u3",
+      "u4",
+      "u0"
+    ],
+    "aborted": null,
+    "cancelled_read": 0,
+    "interrupted_write": 0,
+    "unfinished": 0
+  },
+  "telemetry": [
+    {
+      "at": 1798128854.282686,
+      "users": 5,
+      "generator_cpu_percent": 83.4,
+      "generator_rss": 65732608,
+      "backend": {
+        "pid": 41598,
+        "at": 1798128854307,
+        "cpuMicros": {
+          "user": 402517,
+          "system": 296866
+        },
+        "memory": {
+          "rss": 114540544,
+          "heapTotal": 34766848,
+          "heapUsed": 24677936,
+          "external": 25800687,
+          "arrayBuffers": 146883
+        },
+        "cache": null,
+        "requestGate": {
+          "active": 0,
+          "queued": 0,
+          "peakActive": 0,
+          "peakQueued": 0,
+          "rejected": 0,
+          "concurrency": 8,
+          "maxQueue": 1024
+        },
+        "sql": {
+          "queries": 0,
+          "totalMs": 0,
+          "maxMs": 0,
+          "cachedStatements": 0
+        },
+        "eventLoopP95Ms": 21.643263,
+        "eventLoopMaxMs": 28.311551
+      },
+      "phase": "ramp-or-drain"
+    },
+    {
+      "at": 1798128856.3129668,
+      "users": 5,
+      "generator_cpu_percent": 2.3,
+      "generator_rss": 69500928,
+      "backend": {
+        "pid": 41598,
+        "at": 1798128856316,
+        "cpuMicros": {
+          "user": 599303,
+          "system": 382959
+        },
+        "memory": {
+          "rss": 139509760,
+          "heapTotal": 68485120,
+          "heapUsed": 44434232,
+          "external": 26463546,
+          "arrayBuffers": 782826
+        },
+        "cache": {
+          "hits": 49,
+          "loads": 1,
+          "revision": 10,
+          "pending": 0
+        },
+        "requestGate": {
+          "active": 0,
+          "queued": 0,
+          "peakActive": 5,
+          "peakQueued": 5,
+          "rejected": 0,
+          "concurrency": 8,
+          "maxQueue": 1024
+        },
+        "sql": {
+          "queries": 200,
+          "totalMs": 99.08625400001256,
+          "maxMs": 8.423208000000159,
+          "cachedStatements": 16
+        },
+        "eventLoopP95Ms": 22.003711,
+        "eventLoopMaxMs": 68.222975
+      },
+      "phase": "steady"
+    },
+    {
+      "at": 1798128858.31863,
+      "users": 5,
+      "generator_cpu_percent": 1.1,
+      "generator_rss": 69533696,
+      "backend": {
+        "pid": 41598,
+        "at": 1798128858319,
+        "cpuMicros": {
+          "user": 666798,
+          "system": 419362
+        },
+        "memory": {
+          "rss": 143556608,
+          "heapTotal": 68747264,
+          "heapUsed": 39566304,
+          "external": 26313588,
+          "arrayBuffers": 633188
+        },
+        "cache": {
+          "hits": 79,
+          "loads": 1,
+          "revision": 16,
+          "pending": 0
+        },
+        "requestGate": {
+          "active": 0,
+          "queued": 0,
+          "peakActive": 5,
+          "peakQueued": 5,
+          "rejected": 0,
+          "concurrency": 8,
+          "maxQueue": 1024
+        },
+        "sql": {
+          "queries": 317,
+          "totalMs": 142.86642499999834,
+          "maxMs": 8.423208000000159,
+          "cachedStatements": 16
+        },
+        "eventLoopP95Ms": 22.249471,
+        "eventLoopMaxMs": 68.222975
+      },
+      "phase": "steady"
+    },
+    {
+      "at": 1798128860.3229382,
+      "users": 5,
+      "generator_cpu_percent": 0.9,
+      "generator_rss": 69353472,
+      "backend": {
+        "pid": 41598,
+        "at": 1798128860324,
+        "cpuMicros": {
+          "user": 713685,
+          "system": 445375
+        },
+        "memory": {
+          "rss": 148488192,
+          "heapTotal": 69009408,
+          "heapUsed": 44114720,
+          "external": 26621758,
+          "arrayBuffers": 941038
+        },
+        "cache": {
+          "hits": 99,
+          "loads": 1,
+          "revision": 20,
+          "pending": 0
+        },
+        "requestGate": {
+          "active": 0,
+          "queued": 0,
+          "peakActive": 5,
+          "peakQueued": 5,
+          "rejected": 0,
+          "concurrency": 8,
+          "maxQueue": 1024
+        },
+        "sql": {
+          "queries": 395,
+          "totalMs": 173.04558999999244,
+          "maxMs": 8.423208000000159,
+          "cachedStatements": 16
+        },
+        "eventLoopP95Ms": 22.167551,
+        "eventLoopMaxMs": 68.222975
+      },
+      "phase": "steady"
+    },
+    {
+      "at": 1798128862.32783,
+      "users": 5,
+      "generator_cpu_percent": 0.7,
+      "generator_rss": 62668800,
+      "backend": {
+        "pid": 41598,
+        "at": 1798128862328,
+        "cpuMicros": {
+          "user": 756020,
+          "system": 476068
+        },
+        "memory": {
+          "rss": 146604032,
+          "heapTotal": 69009408,
+          "heapUsed": 35527896,
+          "external": 26156241,
+          "arrayBuffers": 476065
+        },
+        "cache": {
+          "hits": 119,
+          "loads": 1,
+          "revision": 24,
+          "pending": 0
+        },
+        "requestGate": {
+          "active": 0,
+          "queued": 0,
+          "peakActive": 5,
+          "peakQueued": 5,
+          "rejected": 0,
+          "concurrency": 8,
+          "maxQueue": 1024
+        },
+        "sql": {
+          "queries": 473,
+          "totalMs": 209.14029899998968,
+          "maxMs": 8.423208000000159,
+          "cachedStatements": 16
+        },
+        "eventLoopP95Ms": 22.118399,
+        "eventLoopMaxMs": 68.222975
+      },
+      "phase": "steady"
+    }
+  ],
+  "request_histograms": {
+    "ramp-or-drain|GET|Calling sheet": {
+      "56": 1,
+      "59": 1,
+      "69": 1,
+      "72": 1,
+      "79": 1,
+      "63": 1,
+      "42": 2,
+      "33": 1,
+      "30": 1,
+      "44": 1,
+      "39": 1,
+      "34": 1,
+      "29": 1,
+      "25": 1
+    },
+    "ramp-or-drain|POST|Call start": {
+      "19": 1,
+      "44": 1,
+      "52": 1,
+      "67": 1,
+      "75": 1
+    },
+    "ramp-or-drain|POST|Call remark": {
+      "23": 1,
+      "32": 1,
+      "41": 1,
+      "51": 1,
+      "61": 1
+    },
+    "ramp-or-drain|JOURNEY|Calling workflow": {
+      "203": 1,
+      "215": 1,
+      "237": 1,
+      "250": 1
+    },
+    "steady|JOURNEY|Calling workflow": {
+      "268": 1,
+      "44": 1,
+      "30": 1,
+      "28": 2,
+      "40": 1,
+      "29": 2,
+      "42": 1,
+      "34": 1
+    },
+    "steady|GET|Calling sheet": {
+      "12": 1,
+      "7": 4,
+      "6": 6,
+      "8": 1,
+      "5": 11,
+      "4": 2,
+      "13": 1,
+      "15": 1
+    },
+    "steady|POST|Call start": {
+      "13": 2,
+      "8": 2,
+      "7": 3,
+      "11": 1,
+      "9": 1
+    },
+    "steady|POST|Call remark": {
+      "10": 1,
+      "7": 6,
+      "8": 2
+    }
+  }
+}

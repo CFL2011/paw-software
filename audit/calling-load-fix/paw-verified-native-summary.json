@@ -1,0 +1,54 @@
+[
+  {
+    "phase": "smoke",
+    "users": 5,
+    "seconds": 10,
+    "returncode": 0,
+    "passed": true,
+    "durable_call_delta": 14,
+    "completed": 14,
+    "initial_members": 5,
+    "unfinished": 0,
+    "aborted": null,
+    "dbPath": "/tmp/paw-load-durable-EkN5qO/paw.sqlite"
+  },
+  {
+    "phase": "300",
+    "users": 300,
+    "seconds": 45,
+    "returncode": 0,
+    "passed": true,
+    "durable_call_delta": 1518,
+    "completed": 1518,
+    "initial_members": 300,
+    "unfinished": 0,
+    "aborted": null,
+    "dbPath": "/tmp/paw-load-durable-EkN5qO/paw.sqlite"
+  },
+  {
+    "phase": "400",
+    "users": 400,
+    "seconds": 630,
+    "returncode": 0,
+    "passed": true,
+    "durable_call_delta": 27076,
+    "completed": 27076,
+    "initial_members": 400,
+    "unfinished": 0,
+    "aborted": null,
+    "dbPath": "/tmp/paw-load-durable-EkN5qO/paw.sqlite"
+  },
+  {
+    "phase": "recovery",
+    "users": 5,
+    "seconds": 12,
+    "returncode": 0,
+    "passed": true,
+    "durable_call_delta": 18,
+    "completed": 18,
+    "initial_members": 5,
+    "unfinished": 0,
+    "aborted": null,
+    "dbPath": "/tmp/paw-load-durable-EkN5qO/paw.sqlite"
+  }
+]

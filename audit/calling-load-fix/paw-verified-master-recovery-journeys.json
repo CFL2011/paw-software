@@ -1,0 +1,356 @@
+{
+  "counts": {
+    "started": 15,
+    "completed": 15,
+    "failed": 0,
+    "peak_users": 5,
+    "initial_members": [
+      "u0",
+      "u1",
+      "u2",
+      "u3",
+      "u4"
+    ],
+    "aborted": null,
+    "cancelled_read": 0,
+    "interrupted_write": 0,
+    "unfinished": 0
+  },
+  "telemetry": [
+    {
+      "at": 1798129853.331869,
+      "users": 5,
+      "generator_cpu_percent": 100.2,
+      "generator_rss": 65716224,
+      "backend": {
+        "pid": 43863,
+        "at": 1798129853352,
+        "cpuMicros": {
+          "user": 95465142,
+          "system": 10245091
+        },
+        "memory": {
+          "rss": 228245504,
+          "heapTotal": 170688512,
+          "heapUsed": 51725824,
+          "external": 28315819,
+          "arrayBuffers": 212419
+        },
+        "cache": {
+          "hits": 80213,
+          "loads": 1,
+          "revision": 16034,
+          "pending": 0
+        },
+        "requestGate": {
+          "active": 0,
+          "queued": 0,
+          "peakActive": 8,
+          "peakQueued": 392,
+          "rejected": 0,
+          "concurrency": 8,
+          "maxQueue": 1024
+        },
+        "sql": {
+          "queries": 328812,
+          "totalMs": 20467.234789004382,
+          "maxMs": 123.0751670000027,
+          "cachedStatements": 17
+        },
+        "eventLoopP95Ms": 39.944191,
+        "eventLoopMaxMs": 686.292991
+      },
+      "phase": "ramp-or-drain"
+    },
+    {
+      "at": 1798129855.355038,
+      "users": 5,
+      "generator_cpu_percent": 1.8,
+      "generator_rss": 70238208,
+      "backend": {
+        "pid": 43863,
+        "at": 1798129855355,
+        "cpuMicros": {
+          "user": 95556581,
+          "system": 10252723
+        },
+        "memory": {
+          "rss": 227786752,
+          "heapTotal": 170688512,
+          "heapUsed": 71485528,
+          "external": 27480449,
+          "arrayBuffers": 1804328
+        },
+        "cache": {
+          "hits": 80263,
+          "loads": 1,
+          "revision": 16044,
+          "pending": 0
+        },
+        "requestGate": {
+          "active": 0,
+          "queued": 0,
+          "peakActive": 8,
+          "peakQueued": 392,
+          "rejected": 0,
+          "concurrency": 8,
+          "maxQueue": 1024
+        },
+        "sql": {
+          "queries": 329017,
+          "totalMs": 20482.554368004705,
+          "maxMs": 123.0751670000027,
+          "cachedStatements": 17
+        },
+        "eventLoopP95Ms": 39.911423,
+        "eventLoopMaxMs": 686.292991
+      },
+      "phase": "steady"
+    },
+    {
+      "at": 1798129857.3577442,
+      "users": 5,
+      "generator_cpu_percent": 0.8,
+      "generator_rss": 70451200,
+      "backend": {
+        "pid": 43863,
+        "at": 1798129857360,
+        "cpuMicros": {
+          "user": 95601181,
+          "system": 10257764
+        },
+        "memory": {
+          "rss": 228442112,
+          "heapTotal": 170688512,
+          "heapUsed": 78984904,
+          "external": 28126403,
+          "arrayBuffers": 2449962
+        },
+        "cache": {
+          "hits": 80283,
+          "loads": 1,
+          "revision": 16048,
+          "pending": 0
+        },
+        "requestGate": {
+          "active": 0,
+          "queued": 0,
+          "peakActive": 8,
+          "peakQueued": 392,
+          "rejected": 0,
+          "concurrency": 8,
+          "maxQueue": 1024
+        },
+        "sql": {
+          "queries": 329099,
+          "totalMs": 20489.959777004675,
+          "maxMs": 123.0751670000027,
+          "cachedStatements": 17
+        },
+        "eventLoopP95Ms": 39.845887,
+        "eventLoopMaxMs": 686.292991
+      },
+      "phase": "steady"
+    },
+    {
+      "at": 1798129859.363132,
+      "users": 5,
+      "generator_cpu_percent": 1.1,
+      "generator_rss": 61669376,
+      "backend": {
+        "pid": 43863,
+        "at": 1798129859363,
+        "cpuMicros": {
+          "user": 95654773,
+          "system": 10263288
+        },
+        "memory": {
+          "rss": 199622656,
+          "heapTotal": 170688512,
+          "heapUsed": 35286936,
+          "external": 26512636,
+          "arrayBuffers": 837059
+        },
+        "cache": {
+          "hits": 80313,
+          "loads": 1,
+          "revision": 16054,
+          "pending": 0
+        },
+        "requestGate": {
+          "active": 0,
+          "queued": 0,
+          "peakActive": 8,
+          "peakQueued": 392,
+          "rejected": 0,
+          "concurrency": 8,
+          "maxQueue": 1024
+        },
+        "sql": {
+          "queries": 329222,
+          "totalMs": 20498.379195004534,
+          "maxMs": 123.0751670000027,
+          "cachedStatements": 17
+        },
+        "eventLoopP95Ms": 39.780351,
+        "eventLoopMaxMs": 686.292991
+      },
+      "phase": "steady"
+    },
+    {
+      "at": 1798129861.364901,
+      "users": 5,
+      "generator_cpu_percent": 0.9,
+      "generator_rss": 61702144,
+      "backend": {
+        "pid": 43863,
+        "at": 1798129861366,
+        "cpuMicros": {
+          "user": 95765695,
+          "system": 10285044
+        },
+        "memory": {
+          "rss": 91537408,
+          "heapTotal": 33587200,
+          "heapUsed": 28336184,
+          "external": 26106411,
+          "arrayBuffers": 431058
+        },
+        "cache": {
+          "hits": 80333,
+          "loads": 1,
+          "revision": 16058,
+          "pending": 0
+        },
+        "requestGate": {
+          "active": 0,
+          "queued": 0,
+          "peakActive": 8,
+          "peakQueued": 392,
+          "rejected": 0,
+          "concurrency": 8,
+          "maxQueue": 1024
+        },
+        "sql": {
+          "queries": 329304,
+          "totalMs": 20503.74490200438,
+          "maxMs": 123.0751670000027,
+          "cachedStatements": 17
+        },
+        "eventLoopP95Ms": 39.682047,
+        "eventLoopMaxMs": 686.292991
+      },
+      "phase": "steady"
+    },
+    {
+      "at": 1798129863.3719811,
+      "users": 5,
+      "generator_cpu_percent": 1.1,
+      "generator_rss": 61210624,
+      "backend": {
+        "pid": 43863,
+        "at": 1798129863373,
+        "cpuMicros": {
+          "user": 95840448,
+          "system": 10290108
+        },
+        "memory": {
+          "rss": 89358336,
+          "heapTotal": 33587200,
+          "heapUsed": 28454320,
+          "external": 26303817,
+          "arrayBuffers": 628464
+        },
+        "cache": {
+          "hits": 80363,
+          "loads": 1,
+          "revision": 16064,
+          "pending": 0
+        },
+        "requestGate": {
+          "active": 0,
+          "queued": 0,
+          "peakActive": 8,
+          "peakQueued": 392,
+          "rejected": 0,
+          "concurrency": 8,
+          "maxQueue": 1024
+        },
+        "sql": {
+          "queries": 329427,
+          "totalMs": 20511.712436004404,
+          "maxMs": 123.0751670000027,
+          "cachedStatements": 17
+        },
+        "eventLoopP95Ms": 39.550975,
+        "eventLoopMaxMs": 686.292991
+      },
+      "phase": "steady"
+    }
+  ],
+  "request_histograms": {
+    "ramp-or-drain|GET|Calling sheet": {
+      "11": 1,
+      "13": 2,
+      "16": 3,
+      "18": 3,
+      "21": 1,
+      "17": 2,
+      "15": 2,
+      "14": 1
+    },
+    "ramp-or-drain|POST|Call start": {
+      "11": 1,
+      "14": 1,
+      "18": 1,
+      "22": 1,
+      "25": 1
+    },
+    "ramp-or-drain|POST|Call remark": {
+      "5": 1,
+      "9": 1,
+      "12": 1,
+      "16": 1,
+      "20": 1
+    },
+    "ramp-or-drain|JOURNEY|Calling workflow": {
+      "62": 1,
+      "70": 1,
+      "77": 1,
+      "85": 1
+    },
+    "steady|JOURNEY|Calling workflow": {
+      "94": 1,
+      "24": 2,
+      "25": 3,
+      "22": 1,
+      "16": 1,
+      "30": 1,
+      "26": 2
+    },
+    "steady|GET|Calling sheet": {
+      "8": 2,
+      "4": 11,
+      "3": 5,
+      "7": 4,
+      "11": 1,
+      "5": 4,
+      "2": 1,
+      "10": 1,
+      "9": 1
+    },
+    "steady|POST|Call start": {
+      "6": 1,
+      "7": 2,
+      "5": 6,
+      "4": 1
+    },
+    "steady|POST|Call remark": {
+      "5": 4,
+      "6": 3,
+      "4": 1,
+      "3": 1,
+      "7": 1
+    }
+  }
+}

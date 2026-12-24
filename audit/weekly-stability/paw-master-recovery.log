@@ -1,0 +1,27 @@
+/tmp/paw-load-venv/lib/python3.14/site-packages/locust/user/users.py:35: DeprecationWarning: geventhttpclient.useragent.ConnectionError is deprecated, use RequestError
+  from geventhttpclient.useragent import ConnectionError
+/tmp/paw-load-venv/lib/python3.14/site-packages/locust/contrib/fasthttp.py:30: DeprecationWarning: geventhttpclient.useragent.ConnectionError is deprecated, use RequestError
+  from geventhttpclient.useragent import CompatRequest, CompatResponse, ConnectionError, UserAgent
+[2026-12-24 17:26:57,690] Yogeshs-MacBook-Pro-1903/INFO/locust.main: Starting Locust 2.48.0
+[2026-12-24 17:26:57,692] Yogeshs-MacBook-Pro-1903/INFO/locust.main: Run time limit set to 10 seconds
+[2026-12-24 17:26:57,693] Yogeshs-MacBook-Pro-1903/INFO/locust.runners: Ramping to 5 users at a rate of 5.00 per second
+[2026-12-24 17:26:57,694] Yogeshs-MacBook-Pro-1903/INFO/locust.runners: All users spawned: {"CallingMember": 5} (5 total users)
+[2026-12-24 17:27:07,364] Yogeshs-MacBook-Pro-1903/INFO/locust.main: --run-time limit reached, shutting down
+[2026-12-24 17:27:07,390] Yogeshs-MacBook-Pro-1903/INFO/locust.main: Shutting down (exit code 0)
+Type     Name                                                                          # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+POST     Call remark                                                                       15     0(0.00%) |     13       5      26      9 |    1.62        0.00
+POST     Call start                                                                        15     0(0.00%) |     13       6      23     11 |    1.62        0.00
+GET      Calling sheet                                                                     45     0(0.00%) |     12       3      52      8 |    4.86        0.00
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                                                                        75     0(0.00%) |     12       3      52      9 |    8.10        0.00
+
+Response time percentiles (approximated)
+Type     Name                                                                                  50%    66%    75%    80%    90%    95%    98%    99%  99.9% 99.99%   100% # reqs
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+POST     Call remark                                                                             9     13     23     25     25     26     26     26     26     26     26     15
+POST     Call start                                                                             11     18     22     22     23     23     23     23     23     23     23     15
+GET      Calling sheet                                                                           8     14     19     21     24     27     52     52     52     52     52     45
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+         Aggregated                                                                              9     15     21     22     24     27     38     52     52     52     52     75
+

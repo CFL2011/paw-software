@@ -1,0 +1,23 @@
+[
+  {
+    "language": "en",
+    "width": 1080,
+    "height": 1350,
+    "qr": "https://dashboard.coachforlife.in/register/r-07t8028",
+    "sha256": "25784bc4d0e769861e7ba3838e30599a12d9370fc0f2ff88313925713b5a17d0"
+  },
+  {
+    "language": "hi",
+    "width": 1080,
+    "height": 1350,
+    "qr": "https://dashboard.coachforlife.in/register/r-07t8028",
+    "sha256": "6e3a6055abaa733a84eaf01bc7ae72336896de3abef8e9f8f0b778fb286ea15d"
+  },
+  {
+    "language": "gu",
+    "width": 1080,
+    "height": 1350,
+    "qr": "https://dashboard.coachforlife.in/register/r-07t8028",
+    "sha256": "c3fe9d1ef05ab952e807268583a40e374677fad61567641cf1b553420cce19f9"
+  }
+]

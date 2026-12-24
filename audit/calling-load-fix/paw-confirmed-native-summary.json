@@ -1,0 +1,41 @@
+[
+  {
+    "phase": "smoke",
+    "users": 5,
+    "seconds": 10,
+    "returncode": 0,
+    "passed": true,
+    "durable_call_delta": 15,
+    "completed": 15,
+    "initial_members": 5,
+    "unfinished": 0,
+    "aborted": null,
+    "dbPath": "/tmp/paw-load-durable-vuo355/paw.sqlite"
+  },
+  {
+    "phase": "300",
+    "users": 300,
+    "seconds": 70,
+    "returncode": 0,
+    "passed": true,
+    "durable_call_delta": 3089,
+    "completed": 3089,
+    "initial_members": 300,
+    "unfinished": 0,
+    "aborted": null,
+    "dbPath": "/tmp/paw-load-durable-vuo355/paw.sqlite"
+  },
+  {
+    "phase": "400",
+    "users": 400,
+    "seconds": 630,
+    "returncode": 1,
+    "passed": false,
+    "durable_call_delta": 14656,
+    "completed": 14656,
+    "initial_members": 400,
+    "unfinished": 0,
+    "aborted": "Recent HTTP p95 exceeded 5 seconds",
+    "dbPath": "/tmp/paw-load-durable-vuo355/paw.sqlite"
+  }
+]

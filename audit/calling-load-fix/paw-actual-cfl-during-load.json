@@ -1,0 +1,35 @@
+[
+  {
+    "at": "2026-12-24T16:24:17.127Z",
+    "durationMs": 754.1526670000001,
+    "count": 7,
+    "result": {
+      "workshopsCreated": 0,
+      "created": 1,
+      "existing": 6,
+      "skipped": 0
+    }
+  },
+  {
+    "at": "2026-12-24T16:25:17.856Z",
+    "durationMs": 727.5375410000051,
+    "count": 8,
+    "result": {
+      "workshopsCreated": 0,
+      "created": 1,
+      "existing": 7,
+      "skipped": 0
+    }
+  },
+  {
+    "at": "2026-12-24T16:26:18.554Z",
+    "durationMs": 695.9746670000022,
+    "count": 9,
+    "result": {
+      "workshopsCreated": 0,
+      "created": 1,
+      "existing": 8,
+      "skipped": 0
+    }
+  }
+]

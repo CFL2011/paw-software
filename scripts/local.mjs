@@ -5,6 +5,7 @@ import { Readable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 import worker from '../dist/server/index.js';
+import { syncCflRegistrations } from '../worker/cfl-sync.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const [option, backupPath] = process.argv.slice(2);
@@ -48,6 +49,10 @@ if (!existing) {
     throw error;
   }
 }
+db.exec('BEGIN IMMEDIATE');try{
+ for(const migration of ['0012_state_revision_guard.sql','0013_calling_runtime.sql'])db.exec(readFileSync(join(root,'drizzle',migration),'utf8'));
+ db.exec('COMMIT');
+}catch(error){if(db.isTransaction)db.exec('ROLLBACK');throw error;}
 db.exec('CREATE TABLE IF NOT EXISTS local_files (key TEXT PRIMARY KEY, body BLOB NOT NULL, uploaded TEXT NOT NULL)');
 db.exec('PRAGMA foreign_keys=ON');
 const saved = db.prepare("SELECT value FROM app_state WHERE id = 'main'").get();
@@ -71,6 +76,8 @@ function statement(sql, args = []) {
 
 const env = {
   LOCAL_MODE: true,
+  CFL_BASE_URL: process.env.CFL_BASE_URL,
+  CFL_PAW_API_KEY: process.env.CFL_PAW_API_KEY,
   DB: {
     prepare: statement,
     async batch(statements) {
@@ -154,3 +161,9 @@ const server = createServer(async (incoming, outgoing) => {
   }
 });
 server.listen(port, '127.0.0.1', () => console.log('PAW Team Hub: ' + origin));
+
+if (env.CFL_PAW_API_KEY) {
+ const sync = () => syncCflRegistrations(env).then(r => console.log('CFL sync:', JSON.stringify(r.result))).catch(e => console.error('CFL sync:', e.message));
+ await worker.fetch(new Request(origin+'/api/state',{headers:{'oai-authenticated-user-id':owner}}),env);
+ void sync();setInterval(sync,60000).unref();
+}
