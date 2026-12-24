@@ -1,0 +1,33 @@
+/tmp/paw-load-venv/lib/python3.14/site-packages/locust/user/users.py:35: DeprecationWarning: geventhttpclient.useragent.ConnectionError is deprecated, use RequestError
+  from geventhttpclient.useragent import ConnectionError
+/tmp/paw-load-venv/lib/python3.14/site-packages/locust/contrib/fasthttp.py:30: DeprecationWarning: geventhttpclient.useragent.ConnectionError is deprecated, use RequestError
+  from geventhttpclient.useragent import CompatRequest, CompatResponse, ConnectionError, UserAgent
+[2026-12-24 17:17:08,793] Yogeshs-MacBook-Pro-1903/INFO/locust.main: Starting Locust 2.48.0
+[2026-12-24 17:17:08,793] Yogeshs-MacBook-Pro-1903/INFO/locust.main: Run time limit set to 60 seconds
+[2026-12-24 17:17:08,794] Yogeshs-MacBook-Pro-1903/INFO/locust.runners: Ramping to 400 users at a rate of 40.00 per second
+[2026-12-24 17:17:17,850] Yogeshs-MacBook-Pro-1903/INFO/locust.runners: All users spawned: {"CallingMember": 400} (400 total users)
+[2026-12-24 17:18:08,580] Yogeshs-MacBook-Pro-1903/INFO/locust.main: --run-time limit reached, shutting down
+[2026-12-24 17:18:39,174] Yogeshs-MacBook-Pro-1903/INFO/locust.main: Shutting down (exit code 1)
+Type     Name                                                                          # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+POST     Call remark                                                                      306     0(0.00%) |   1572     140    5648   1500 |    3.39        0.00
+POST     Call start                                                                       306     0(0.00%) |   1610      78    5716   1600 |    3.39        0.00
+GET      Calling sheet                                                                   1795  877(48.86%) |   5189       2   81619    330 |   19.86        9.70
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                                                                      2407  877(36.44%) |   4274       2   81619    610 |   26.63        9.70
+
+Response time percentiles (approximated)
+Type     Name                                                                                  50%    66%    75%    80%    90%    95%    98%    99%  99.9% 99.99%   100% # reqs
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+POST     Call remark                                                                          1500   2000   2200   2400   2800   3400   4700   5400   5600   5600   5600    306
+POST     Call start                                                                           1600   2000   2200   2500   3000   3500   5300   5600   5700   5700   5700    306
+GET      Calling sheet                                                                         330   1300   2000   2200   3300  56000  77000  80000  81000  81619  81619   1795
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+         Aggregated                                                                            610   1700   2100   2300   3200  22000  73000  80000  81000  81619  81619   2407
+
+Error report
+# occurrences      Error                                                                                               
+------------------|---------------------------------------------------------------------------------------------------------------------------------------------
+877                GET Calling sheet: State HTTP 0                                                                     
+------------------|---------------------------------------------------------------------------------------------------------------------------------------------
+

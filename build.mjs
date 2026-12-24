@@ -8,6 +8,8 @@ const page = readWorker('page').replace('export const page=', 'const page=')
   .replace("import {dailyPostsUI} from './daily-posts.js';", () => readWorker('daily-posts').replace('export const', 'const'));
 
 const modules = [
+  ['persistCallWrite', 'call-writes'],
+  ['mergeCflRegistrations,syncCflRegistrations,fetchCflFeed,connectCflBatch,cflBatchSummary', 'cfl-sync'],
   ['coachForLifeLogo', 'coach-for-life-logo'],
   ['pawTeamHubLogo', 'paw-team-hub-logo'],
   ['homeShortcutAsset', 'home-shortcut'],

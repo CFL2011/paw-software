@@ -1015,6 +1015,47 @@ function callingUploadFormat(phase,group){
   (during?'<p class="small">'+at('જૂની During શીટમાં email અને kind ન હોય તો પણ upload થઈ શકે. kind ખાલી હોય તો પ્રકાર નોંધાયો નથી દેખાશે. Assignment લિંક માટે નોંધણીનું ઈમેલ ઉમેરવું જરૂરી છે. જૂની Assignment કૉલમ અહીંથી import થતી નથી.','पुरानी During शीट email और kind के बिना भी अपलोड हो सकती है। kind खाली हो तो प्रकार दर्ज नहीं है दिखेगा। Assignment लिंक के लिए पंजीकरण का ईमेल जरूरी है। पुरानी Assignment कॉलम इंपोर्ट नहीं होंगी।','Older During sheets can be uploaded without email or kind. A blank kind appears as Type not recorded. Add the registered email for assignment access. Old Assignment columns are ignored.')+'</p>':'')+'</section>';
 }
 function openCallingUpload(){
+ if(!owner()||previewRole||view!=='masterData')return;
+ modal('<h2>'+at('ડેટા ક્યાંથી લાવવો?','डेटा कहाँ से लाना है?','Choose data source')+'</h2><div class="toolbar"><button onclick="openCflConnection()">CFL Dashboard · '+at('બૅચ જોડો','बैच जोड़ें','Connect batch')+'</button><button class="ghost" '+(D.teamLocks?.[team]!==false?'disabled':'')+' onclick="openCallingFileUpload()">Excel / CSV · '+at('ફાઇલ અપલોડ','फ़ाइल अपलोड','Upload file')+'</button></div><p>'+at('Dashboardનું registration data During ટીમમાં આવશે.','Dashboard का registration data During टीम में आएगा।','Dashboard registrations enter the During team.')+'</p>');
+}
+let cflSources=[];
+async function openCflConnection(){
+ if(!owner()||previewRole)return;
+ modal('<h2>CFL Dashboard · '+at('બૅચ જોડો','बैच जोड़ें','Connect batch')+'</h2><p role="status">'+at('બૅચની યાદી લાવી રહ્યા છીએ…','बैच की सूची ला रहे हैं…','Loading available batches…')+'</p>');
+ const destination=activeBatch;
+ try{
+  const response=await fetch('/api/cfl-sources'),data=await response.json();if(!response.ok)throw Error(data.error||'Could not load batches');
+  cflSources=data.workshops;
+  modal('<h2>CFL Dashboard · '+at('બૅચ જોડો','बैच जोड़ें','Connect batch')+'</h2><p>'+at('પસંદ કરેલા બૅચના જૂના અને નવા registrations આપમેળે During ટીમમાં આવશે.','चुने हुए बैच के पुराने और नए registrations अपने आप During टीम में आएंगे।','Existing and future registrations from this source sync automatically into the During team.')+'</p><form id="cflConnectForm"><label>'+at('Dashboard workshop / બૅચ','Dashboard workshop / बैच','Dashboard workshop / batch')+'<select id="cflSourceChoice" required><option value="">'+at('પસંદ કરો','चुनें','Select a source')+'</option>'+cflSources.map((w,i)=>'<optgroup label="'+esc(w.title)+'"><option value="'+i+':all">'+esc(w.title)+' · '+at('બધા બૅચ','सभी बैच','All batches')+' · '+w.registrationCount+'</option>'+(w.batches||[]).map((b,j)=>'<option value="'+i+':'+j+'">'+esc(b.name)+' · '+esc(b.status)+' · '+b.registrationCount+'</option>').join('')+'</optgroup>').join('')+'</select></label><label>'+at('PAW માં કયા બૅચમાં લાવવું?','PAW में किस बैच में लाना है?','Destination PAW batch')+'<select id="cflTargetChoice">'+D.batches.map(b=>'<option value="'+esc(b.id)+'" '+(b.id===destination?'selected':'')+'>'+esc(b.name)+'</option>').join('')+'</select></label><p class="notice">'+at('જે source પહેલેથી જોડાયેલો હોય તે બીજા PAW બૅચ સાથે ફરી જોડાશે નહીં. Calling notes અને assignments જળવાશે.','जो source पहले से जुड़ा है वह दूसरे PAW बैच से दोबारा नहीं जुड़ेगा। Calling notes और assignments सुरक्षित रहेंगे।','A source can only connect once. Calling notes and assignment progress are preserved.')+'</p><p id="cflConnectStatus" role="status"></p><button id="cflConnectButton">'+at('જોડો અને ડેટા લાવો','जोड़ें और डेटा लाएं','Connect and import')+'</button></form>');
+  $('cflConnectForm').onsubmit=async event=>{
+   event.preventDefault();const [wi,bi]=$('cflSourceChoice').value.split(':'),workshop=cflSources[Number(wi)];if(!workshop)return;
+   const target=$('cflTargetChoice').value,button=$('cflConnectButton');button.disabled=true;$('cflConnectStatus').textContent=at('જોડાઈ રહ્યું છે…','जुड़ रहा है…','Connecting…');
+   try{const response=await fetch('/api/cfl-connect',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({workshopId:workshop.id,sourceBatchId:bi==='all'?'':workshop.batches[Number(bi)].id,targetBatchId:target})}),result=await response.json();if(!response.ok)throw Error(result.error||'Connection failed');$('modal').close();team='during';await load(result.targetBatchId);toast(at('Dashboard જોડાઈ ગયું. નવા registrations આપમેળે આવશે.','Dashboard जुड़ गया। नए registrations अपने आप आएंगे।','Dashboard connected. New registrations sync automatically.'))}catch(error){$('cflConnectStatus').textContent=error.message;button.disabled=false}
+  };
+ }catch(error){modal('<h2>CFL Dashboard</h2><p role="alert">'+esc(error.message)+'</p><button onclick="openCflConnection()">'+at('ફરી પ્રયાસ કરો','फिर कोशिश करें','Try again')+'</button>')}
+}
+function cflSyncPanel(){
+ if(!owner()||previewRole)return '';
+ return '<section class="card" aria-label="CFL registration sync"><h2>CFL Dashboard · '+at('Registration sync','Registration sync','Registration sync')+'</h2><div id="cflSyncSummary">'+cflSyncSummary(D.cflIntegration)+'</div><div class="toolbar"><button onclick="openCflConnection()">'+at('બૅચ જોડો / જુઓ','बैच जोड़ें / देखें','Connect / view batches')+'</button><button class="ghost" onclick="refreshCflStatus(true)">'+at('આવેલો ડેટા જુઓ','आया हुआ डेटा देखें','View received data')+'</button><button class="ghost" onclick="runCflSync(this)">'+at('હમણાં Sync કરો','अभी Sync करें','Sync now')+'</button></div><div id="cflSyncRecords"></div></section>';
+}
+function cflSyncSummary(s){
+ if(!s?.connected)return '<p>'+at('આ PAW બૅચ Dashboard સાથે જોડાયેલો નથી.','यह PAW बैच Dashboard से जुड़ा नहीं है।','This PAW batch is not connected to the Dashboard.')+'</p>';
+ const stamp=s.lastSuccess?new Date(s.lastSuccess).toLocaleString(lang==='gu'?'gu-IN':lang==='hi'?'hi-IN':'en-IN',{timeZone:'Asia/Kolkata'}):'—';
+ const stale=!s.lastSuccess||Date.now()-Date.parse(s.lastSuccess)>300000;
+ return '<p><b>'+esc(s.workshopTitle||'CFL')+'</b> · '+esc(s.sourceBatchName||at('બધા બૅચ','सभी बैच','All batches'))+'</p><div class="toolbar"><span class="pill">'+at('આજે નોંધાયેલા','आज पंजीकृत','Registered today')+': '+s.registeredToday+'</span><span class="pill">'+at('આજે PAW માં આવ્યા','आज PAW में आए','Imported today')+': '+s.importedToday+'</span><span class="pill">'+at('કુલ જોડાયેલા','कुल जुड़े','Total linked')+': '+s.total+'</span></div><p class="small">'+at('છેલ્લી સફળ sync','आखिरी सफल sync','Last successful sync')+': '+esc(stamp)+' IST · '+at('દર મિનિટે તપાસ','हर मिनट जाँच','Checked every minute')+'</p>'+(stale?'<p role="status">'+at('છેલ્લા 5 મિનિટમાં સફળ sync નથી. Sync now વડે તપાસો.','पिछले 5 मिनट में सफल sync नहीं हुई। Sync now से जाँचें।','No successful sync in the last 5 minutes. Use Sync now to check.')+'</p>':'')+(s.missing||s.unresolved?'<p role="status">'+at('ચકાસવાના રેકોર્ડ','जाँचने वाले रिकॉर्ड','Records needing review')+': '+(s.missing+s.unresolved)+'</p>':'');
+}
+async function refreshCflStatus(showRecords=false){
+ if(!owner()||previewRole||!['contacts','masterData'].includes(view))return;
+ const batch=activeBatch;
+ try{const r=await fetch('/api/cfl-sync?batch='+encodeURIComponent(batch)),x=await r.json();if(batch!==activeBatch)return;if(!r.ok)throw Error(x.error||'Sync status unavailable');D.cflIntegration=x.summary;const host=$('cflSyncSummary');if(host)host.innerHTML=cflSyncSummary(x.summary);
+ if(showRecords&&$('cflSyncRecords'))$('cflSyncRecords').innerHTML='<p>'+at('છેલ્લા 100 રેકોર્ડ · સમય IST પ્રમાણે. Allocation ની list તાજી કરવા Refresh દબાવો.','आखिरी 100 रिकॉर्ड · समय IST में। Allocation की सूची ताज़ा करने के लिए Refresh दबाएं।','Latest 100 records · Times in IST. Refresh to update the allocation list.')+'</p><button class="ghost" onclick="load()">'+at('Allocation Refresh','Allocation Refresh','Refresh allocation')+'</button><div class="tablewrap"><table><thead><tr><th>'+at('નામ','नाम','Name')+'</th><th>Mobile</th><th>'+at('નોંધણી','पंजीकरण','Registered')+'</th><th>'+at('PAW માં આવ્યા','PAW में आए','Imported')+'</th><th>Status</th></tr></thead><tbody>'+x.records.map(c=>'<tr><td>'+esc(c.name)+'</td><td>'+esc(c.phone)+'</td><td>'+esc(c.registeredAt?new Date(c.registeredAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}):'—')+'</td><td>'+esc(c.importedAt?new Date(c.importedAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}):at('અગાઉ sync થયેલ','पहले sync हुआ','Previously synced'))+'</td><td>'+esc(c.missing?'Removed at source · review':c.unresolved?'Batch unresolved · review':c.status)+'</td></tr>').join('')+'</tbody></table></div>';
+ }catch(error){if(showRecords)toast(error.message)}
+}
+async function runCflSync(button){
+ button.disabled=true;try{const r=await fetch('/api/cfl-sync',{method:'POST'}),x=await r.json();if(!r.ok)throw Error(x.error||'Sync failed');await load();await refreshCflStatus(true);toast(at('Sync પૂર્ણ','Sync पूरी','Sync completed'))}catch(error){toast(error.message)}finally{button.disabled=false}
+}
+if(typeof setInterval==='function')setInterval(()=>{if(!$('modal')?.open)refreshCflStatus(false)},30000);
+function openCallingFileUpload(){
  if(!owner()||previewRole||view!=='masterData'||D.teamLocks?.[team]!==false)return;
  modal('<h2>'+at('ફાઇલ અપલોડ કરો','फ़ाइल अपलोड करें','Upload file')+'</h2><p>'+esc(D.batchName||'PAW 29')+' · '+tn(team)+' · '+(callingDataGroup==='india'?'India':'International')+'</p>'+
   callingUploadFormat(team,callingDataGroup)+
