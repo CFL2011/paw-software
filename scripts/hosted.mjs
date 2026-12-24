@@ -9,6 +9,9 @@ import { initial } from '../worker/index.js';
 import { ownerPasswordAuth } from '../worker/member-auth.js';
 import worker from '../dist/server/index.js';
 import { syncCflRegistrations } from '../worker/cfl-sync.js';
+import { installOwnerReset, resetOwnerPassword } from './owner-reset.mjs';
+import { applyOwnerEnvironment } from './owner-environment.mjs';
+import { ownerResetPage } from './owner-reset-page.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const [option, backupPath] = process.argv.slice(2);
@@ -61,6 +64,7 @@ const saved = db.prepare("SELECT value FROM app_state WHERE id = 'main'").get();
 const owner = saved ? JSON.parse(saved.value).owner : 'hosted-owner';
 if(!saved) db.prepare('INSERT INTO app_state VALUES(?,?,0)').run('main',JSON.stringify(initial(owner,ownerEmail)));
 db.exec('PRAGMA journal_mode=WAL; PRAGMA busy_timeout=10000');
+installOwnerReset(db);
 
 function statement(sql, args = []) {
   const execute = () => {
@@ -126,6 +130,7 @@ const origin = process.env.PAW_PUBLIC_ORIGIN;
 if(!origin || new URL(origin).protocol!=='https:' || new URL(origin).origin!==origin) throw Error('PAW_PUBLIC_ORIGIN must be the exact HTTPS origin.');
 const configuredSync=()=>syncCflRegistrations(env).then(r=>console.log('CFL sync:',JSON.stringify(r.result)));
 if(process.argv.includes('--sync-once')) {await configuredSync();db.close();process.exit(0)}
+if (process.env.PAW_OWNER_PASSWORD) await applyOwnerEnvironment(db,ownerEmail,process.env.PAW_OWNER_PASSWORD);
 const server = createServer(async (incoming, outgoing) => {
   try {
     const url = new URL(incoming.url, origin);
@@ -153,6 +158,13 @@ const server = createServer(async (incoming, outgoing) => {
       headers,
       ...(mutates && { body: Readable.toWeb(incoming), duplex: 'half' }),
     });
+    if (url.pathname === '/owner-reset' && incoming.method==='GET') {
+      outgoing.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",'Referrer-Policy':'no-referrer'}).end(ownerResetPage);return;
+    }
+    if (url.pathname === '/api/hosted-owner-reset') {
+      const response=await resetOwnerPassword(db,request,Date.now(),process.env.PAW_OWNER_PASSWORD ? ownerEmail : null);
+      outgoing.writeHead(response.status,{...Object.fromEntries(response.headers),'Cache-Control':'no-store'}).end(await response.text());return;
+    }
     if (url.pathname === '/setup' && incoming.method==='GET') {
       outgoing.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'"}).end(`<!doctype html><html lang="en"><meta charset="utf-8"><title>PAW owner setup</title><style>body{font:18px system-ui;max-width:480px;margin:10vh auto;padding:24px}input,button{display:block;box-sizing:border-box;width:100%;padding:12px;margin:12px 0}</style><h1>Set up PAW Owner</h1><p>One-time setup. Use your configured owner email and setup token.</p><form><input name="email" type="email" placeholder="Owner email" required><input name="token" type="password" placeholder="Setup token" required autocomplete="off"><input name="password" type="password" placeholder="New password (16–128 characters)" minlength="16" maxlength="128" required autocomplete="new-password"><button>Create owner login</button></form><p role="status"></p><script>document.querySelector('form').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const r=await fetch('/api/hosted-owner-setup',{method:'POST',headers:{'Content-Type':'application/json','X-PAW-Setup-Token':f.get('token')},body:JSON.stringify({email:f.get('email'),password:f.get('password')})});document.querySelector('[role=status]').textContent=r.ok?'Owner login created. Open /owner-login.':'Setup failed. Check your email and token, or owner setup is already complete.';if(r.ok)e.target.reset()};</script></html>`);return;
     }

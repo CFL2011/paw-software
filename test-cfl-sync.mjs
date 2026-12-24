@@ -38,3 +38,33 @@ test('canonical source label repairs a legacy main-batch label without moving or
  const second=mergeCflRegistrations(first.root,feed());assert.deepEqual(second.root,first.root);
  second.root.batchName='Owner custom label';assert.equal(mergeCflRegistrations(second.root,feed()).root.batchName,'Owner custom label');
 });
+
+test('explicit connection imports only selected batch, keeps empty sources, rejects overlapping connections',async()=>{
+ const {connectCflBatch,cflBatchSummary}=await import('./worker/cfl-sync.js');
+ const f=feed();f.fullSnapshot=true;f.workshops[0].batches=[{id:'morning',name:'Morning',status:'open'},{id:'evening',name:'Evening',status:'open'}];
+ f.registrations=[{...f.registrations[0],batchId:'morning',createdAt:'2027-01-03T07:00:00Z'},{...f.registrations[0],id:'reg-2',mobile:'8888888888',batchId:'evening'}];
+ const first=connectCflBatch(state(),f,{workshopId:'workshop-30',sourceBatchId:'morning',targetBatchId:'main'});
+ assert.equal(first.root.contacts.length,1);assert.equal(first.root.cflSourceBatchId,'morning');assert.equal(first.root.cflSelectionEnabled,true);
+ assert.throws(()=>connectCflBatch(first.root,f,{workshopId:'workshop-30',sourceBatchId:'',targetBatchId:'__new'}),/already connected/);
+ const next=connectCflBatch(first.root,f,{workshopId:'workshop-30',sourceBatchId:'evening',targetBatchId:'__new'});
+ assert.equal(next.root.contacts.length,1);assert.equal(next.root.batches[next.targetBatchId].contacts.length,1);
+ const repeat=mergeCflRegistrations(next.root,f);assert.equal(repeat.result.created,0);assert.deepEqual(repeat.root,next.root);
+ assert.equal(cflBatchSummary(repeat.root,'main',new Date('2027-01-03T20:00:00+05:30')).registeredToday,1);
+ const unseen=feed();unseen.workshops[0].id='unselected';unseen.registrations[0].workshopId='unselected';assert.equal(mergeCflRegistrations(next.root,unseen).result.created,0);
+});
+test('source edits preserve notes and allocations; source removal is flagged without deletion',()=>{
+ const f=feed();f.fullSnapshot=true;const first=mergeCflRegistrations(state(),f,'2027-01-03T00:00:00Z');const batch=Object.values(first.root.batches)[0];batch.contacts[0].notes='Keep work';batch.contacts[0].member='staff';
+ f.registrations[0].fullName='Changed source';f.registrations[0].city='Surat';
+ const next=mergeCflRegistrations(first.root,f,'2027-01-04T00:00:00Z'),contact=Object.values(next.root.batches)[0].contacts[0];assert.equal(contact.name,'Changed source');assert.equal(contact.city,'Surat');assert.equal(contact.notes,'Keep work');assert.equal(contact.member,'staff');assert.equal(contact.cflImportedAt,'2027-01-03T00:00:00Z');
+ f.registrations=[];const missing=mergeCflRegistrations(next.root,f);assert.equal(Object.values(missing.root.batches)[0].contacts[0].cflSourceMissing,true);assert.equal(Object.values(missing.root.batches)[0].contacts.length,1);
+});
+test('registration transfer moves once to the connected destination while retaining work',async()=>{
+ const {connectCflBatch}=await import('./worker/cfl-sync.js');const f=feed();f.workshops[0].batches=[{id:'a',name:'A'},{id:'b',name:'B'}];f.registrations[0].batchId='a';
+ const first=connectCflBatch(state(),f,{workshopId:'workshop-30',sourceBatchId:'a',targetBatchId:'main'});
+ const next=connectCflBatch(first.root,f,{workshopId:'workshop-30',sourceBatchId:'b',targetBatchId:'__new'});next.root.contacts[0].notes='Keep note';next.root.contacts[0].member='old-member';f.registrations[0].batchId='b';
+ const moved=mergeCflRegistrations(next.root,f);assert.equal(moved.root.contacts.length,0);const c=moved.root.batches[next.targetBatchId].contacts[0];assert.equal(c.notes,'Keep note');assert.equal(c.member,'');assert.equal(mergeCflRegistrations(moved.root,f).result.created,0);
+});
+test('partial responses cannot be treated as the full source snapshot',async()=>{
+ const {fetchCflFeed}=await import('./worker/cfl-sync.js');const f=feed();f.fullSnapshot=false;
+ await assert.rejects(fetchCflFeed({CFL_PAW_API_KEY:'x'.repeat(32)},async()=>Response.json(f)),/complete/);
+});

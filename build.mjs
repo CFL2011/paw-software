@@ -7,7 +7,7 @@ const page = readWorker('page').replace('export const page=', 'const page=')
   .replace("import {teamUI} from './team-ui.js';", () => readWorker('team-ui').replace('export const', 'const').replace("import {personalityScoreCard} from './personality-result.js';", ''));
 
 const modules = [
-  ['mergeCflRegistrations,syncCflRegistrations', 'cfl-sync'],
+  ['mergeCflRegistrations,syncCflRegistrations,fetchCflFeed,connectCflBatch,cflBatchSummary', 'cfl-sync'],
   ['coachForLifeLogo', 'coach-for-life-logo'],
   ['pawTeamHubLogo', 'paw-team-hub-logo'],
   ['homeShortcutAsset', 'home-shortcut'],

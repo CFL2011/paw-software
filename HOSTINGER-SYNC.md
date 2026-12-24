@@ -64,3 +64,51 @@ The production SQLite database remains outside all domain/deployment folders at
 
 Targeted sync tests and hosted-auth checks passed. The broader suite has an
 unrelated pre-existing test-shared-login.mjs failure (rosterEmailRows is absent).
+
+Owner password recovery
+The hosted /owner-reset page accepts an administrator-issued one-time code.
+From the authenticated Hostinger terminal, issue the code with:
+/opt/alt/alt-nodejs24/root/bin/node --env-file=/home/u583490152/domains/paw.coachforlife.in/hbuilds/config/.env /home/u583490152/domains/paw.coachforlife.in/hbuilds/current/nodejs/scripts/issue-owner-reset.mjs
+
+The code is valid for 15 minutes, is stored only as a SHA-256 hash, is scoped to
+the already-configured owner account and is consumed atomically with credential
+replacement and owner-session revocation. The existing password remains active
+until a valid reset succeeds. Reissuing invalidates any previous reset code.
+The owner must enter the code and their new 16–128 character password directly
+on the HTTPS reset page. Never put codes or passwords in chat, URLs or git.
+Reset/hosted-auth integration tests cover expiry, replay, CSRF, wrong owner,
+body limits, concurrent use, old-session revocation and actual new-password login.
+
+### Owner password in Hostinger
+After initial Owner setup, optionally configure `PAW_OWNER_PASSWORD` (16–128 characters) in the site's server environment and redeploy. It applies only to the existing account matching `PAW_OWNER_EMAIL`. Changing it replaces the salted password hash, revokes that owner's sessions and outstanding reset codes; an unchanged value preserves sessions. It is never sent to the browser or logged. While configured, use the hosting environment and redeploy to change/recover this password; one-time reset cannot override it. Leave the variable absent/empty to keep normal password reset behavior. Hosting administrators can view this secret, so restrict hosting access.
+
+Batch selection and daily visibility
+Master Data > Upload file now offers Excel/CSV or CFL Dashboard. The owner can
+select all batches in a source workshop or one stable source batch ID, and choose
+an existing PAW batch or create a new one. The first explicit selection enables
+selection mode: existing links keep syncing, but unseen workshops no longer create
+PAW batches automatically. Overlapping source scopes cannot be linked twice.
+
+The CFL source remains GET /api/v1/paw, now with workshop.batches and registration
+batchId/batch/isRepeater/updatedAt. Unknown legacy batch membership is explicitly
+unresolved rather than guessed across multiple batches. A single legacy workshop
+without structured batches exports a stable <workshopId>:default batch. Optional
+workshopId, batchId, updated_since, limit (1–5000) and numeric cursor are supported.
+Records with unknown update time always remain in incremental results. PAW uses
+full snapshots, not timestamps or paged deltas, so edits/removals are not missed.
+
+Owner-only endpoints: GET /api/cfl-sources returns source metadata/counts only;
+POST /api/cfl-connect atomically saves a selected connection and its backfill;
+GET /api/cfl-sync?batch=<PAW id> returns status and latest 100 received contacts.
+The existing minute cron imports future registrations even when the app is closed.
+Master Data and Data Allocation show registered-today, imported-today, linked total,
+last successful sync (IST), a five-minute stale warning, and received-record details.
+Status refreshes every 30 seconds while those pages are open and no modal is open.
+Refresh allocation reloads the actual allocation list. Initial legacy contacts have
+no invented import date; the UI labels them Previously synced.
+
+Source profile changes preserve local notes/assignments. A single-registration
+transfer between connected scopes moves the contact and clears its former member
+allocation; notes/progress are retained. Shared-registration or phone conflicts fail
+closed for review. A record removed from a complete source snapshot is flagged for
+review and retained in PAW. No local calling history is deleted by source removal.
