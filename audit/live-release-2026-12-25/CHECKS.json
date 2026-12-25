@@ -1,0 +1,27 @@
+{
+  "sourceCommit": "e927359c4329770ce6a63bb5fd499e57099ca17f",
+  "deployedAtIST": "2026-12-25 18:58:32",
+  "backupContacts": 44,
+  "postContacts": 85,
+  "main": 41,
+  "check": 41,
+  "missingOriginalContacts": 0,
+  "changedOriginalCallingWork": 0,
+  "duplicateRegistrationLinksWithinBatch": 0,
+  "integrity": "ok",
+  "ownerLoginStatus": 200,
+  "stateStatuses": [
+    200,
+    200
+  ],
+  "syncStatus": 200,
+  "syncResult": {
+    "created": 0,
+    "existing": 82,
+    "skipped": 0
+  },
+  "missionSyncPanels": 0,
+  "mobileViewportWidth": 390,
+  "mobileDocumentWidth": 390,
+  "regressionTestsPassed": 74
+}
