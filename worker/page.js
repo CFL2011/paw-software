@@ -1202,6 +1202,11 @@ body:has(.session-summary) #app .next-paw-banner > :is(h2,p,strong,a) { color: #
  body:has(.session-summary) main > header { padding: 12px 14px; }
 }
 
+body:has(.session-summary) :is(#app,#modal) button.danger {
+ background: #a62626; border: 1px solid #a62626; color: #fff;
+}
+body:has(.session-summary) :is(#app,#modal) button.danger.ghost { background: #fdf2f2; color: #a62626; }
+body:has(.session-summary) :is(#app,#modal) button.danger:enabled:hover { background: #8c1d1d; color: #fff; }
 /* Supplied redesign-v2 typography and spacing; applies only after sign-in. */
 body:has(.session-summary) {
  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Gujarati", "Noto Sans Devanagari", "Nirmala UI", sans-serif;

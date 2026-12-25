@@ -87,7 +87,7 @@ Master Data > Upload file now offers Excel/CSV or CFL Dashboard. The owner can
 select all batches in a source workshop or one stable source batch ID, and choose
 an existing PAW batch or create a new one. The first explicit selection enables
 selection mode: existing links keep syncing, but unseen workshops no longer create
-PAW batches automatically. Overlapping source scopes cannot be linked twice.
+PAW batches automatically. The same source scope can connect to multiple PAW software batches. Each destination has independent contact IDs, calling notes, allocations and assignments; repeated sync deduplicates within that destination.
 
 The CFL source remains GET /api/v1/paw, now with workshop.batches and registration
 batchId/batch/isRepeater/updatedAt. Unknown legacy batch membership is explicitly
@@ -96,6 +96,8 @@ without structured batches exports a stable <workshopId>:default batch. Optional
 workshopId, batchId, updated_since, limit (1–5000) and numeric cursor are supported.
 Records with unknown update time always remain in incremental results. PAW uses
 full snapshots, not timestamps or paged deltas, so edits/removals are not missed.
+
+During-team controls are shown only in the During workspace. The owner-only POST /api/cfl-remove-data endpoint requires the exact destination batch name, source connection and current count. It removes only that destination’s Dashboard-imported During records and disconnects its sync, preserving manual records, Mission data and other destinations. Active calls prevent removal. Root deletion and normalized activity cleanup are atomic and use a stable global revision.
 
 Owner-only endpoints: GET /api/cfl-sources returns source metadata/counts only;
 POST /api/cfl-connect atomically saves a selected connection and its backfill;

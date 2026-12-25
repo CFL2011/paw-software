@@ -11,7 +11,7 @@ const modules = [
   ['hydrateCallingRuntime,serializeCallingRoot', 'calling-runtime'],
   ['memberCallingSnapshot,callingSnapshotMetrics', 'calling-state'],
   ['persistCallWrite', 'call-writes'],
-  ['mergeCflRegistrations,syncCflRegistrations,fetchCflFeed,connectCflBatch,cflBatchSummary,persistCflRoot', 'cfl-sync'],
+  ['mergeCflRegistrations,syncCflRegistrations,fetchCflFeed,connectCflBatch,cflBatchSummary,persistCflRoot,removeCflBatchData', 'cfl-sync'],
   ['coachForLifeLogo', 'coach-for-life-logo'],
   ['pawTeamHubLogo', 'paw-team-hub-logo'],
   ['homeShortcutAsset', 'home-shortcut'],
