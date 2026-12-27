@@ -23,7 +23,7 @@ const cells=[ [60,10,'Alpha Leader'],[60,30,'Name'],[200,30,'Phone Number'],[60,
  const inline=ctx.rosterFromOcr(makeTsv([[60,10,'Global Leader (lnternational)'],[60,30,'Name'],[60,50,'Global Member']]));
  assert.equal(inline.length,2);assert.equal(inline[0].name,'Global Leader');assert.equal(inline[1].region,'international');
 }
-// Grid marks and short or malformed phone numbers must not create people.
+// Grid marks are ignored; a real name with an incomplete phone stays in the review draft.
 const noisyCells=[
  [60,10,'Jignesh bhai'],[60,30,'Name'],[180,30,'Phone Number'],
  [60,50,'Hemant ['],[180,50,'7000000001'],
@@ -33,7 +33,26 @@ const noisyCells=[
 ];
 const noisyTsv=tsv.split('\n')[0]+'\n'+noisyCells.map(([x,y,t])=>['5',1,1,1,1,1,x,y,40,12,95,t].join('\t')).join('\n');
 assert.equal(JSON.stringify(ctx.rosterFromOcr(noisyTsv).map(({name,role,phone})=>[name,role,phone])),
- JSON.stringify([['Jignesh bhai','leader',''],['Hemant','member','7000000001'],['Karma bhai','leader',''],['Pratham bhai','member','7000000002']]));
+ JSON.stringify([['Jignesh bhai','leader',''],['Hemant','member','7000000001'],['Incomplete','member',''],['Karma bhai','leader',''],['Pratham bhai','member','7000000002']]));
+// Large image drafts retain all recognized people, even with blank, weak or incomplete phones.
+{
+ const cells=[[60,10,'Large Leader'],[60,30,'Name'],[200,30,'Phone Number']];
+ const letters=n=>String.fromCharCode(65+Math.floor(n/26))+String.fromCharCode(65+n%26);
+ for(let n=0;n<120;n++){
+  cells.push([60,50+n*20,'Member '+letters(n),n%3===0?55:95]);
+  if(n%3!==0)cells.push([200,50+n*20,n%3===1?'70000001':'7000000000',95]);
+ }
+ const input=tsv.split('\n')[0]+'\n'+cells.map(([x,y,t,confidence=95])=>[5,1,1,1,1,1,x,y,t==='Name'?40:100,12,confidence,t].join('\t')).join('\n');
+ const all=ctx.rosterFromOcr(input);assert.equal(all.length,121);assert.equal(all.filter(x=>x.role==='member').length,120);
+ assert.equal(all.filter(x=>x.ocrReview).length,80);assert(all.slice(1).every(x=>x.leader===all[0].ref));
+ const saved={users:[]};addTeamRoster(saved,{team:'mission',rows:all,reviewed:true},()=>String(++id));assert.equal(saved.users.length,121);
+ const elements={teamDraftRows:{innerHTML:''},saveTeamDraft:{},teamReviewed:{checked:true}},ui={D:{users:[]},$:key=>elements[key],esc:value=>String(value??''),at:(g,h,e)=>e,role:{leader:'Leader',member:'Member'},regionName:x=>x};vm.createContext(ui);vm.runInContext(teamUI,ui);ui.input=all;
+ vm.runInContext('teamDraft=input;renderTeamDraft()',ui);
+ assert.equal((elements.teamDraftRows.innerHTML.match(/aria-label="Name row /g)||[]).length,121);
+ assert(elements.teamDraftRows.innerHTML.includes('Name row 121'));assert(elements.teamDraftRows.innerHTML.includes('Add Leader'));assert(elements.teamDraftRows.innerHTML.includes('Add Member'));assert(elements.teamDraftRows.innerHTML.includes('Phone needs checking'));
+ vm.runInContext("addTeamDraftRow('member')",ui);assert.equal(vm.runInContext('teamDraft.length',ui),122);assert.equal(elements.teamReviewed.checked,false);
+ vm.runInContext('removeTeamDraft(121)',ui);assert.equal(vm.runInContext('teamDraft.length',ui),121);
+}
 const db=new DatabaseSync(':memory:');db.exec(readFileSync('drizzle/0000_state.sql','utf8'));const state=initial('owner','owner@test.in');state.rosterImports={[rosterImportKey]:{at:'test'}};state.users.push({id:'head',name:'Head',role:'head',active:true,team:'both'});db.prepare('INSERT INTO app_state VALUES (?,?,0)').run('main',JSON.stringify(state));const env={DB:testD1(db)};async function post(uid,body){const revision=db.prepare('SELECT revision FROM app_state WHERE id=?').get('main').revision;const r=await worker.fetch(new Request('https://paw.test/api/action',{method:'POST',headers:{Origin:'https://paw.test','Content-Type':'application/json','oai-authenticated-user-id':uid},body:JSON.stringify({action:'teamRoster',revision,...body})}),env);return{status:r.status,body:await r.json()}}
 assert.equal((await post('head',{team:'mission',rows,reviewed:true})).status,403);assert.equal((await post('owner',{team:'mission',rows,reviewed:true})).status,200);const stored=JSON.parse(db.prepare('SELECT value FROM app_state WHERE id=?').get('main').value);assert.equal(stored.users.find(u=>u.name==='Test Member').phone,'7000000000');assert.equal(stored.users.find(u=>u.name==='Test Member').country,'India');assert.equal(stored.contacts.length,0);const bad=await post('owner',{team:'during',rows:[rows[1]],reviewed:true});assert.equal(bad.status,400);assert.equal(JSON.parse(db.prepare('SELECT value FROM app_state WHERE id=?').get('main').value).users.length,stored.users.length);
 const secondHead={name:'Mission Head Two',email:'head-two@test.in',role:'head',team:'mission'};
