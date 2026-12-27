@@ -4,18 +4,19 @@ export function addTeamRoster(s, payload, uuid) {
  if(!['mission','during'].includes(payload.team)||!Array.isArray(payload.rows)||!payload.rows.length||payload.rows.length>300)bad('Choose a team and add 1–300 people.');
  if(payload.reviewed!==true)bad('Review the names, roles, leaders and calling groups first.');
  if(payload.expectedMembers!==undefined&&(!Number.isInteger(payload.expectedMembers)||payload.expectedMembers<1||payload.rows.filter(r=>r.role==='member').length!==payload.expectedMembers||payload.rows.filter(r=>r.role==='leader').length!==1))bad('Fill all selected members before creating the team.');
+ if(payload.expectedGroups!==undefined){const groups=payload.expectedGroups;if(!Array.isArray(groups)||!groups.length||groups.some(g=>!g||typeof g!=='object')||groups.length!==payload.rows.filter(r=>r.role==='leader').length||new Set(groups.map(g=>g.leaderRef)).size!==groups.length||groups.some(g=>!Number.isInteger(g.members)||g.members<1||!payload.rows.some(r=>r.role==='leader'&&r.ref===g.leaderRef)||payload.rows.filter(r=>r.role==='member'&&r.leader===g.leaderRef).length!==g.members)||groups.reduce((n,g)=>n+g.members,0)!==payload.rows.filter(r=>r.role==='member').length)bad('Fill every leader and all selected members before saving.');}
  const norm=v=>String(v||'').trim().replace(/\s+/g,' '),key=v=>norm(v).toLowerCase();
  const pending=[],refs=new Map(),seen=new Set();
  for(const row of payload.rows){
   const name=norm(row.name),ref=norm(row.ref),email=norm(row.email).toLowerCase(),phone=norm(row.phone);
   if(!ref||refs.has(ref)||!name||name.length>100||!/[a-z]/i.test(name)||[...name].some(c=>/\p{L}/u.test(c)&&!/\p{Script=Latin}/u.test(c)))bad('Use a unique row and an English name for every person.');
-  if(payload.expectedMembers!==undefined&&(!phone||!norm(row.country)))bad('Every selected member and leader needs a phone and country.');
+  if((payload.expectedMembers!==undefined||payload.expectedGroups!==undefined)&&(!phone||!norm(row.country)))bad('Every selected member and leader needs a phone and country.');
   if(!['leader','member'].includes(row.role)||!['india','international'].includes(row.region))bad('Select Leader/Member and India/International for every person.');
   if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))bad('Check the Login Email.');
   if(phone&&!/^\+?[\d ()-]{7,25}$/.test(phone))bad('Check the phone number; leave uncertain numbers blank.');
   const sig=row.role+'|'+key(name);if(seen.has(sig))bad('Duplicate name and role in this draft: '+name);seen.add(sig);
   const matches=s.users.filter(u=>u.team===payload.team&&u.role===row.role&&key(u.name)===key(name));
-  if(matches.length>1||matches.some(u=>!u.active))bad('Review the existing person in Team & roles: '+name);
+  if(matches.length>1)bad('More than one saved person matches this name. Review Team & roles: '+name);if(matches.some(u=>!u.active))bad('This person was removed. Open Removed teams / members and Restore first: '+name);
   const country=norm(row.country);if(country.length>100||(country&&((country==='India')!==(row.region==='india'))))bad('Check country and calling group: '+name);
   const old=matches[0],person={id:old?.id||uuid(),name,email,phone,country,role:row.role,team:payload.team,region:row.region,leader:'',active:true};
   refs.set(ref,person);pending.push({row,old,person});
