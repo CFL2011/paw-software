@@ -379,49 +379,19 @@ main:has(#app > .auth-card) #app { flex: 1; display: grid; place-items: center; 
 @media (max-width: 760px) {
  .owner-progress-grid { grid-template-columns: minmax(0, 1fr); }
 }
+/* The batch and its actions share a row. Both phases always get equal space. */
 .owner-command-bar {
- display: grid;
- grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
- align-items: center;
- gap: 12px;
- width: 100%;
- padding: 11px 12px;
- background: #fff;
- border: 1px solid #e2e8f0;
- border-radius: 12px;
+ display:grid; width:100%; grid-template-columns:minmax(0,1fr) auto;
+ grid-template-areas:"batch actions" "phase phase"; gap:var(--paw-gap);
+ align-items:center; padding:var(--paw-pad); border:1px solid var(--line);
+ background:var(--surface); border-radius:var(--paw-radius);
 }
-.owner-command-bar .batch-toolbar {
- width: fit-content; box-shadow: none; margin: 0; padding: 0;
- background: transparent; border: 0;
-}
-.owner-command-bar .batch-toolbar label { display: flex; align-items: center; gap: 7px; margin: 0; }
-.owner-command-bar .batch-toolbar select { width: auto; margin: 0; }
-.owner-phase-switch, .owner-command-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
-.owner-phase-switch { justify-content: center; border: 1px solid #d8e1ed; border-radius: 9px; padding: 3px; background: #f8fafc; }
-.owner-command-actions { justify-self: end; justify-content: end; }
-#teams .owner-phase-switch button, #teams .owner-command-actions button {
- margin: 0; padding: 7px 10px; min-height: 38px; border-radius: 7px; font-size: .875rem;
-}
-#teams .owner-phase-switch button { color: #283b51; background: transparent; border-color: transparent; }
-#teams .owner-phase-switch button.active {
- color: #30256f; background: linear-gradient(120deg, #ddf3ff, #ede8fd);
- border-color: #c3bdef; box-shadow: none;
-}
-.owner-filter-bar {
- display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center;
- gap: 10px 16px; margin-bottom: 16px;
-}
-.owner-filter-bar .row { flex-wrap: wrap; gap: 8px; }
-.owner-filter-bar label { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
-.owner-filter-bar select { width: auto; max-width: min(100%, 245px); margin: 0; }
-.owner-filter-bar .owner-smart-search { width: min(100%, 300px); margin: 0; }
-.master-filter-bar label { margin: 0; }
-.master-filter-bar .region-control select { min-width: 120px; }
-#teams .master-command-bar .master-upload-button {
- background: #075e8a;
- border-color: #075e8a;
- color: #fff;
-}
+.owner-command-bar .batch-selection { grid-area:batch; }
+.owner-command-actions { grid-area:actions; display:flex; justify-content:flex-end; gap:8px; min-width:0; }
+.owner-phase-switch { grid-area:phase; display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:8px; }
+#teams .owner-phase-switch button { min-width:0; margin:0; line-height:1.3; }
+#app .owner-filter-bar { padding:var(--paw-pad); border:1px solid var(--line); }
+#app .owner-filter-bar .row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--paw-gap); }
 .master-upload-format { margin-top: 12px; }
 .master-upload-format summary { cursor: pointer; font-weight: 700; }
 .master-upload-format .notice { margin-block: 10px 0; }
@@ -431,48 +401,6 @@ main:has(#app > .auth-card) #app { flex: 1; display: grid; place-items: center; 
 .master-records-panel .toolbar { flex-wrap: wrap; }
 .master-records-panel .toolbar input { min-width: min(100%, 200px); }
 .master-records-panel .toolbar select { max-width: 100%; }
-.owner-command-bar.allocation-command-bar {
- grid-template-columns: minmax(0,1fr); justify-items: center; padding: 0; border: 0; background: transparent;
-}
-#allocationHeaderBatch:empty, #allocationSidebarOwner { display: none; }
-body:has(.allocation-command-bar) main > header > div:first-child {
- display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px;
-}
-body:has(.allocation-command-bar) main > header { padding: 16px 18px; gap: 14px; }
-body:has(.allocation-command-bar) aside { background: linear-gradient(150deg,#0e172a,#131f38); }
-body:has(.allocation-command-bar) #allocationSidebarOwner {
- display: grid; gap: 2px; margin-top: 8px; padding: 8px 10px;
- border: 1px solid #40516f; border-radius: 10px; background: #20304d; color: #fff;
-}
-#allocationSidebarOwner small { color: #c7d7ef; }
-#allocationHeaderBatch label {
- display: flex; align-items: center; gap: 6px; margin: 0; padding-inline: 9px;
- border: 1px solid #dcd7ee; border-radius: 10px; background: #f7f5fc; font-weight: 650;
-}
-#allocationHeaderBatch select { width: auto; max-width: 170px; margin: 0; padding: 6px 8px; border: 0; background: transparent; }
-.allocation-batch-actions {
- display: grid;
- grid-template-columns: repeat(auto-fit,minmax(min(100%,13rem),1fr));
- gap: 10px;
- width: 100%;
- padding: 12px;
- background: #fff;
- border: 1px solid #bae6fd;
- border-radius: 12px;
-}
-.allocation-batch-actions button {
- min-height: 48px;
- padding: 8px 12px;
- font-size: .95rem;
- line-height: 1.3;
- white-space: normal;
-}
-.allocation-command-bar .owner-phase-switch { grid-row: auto; }
-#teams .allocation-command-bar .owner-phase-switch button.active,
-.allocation-access-strip .data-actions button:not(.ghost) {
- color: #fff; background: linear-gradient(135deg, #4f46c4, #7645c8);
- border-color: #5a4bc7; box-shadow: 0 3px 10px #6366f140;
-}
 .allocation-access-strip {
  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
  gap: 14px 20px; padding: 14px 16px; margin-bottom: 20px; border: 1px solid #dbe5ef;
@@ -520,29 +448,6 @@ body:has(.owner-command-bar) main > header::after { display: none; }
 body:has(.owner-command-bar) main > header h1 { font-size: clamp(1.05rem, 2vw, 1.4rem); margin: 0; }
 body:has(.owner-command-bar) main > header .header-actions,
 body:has(.owner-command-bar) #identity { display: flex; flex-wrap: wrap; flex-direction: row; align-items: center; gap: 8px; }
-body:has(.owner-command-bar) aside .nav button:nth-child(n) { background: transparent; border-left-color: transparent; }
-body:has(.owner-command-bar) aside .nav button:nth-child(n):hover { background: #233552; }
-body:has(.owner-command-bar) aside .nav button:nth-child(n).active {
- background: linear-gradient(120deg, #183853, #362c59); border-color: #9e8bd8; box-shadow: none;
-}
-@media (min-width: 761px) {
- body:has(.owner-command-bar) .page-cfl-logo { display: none; }
- body:has(.owner-command-bar) aside .app-navigation::after {
-  content: ''; display: block; min-height: 44px; width: 100%; margin-block: 8px;
-  border-radius: 6px; background: #fff url('/coach-for-life-logo.png') center / auto 80% no-repeat;
- }
-}
-@media (max-width: 1200px) {
- .owner-command-bar { grid-template-columns: 1fr 1fr; }
- .owner-phase-switch { grid-column: 1 / -1; grid-row: 2; }
-}
-@media (max-width: 600px) {
- .owner-command-bar { grid-template-columns: minmax(0, 1fr); }
- .owner-phase-switch { grid-column: auto; grid-row: auto; }
- .owner-command-actions { justify-self: start; justify-content: start; }
- .owner-filter-bar .row { flex-direction: column; width: 100%; }
- .owner-filter-bar label { justify-content: space-between; white-space: normal; }
-}
 body:has(.paw-glass-login) {
  background: #d8eefb url('/paw-login-background.webp') center right / cover no-repeat fixed;
  color: #0b2638;
@@ -855,7 +760,7 @@ button.global-refresh { min-height: 46px; color: var(--cfl-blue-dark)!important;
  color: #fff;
 }
 :is(main,dialog) form button[type="submit"]:not(.ghost,.close,:disabled):hover { background: var(--cfl-navy); }
-.owner-command-bar, .batch-toolbar, .data-actions { border-color: #bae6fd; border-radius: 16px; box-shadow: 0 6px 20px #0077c812; }
+
 .batch-picker {
  display: flex;
  align-items: center;
@@ -930,7 +835,7 @@ button.global-refresh { min-height: 46px; color: var(--cfl-blue-dark)!important;
 }
 .batch-access-toggle span { font-size:.8rem; text-decoration:underline; }
 .batch-access-toggle:focus-visible { outline:3px solid #2780f5; outline-offset:2px; }
-.daily-posts { max-width: 1170px; margin-inline: auto; }
+.daily-post-actions { margin-top:auto; }
 .daily-posts-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 20px; }
 .daily-posts-heading h2 { margin: 0; font-size: clamp(23px, 3vw, 32px); }
 .daily-posts-heading p { margin: 6px 0 0; color: #425673; }
@@ -965,8 +870,12 @@ body:has(.session-summary) {
  --accent: var(--cfl-blue);
  --accent-dark: var(--cfl-blue-dark);
  --accent-soft: var(--cfl-blue-soft);
- --sidebar-width: 260px;
- background: #f1f6fa;
+ --sidebar-width: 216px;
+ --paw-gap: 12px;
+ --paw-pad: 14px;
+ --paw-radius: 10px;
+ --control-height: 38px;
+ background: #f5f7fa;
 }
 body:has(.session-summary) aside[aria-label="PAW team"] {
  background: var(--cfl-navy);
@@ -976,25 +885,6 @@ body:has(.session-summary) aside .brand {
  border: 1px solid var(--line);
  border-radius: 10px;
 }
-body:has(.session-summary) aside .nav button:nth-child(n) {
- min-height: 48px;
- padding: 8px 13px;
- border: 1px solid #ffffff15;
- border-radius: 10px;
- background: #1f4d73;
- color: #e2eef7;
- box-shadow: none;
-}
-body:has(.session-summary) aside .nav button:nth-child(n):hover {
- background: #285e8b;
- color: #fff;
-}
-body:has(.session-summary) aside .nav button:nth-child(n).active {
- background: var(--cfl-lime);
- border-color: var(--cfl-lime);
- color: #0f2537;
-}
-body:has(.session-summary) aside .nav button.active small { color: #264700; }
 body:has(.session-summary) main > header {
  gap: 12px 18px;
  padding: 13px 20px;
@@ -1043,9 +933,9 @@ body:has(.session-summary) aside #navigationLanguage .cfl-lang-highlight select 
 }
 body:has(.session-summary) :is(#app,#controls,#teams,#modal) :is(button,.file-download,.desk-dial-link),
 body:has(.session-summary) #globalRefresh {
- min-height: 42px;
- padding: 8px 14px;
- border-radius: 10px;
+ min-height: var(--control-height);
+ padding: 7px 12px;
+ border-radius: 7px;
  font-weight: 700;
  box-shadow: none;
  transform: none;
@@ -1111,9 +1001,9 @@ body:has(.session-summary) #app .daily-post-languages button[aria-pressed="true"
 body:has(.session-summary) .session-action.cfl-logout-btn { background: var(--cfl-danger); color: #fff; }
 body:has(.session-summary) .session-action.cfl-logout-btn:hover { background: #8c1d1d; }
 body:has(.session-summary) :is(#app .card,#app .stat,.batch-toolbar,.data-actions,.owner-filter-bar,.calling-sheet-header,#modal) {
- border-radius: 14px;
- border-color: var(--line);
- box-shadow: 0 1px 3px #143b5c14;
+ border-radius: var(--paw-radius);
+ border: 1px solid var(--line);
+ box-shadow: none;
 }
 body:has(.session-summary) :is(#app .card:not([class*="tone-"]),#app .stat,#modal,.data-actions,.batch-toolbar,.owner-filter-bar) {
  background: var(--surface);
@@ -1150,7 +1040,7 @@ body:has(.session-summary) #app .daily-post-actions [data-download]:enabled {
 }
 body:has(.session-summary) #app .daily-post-actions [data-download]:enabled:hover { background: var(--cfl-blue-dark); }
 body:has(.session-summary) #app .owner-operations {
- background: var(--cfl-blue-soft);
+ padding:var(--paw-pad); border-radius:var(--paw-radius); background:var(--surface);
  border-color: var(--line);
 }
 body:has(.session-summary) #app .next-paw-banner {
@@ -1192,30 +1082,22 @@ body:has(.session-summary) {
  line-height: 1.5;
  letter-spacing: normal;
 }
-body:has(.session-summary) main { --workspace-gutter: 28px; }
-body:has(.session-summary) aside .nav { gap: 6px; }
-body:has(.session-summary) aside .nav button:nth-child(n) {
- padding: 11px 14px;
- font-size: 13.5px;
- font-weight: 500;
- line-height: 1.35;
-}
-body:has(.session-summary) aside .nav button:nth-child(n).active { font-weight: 700; box-shadow: 0 3px 10px #a6d63a40; }
-body:has(.session-summary) aside .nav button small { font-size: 11.5px; }
-body:has(.session-summary) main > header h1 { font-size: clamp(20px, 2.2vw, 24px); letter-spacing: normal; }
+
+body:has(.session-summary) aside .nav { gap:3px; align-content:start; }
+body:has(.session-summary) main > header h1 { font-size: 20px; letter-spacing: normal; }
 body:has(.session-summary) :is(#app,#teams,#controls) h2 { color: var(--cfl-navy); }
-body:has(.session-summary) #app :is(.card,.stat) { padding: 20px; }
-body:has(.session-summary) #app .stat strong { font-size: 28px; line-height: 1.2; }
-body:has(.session-summary) #app table th { padding: 13px 16px; font-size: 12.5px; }
-body:has(.session-summary) #app table td { padding: 14px 16px; font-size: 13.5px; }
-body:has(.session-summary) #app .daily-posts-grid { gap: 20px; }
-body:has(.session-summary) #app .daily-post-card { padding: 18px; }
-body:has(.session-summary) #app .daily-post-card-body { padding: 14px 0 0; }
+body:has(.session-summary) #app :is(.card,.stat) { padding: var(--paw-pad); }
+body:has(.session-summary) #app .stat strong { font-size: 24px; line-height: 1.2; }
+body:has(.session-summary) #app table th { padding: 10px 12px; font-size: 12.5px; }
+body:has(.session-summary) #app table td { padding: 10px 12px; font-size: 13.5px; }
+body:has(.session-summary) #app .daily-posts-grid { gap: var(--paw-gap); align-items:stretch; }
+body:has(.session-summary) #app .daily-post-card { display:flex; flex-direction:column; }
+body:has(.session-summary) #app .daily-post-card-body { padding: 12px 0 0; display:flex; flex:1; flex-direction:column; }
 body:has(.session-summary) #app .daily-post-card-body h3 { font-size: 17px; line-height: 1.35; }
 body:has(.session-summary) :is(#headerLanguageSlot,#navigationLanguage) .cfl-lang-highlight { font-size: 13px; }
 @media (max-width: 900px) {
- body:has(.session-summary) main { --workspace-gutter: 18px; }
- body:has(.session-summary) #app :is(.card,.stat) { padding: 16px; }
+
+ body:has(.session-summary) { --paw-pad:12px; --paw-gap:10px; }
 }
 @media (prefers-reduced-motion: reduce) {
  body:has(.session-summary) :is(button,a,input,select,textarea) { transition: none; }
@@ -1223,9 +1105,9 @@ body:has(.session-summary) :is(#headerLanguageSlot,#navigationLanguage) .cfl-lan
 
 
 /* Compact workspace: one hierarchy, flat lists, secondary actions disclosed on demand. */
-:root{--sidebar-width:216px;--paw-space:12px;--paw-radius:10px}
+:root{--paw-gap:12px;--paw-pad:14px;--paw-radius:10px;--control-height:38px}
 body:not(:has(.paw-glass-login)){background:#f5f7fa;font-size:14px;line-height:1.45}
-body:not(:has(.paw-glass-login)) main{--workspace-gutter:clamp(12px,1.8vw,24px)}
+body:has(.session-summary) main{--workspace-gutter:clamp(12px,1.6vw,22px);padding:var(--workspace-gutter)}
 body:not(:has(.paw-glass-login)) :is(.card,.stat){border-radius:var(--paw-radius);box-shadow:none;padding:14px;background:#fff;border-color:#dfe5ec}
 body:not(:has(.paw-glass-login)) h1{font-size:20px;line-height:1.3}
 body:not(:has(.paw-glass-login)) h2{font-size:16px;margin:0 0 12px}
@@ -1233,39 +1115,39 @@ body:not(:has(.paw-glass-login)) h3{font-size:14px}
 body:not(:has(.paw-glass-login)) p{line-height:1.5;margin-block:8px}
 body:not(:has(.paw-glass-login)) :is(button,input,select){min-height:36px;border-radius:7px;padding:7px 11px;font-size:13px}
 body:not(:has(.paw-glass-login)) button{white-space:normal;overflow-wrap:normal}
-body:not(:has(.paw-glass-login)) label{margin-bottom:10px}
+body:has(.session-summary) form label{margin-bottom:10px}
 body:not(:has(.paw-glass-login)) .notice{padding:10px 12px;margin-bottom:12px;line-height:1.5}
-body:not(:has(.paw-glass-login)) main>header{padding:12px 14px;margin-bottom:12px;border-color:#dfe5ec;border-radius:10px;box-shadow:none}
+body:has(.session-summary) main>header{padding:10px var(--paw-pad);margin-bottom:var(--paw-gap);border-color:#dfe5ec;border-radius:10px;box-shadow:none}
 body:not(:has(.paw-glass-login)) .stats{gap:10px;margin:12px 0}
 body:not(:has(.paw-glass-login)) .stat strong{font-size:26px;margin:6px 0}
 body:not(:has(.paw-glass-login)) .pill{padding:3px 8px;font-size:11px}
 body:not(:has(.paw-glass-login)) .toolbar{gap:8px;margin-block:8px}
 body:not(:has(.paw-glass-login)) aside{padding:14px 12px}
-aside .nav{gap:3px}
-aside .nav button:nth-child(n),body:has(.owner-command-bar) aside .nav button:nth-child(n){min-height:40px;padding:9px 10px;border-color:transparent;border-radius:7px;background:transparent}
-aside .nav button small{display:none}
-aside .nav button.active small{display:block;font-size:11px;margin-top:3px}
+body:has(.session-summary) aside #nav { grid-auto-rows:max-content; }
+body:has(.session-summary) aside #nav button {
+ display:grid; grid-template-columns:16px minmax(0,1fr); align-items:center; gap:9px;
+ min-height:36px; padding:7px 9px; background:transparent; border:0; border-radius:7px;
+ line-height:1.35; font-size:13px; font-weight:500; text-align:start; color:#e2eef7;
+}
+body:has(.session-summary) aside #nav button:hover { background:#235479; }
+body:has(.session-summary) aside #nav button.active { background:var(--cfl-lime); color:#102a43; font-weight:700; }
+body:has(.session-summary) aside #nav button span { color:inherit; overflow-wrap:anywhere; }
 aside .brand{border-radius:9px;padding:4px 8px}
 aside .brand::before{height:48px}
-.allocation-command-bar.owner-command-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:0}
-.allocation-batch-actions{display:block;width:auto;padding:0;border:0;background:none}
-.allocation-batch-actions button{min-height:36px;font-size:13px;white-space:nowrap}
-#teams{margin-bottom:12px}
-.owner-phase-switch{padding:3px;border-radius:8px;box-shadow:none}
 .allocation-access-strip{padding:0 0 10px;margin-bottom:12px;border:0;border-bottom:1px solid #dfe5ec;border-radius:0;background:transparent;gap:10px}
 .workspace-tabs{display:flex;gap:4px}
 body:has(.session-summary) #app .workspace-tabs [role=tab]{border:0;background:transparent!important;color:#64748b!important;box-shadow:none}
 body:has(.session-summary) #app .workspace-tabs [role=tab][aria-selected=true]{background:#174866!important;color:white!important;font-weight:700}
-.workspace-tabs span{font-size:11px;padding:1px 5px;border-radius:4px;background:#d6e1ee;margin-left:3px}
+.workspace-tabs span{color:#143b5c;font-size:11px;padding:1px 5px;border-radius:4px;background:#d6e1ee;margin-left:3px}
 .action-menu{position:relative;display:inline-block;max-width:100%}
-.action-menu>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:5px;padding:7px 10px;min-height:34px;border:1px solid #dfe5ec;border-radius:7px;background:white;color:#334155;white-space:nowrap;font-size:13px;font-weight:600}
+.action-menu>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:5px;padding:7px 10px;min-height:var(--control-height);border:1px solid #dfe5ec;border-radius:7px;background:white;color:#334155;white-space:nowrap;font-size:13px;font-weight:600}
 .action-menu>summary::after{content:'⌄';margin-left:4px;color:#64748b}
 .action-menu-items{position:absolute;right:0;top:calc(100% + 5px);min-width:190px;max-width:min(340px,calc(100vw - 32px));padding:6px;border:1px solid #dfe5ec;border-radius:9px;background:white;box-shadow:0 8px 24px #10273c1a;z-index:30}
 .action-menu-items>button,.action-menu-items>.staff-share-button{display:block;width:100%;text-align:left;white-space:normal!important;border:0!important;background:white!important;color:#334155!important;box-shadow:none!important;margin:0!important}
 .action-menu-items>button:hover{background:#f0f4f8!important}
 .action-menu-items>.allocation-remove,.action-menu-items>.danger{color:#a32424!important}
 .action-menu-items .card{padding:6px!important;border:0!important}
-.allocation-batch-actions .action-menu-items{left:0;right:auto}
+
 .action-menu summary:focus-visible,button:focus-visible{outline:3px solid #78a9d2;outline-offset:2px}
 .cfl-sync-compact.card{padding:0 12px;margin-bottom:12px}
 .cfl-sync-compact>details>summary{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;cursor:pointer;padding:10px 0;color:#334155;font-size:13px}
@@ -1276,17 +1158,237 @@ body:has(.session-summary) #app .workspace-tabs [role=tab][aria-selected=true]{b
 #savedTeamBoard .allocation-person-actions{justify-content:flex-end}
 #savedTeamBoard.card{padding:12px;box-shadow:none;border:1px solid #dfe5ec}
 body:has(.session-summary) #app .team-list-toolbar .team-create-row>button{background:#174866!important;color:white!important;border-color:#174866;box-shadow:none}
-@media(min-width:901px){body:not(:has(.paw-glass-login)) aside[aria-label="PAW team"]{width:216px}body:not(:has(.paw-glass-login)) main{margin-left:216px}}
 #modal{border-radius:12px;padding:18px;box-shadow:0 12px 48px #12283d33}
 #modal .card{padding:12px!important;margin-block:10px!important}
 #modal input:not([type=checkbox]):not([type=radio]),#modal select{min-height:38px}
 #modal .tablewrap{max-width:100%}
-#modal table{min-width:780px}
-#modal table input{min-width:130px}
-#modal table select{min-width:110px}
-#modal :is(.action-menu-items,.action-menu-items table){min-width:0}
-@media(max-width:760px){body:not(:has(.paw-glass-login)) :is(button,input,select,.action-menu>summary){min-height:42px}.allocation-command-bar.owner-command-bar{flex-wrap:wrap;justify-content:start}.owner-phase-switch{flex:1 1 auto}.owner-phase-switch button{flex:1;min-width:0;font-size:12px!important;padding:7px!important}.workspace-tabs{flex:1}.allocation-access-strip .access-menu>summary{font-size:12px}#modal{padding:14px}#modal table{min-width:720px}}
-</style><aside aria-label="PAW team"><div class="app-navigation"><div class="brand"><strong>PAW</strong> team</div><button type="button" class="nav-toggle" id="navToggle" aria-controls="nav" aria-expanded="false">Menu</button></div><div id="navigationLanguage"></div><div class="mobile-owner-nav" id="mobileOwnerNav" role="navigation" aria-label="Owner shortcuts"></div><nav class="nav is-collapsed" id="nav" aria-label="Main navigation"></nav><div class="asidefoot">Coach For Life<div id="allocationSidebarOwner"></div><div id="sidebarSessionAction"></div></div></aside><div class="blessings-app-bar"><span class="blessings-app-brand">PAW Blessings</span><a href="/">Open PAW Team</a></div><main><header><div><div class="mobilebrand">PAW team</div><img class="page-cfl-logo" src="/coach-for-life-logo.png" alt="Coach For Life" width="512" height="140"><h1 id="title">કામનો સારાંશ</h1><div id="allocationHeaderBatch"></div></div><div class="header-actions"><div id="headerLanguageSlot"></div><button type="button" class="ghost global-refresh" id="globalRefresh" onclick="refreshApp()" title="Reload and show the latest changes">↻ Refresh</button><div class="identity" id="identity">જોડાઈ રહ્યું છે…</div></div></header><details class="card shortcut-guide" id="home-shortcut" hidden><summary id="home-shortcut-title"></summary><p id="home-shortcut-steps"></p><div class="shortcut-guide-controls"><button id="home-shortcut-add" type="button" hidden></button><button class="ghost" id="home-shortcut-close" type="button"></button></div></details><div id="controls"></div><div id="teams" class="teams"></div><div id="app"><div class="card">ડેટા લોડ થઈ રહ્યો છે…</div></div><footer>PAW Team Hub · બધા સમય Asia/Kolkata પ્રમાણે · ફક્ત સોંપાયેલું કામ જ દેખાશે</footer></main><dialog id="modal"></dialog><div id="toast" role="status"></div><script src="/charts.js"></script><script>const navToggle = document.getElementById('navToggle');
+#modal:has(#teamDraftRows) { width:min(1100px,calc(100% - 24px)); max-width:1100px; }
+#teamDraftRows table { min-width:780px; }
+#teamDraftRows table input { min-width:130px; }
+#teamDraftRows table select { min-width:110px; }
+
+/* Use the available workspace, including when the sidebar switches to top navigation. */
+body:has(.session-summary) main { container: workspace / inline-size; }
+body:has(.session-summary) :is(#app,#teams,#controls,#modal) :is(input,select):not([type=checkbox],[type=radio],[type=hidden]) {
+ min-width:0; min-height:var(--control-height); max-width:100%; border-radius:7px; line-height:1.35;
+}
+body:has(.session-summary) :is(#app,#teams,#controls,#modal) :is(input[type=checkbox],input[type=radio]) {
+ display:inline-block; width:16px; height:16px; min-height:0; padding:0; margin:0 4px 0 0; vertical-align:middle;
+}
+body:has(.session-summary) :is(#app,#teams,#controls,#modal) button { line-height:1.35; }
+body:has(.session-summary) main > header .header-actions { gap:8px; }
+body:has(.session-summary) :is(#headerLanguageSlot,#navigationLanguage) .cfl-lang-highlight,
+body:has(.session-summary) #identity {
+ min-height:var(--control-height); margin:0; padding:3px 9px; border-radius:7px; gap:7px;
+}
+body:has(.session-summary) :is(#headerLanguageSlot,#navigationLanguage) .cfl-lang-highlight select {
+ min-height:calc(var(--control-height) - 8px); padding:0 4px;
+}
+.session-avatar { width:26px; height:26px; flex-basis:26px; font-size:12px; }
+.session-summary { min-width:0; line-height:1.15; overflow-wrap:anywhere; gap:1px; }
+.session-summary > span { font-size:11px; }
+#teams { margin-bottom:var(--paw-gap); gap:8px; }
+#teams:empty,#controls:empty { display:none; }
+#teams > button { flex:1 1 0; min-width:0; }
+#teams .batch-selection { gap:8px; }
+#teams .batch-picker, #controls .batch-picker {
+ min-height:var(--control-height); max-width:100%; min-width:0; padding:0 0 0 10px;
+ border:1px solid var(--line); background:#fff; color:var(--ink); margin:0; border-radius:7px;
+}
+body:has(.session-summary) :is(#teams,#controls) .batch-picker select {
+ min-height:calc(var(--control-height) - 2px); width:clamp(9rem,15vw,14rem);
+ padding:4px 8px; border:0; border-left:1px solid var(--line); border-radius:0 7px 7px 0; margin:0;
+}
+#teams .batch-access-toggle { flex:none; }
+#teams .action-menu-items button { margin:0; }
+body:has(.session-summary) :is(#app,#controls) .card { min-width:0; }
+body:has(.session-summary) :is(#app,.master-data-layout,#allocation-participant-panel:not([hidden])) {
+ display:grid; grid-template-columns:minmax(0,1fr); gap:var(--paw-gap); align-content:start;
+}
+body:has(.session-summary) :is(#app,.master-data-layout,#allocation-participant-panel) > :is(.card,.stats,.notice,.grid,.allocation-workspace,.allocation-access-strip,.owner-progress-grid,.calling-import-history) {
+ margin-block:0 !important;
+}
+#app .grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--paw-gap); }
+#app :is(.toolbar,.sectionhead), #modal :is(.toolbar,.sectionhead) {
+ display:flex; align-items:center; flex-wrap:wrap; gap:8px; min-width:0;
+}
+#app .sectionhead { margin-bottom:10px; }
+#app .sectionhead > :is(h2,h3,label,select), #app .toolbar > :is(input,select,label) { margin:0; }
+#app .sectionhead > select { width:auto; max-width:100%; }
+#app :is(.sectionhead,.toolbar,.grid,.row) > * { min-width:0; max-width:100%; }
+#app .toolbar > input:not([type=checkbox]) { flex:1 1 190px; }
+#app .toolbar > select { flex:0 1 210px; }
+#app :is(h2,h3,li,a,.pill,.muted,.small,.notice,.stat,.allocation-person-info,.saved-team summary) { overflow-wrap:anywhere; }
+#app .empty { padding:24px 10px; }
+#app .stats, #app #masterPoolCounters .stats { grid-template-columns:repeat(4,minmax(0,1fr)); gap:var(--paw-gap); margin:0; }
+body:has(.session-summary) #app .stats .stat {
+ display:flex; align-items:flex-start; flex-direction:column; justify-content:flex-start; gap:5px;
+ padding:12px var(--paw-pad); border-radius:var(--paw-radius); box-shadow:none; text-align:start;
+}
+#app .stats .stat strong { margin:0; }
+#app .stats .stat span { line-height:1.4; font-weight:400; }
+#app .stats .stat span:first-child { font-weight:650; color:var(--ink); }
+#app .owner-queue h2 { margin:2px 0 10px; }
+#app .owner-progress-grid { gap:var(--paw-gap); }
+#app .owner-operations p { margin:5px 0 0; font-size:13px; color:var(--muted); }
+#app .owner-operations h2 { margin:0; }
+#app .owner-operations .sectionhead { margin-bottom:4px; }
+#app .master-upload-format { margin-top:7px; color:var(--cfl-blue); font-size:13px; }
+#app .master-review-badges { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:var(--paw-gap); margin:8px 0 0; }
+#app .master-review-badges > span {
+ display:flex; align-items:center; justify-content:space-between; gap:4px; font-size:12px;
+ border-radius:7px; padding:5px var(--paw-pad); border:1px solid var(--line); font-weight:500;
+}
+#app .master-review-badges b { font-variant-numeric:tabular-nums; }
+#app .card p, #app > p { max-width:none; }
+@media (min-width:761px) and (max-width:900px), (min-width:961px) and (max-height:540px) {
+ body:has(.session-summary) #identity { padding:2px 3px 2px 8px; }
+ body:has(.session-summary) #identity .session-action { min-height:32px; padding:4px 8px; }
+}
+@media (min-width:761px) and (max-width:960px) and (max-height:540px) and (orientation:landscape) {
+ body:has(.session-summary) main > header .header-actions { width:auto; }
+ body:has(.session-summary) #teams .owner-command-actions button { flex:none; }
+}
+@media (min-width:761px) and (max-width:900px) {
+ body:has(.session-summary) aside #nav { flex:none; }
+}
+#app .stats .stat span:first-child { text-wrap:balance; }
+
+#app .master-records-panel .sectionhead { margin:0; }
+#app .master-records-panel .toolbar { margin-block:12px; }
+#app .calling-import-history > summary { width:100%; padding:10px var(--paw-pad); background:#fff; box-shadow:none; }
+#app .calling-import-history > summary::after { margin-inline-start:auto; }
+#app :is(.data-actions,.owner-operations) label:has(.region-control) { display:flex; align-items:center; margin:0; gap:8px; }
+#app .region-control { margin:0; min-width:0; }
+#app .region-control > [aria-hidden] { display:none; }
+#app .region-control select { min-width:136px; width:auto; }
+#app .data-actions { justify-content:space-between; align-items:center; gap:8px; }
+#app .data-actions p { margin:0; }
+#app .team-list-toolbar { align-items:end; margin-block:0 var(--paw-gap); }
+#app .team-list-toolbar label { margin:0; }
+body:has(.session-summary) #app .cfl-sync-compact { padding:0 var(--paw-pad); }
+#app .cfl-sync-compact > details > summary::after { margin-left:auto; content:'▾'; }
+#app .cfl-sync-compact > details[open] > summary::after { content:'▴'; }
+#app .allocation-access-strip { gap:8px; padding:0; border:0; }
+#app .allocation-member-list { padding:0 0 0 20px; }
+#app .allocation-member-card { padding:8px 0; }
+#app :is(.allocation-head-row,.allocation-leader-actions,.allocation-head-heading,.saved-team>summary) { padding-inline:0; }
+#app .allocation-member-card .allocation-person-info { grid-template-columns:minmax(0,1fr) minmax(0,.8fr); }
+#app .allocation-member-meta { min-width:0; }
+#app .allocation-leader-meta { flex-wrap:wrap; justify-content:end; }
+#app .saved-team summary > * { min-width:0; }
+#app .action-menu-items { max-width:calc(100vw - 56px); }
+#app .desk-title { margin:0; position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.desk-selectors:not(:empty) { display:grid; gap:10px; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); margin-bottom:var(--paw-gap); }
+.desk-selectors label { margin:0; min-width:0; }
+body:has(.session-summary) #app #callingSheetHeader {
+ padding:12px var(--paw-pad); margin:0 0 var(--paw-gap); background:var(--surface-alt); text-align:start;
+}
+#app #callingSheetHeader h3 { margin:0 0 8px; }
+#callingSheetHeader .calling-staff-row { display:grid; grid-template-columns:6.5rem minmax(0,1fr); gap:8px; margin-top:4px; overflow-wrap:anywhere; }
+#callingSheetHeader .calling-staff-row > span:first-child, .calling-staff-phone { color:var(--muted); }
+#app .toolbar:has([id^=sharedAssignmentLink]) { align-items:end; }
+#app .toolbar:has([id^=sharedAssignmentLink]) label { flex:1; min-width:0; }
+#workshopAssignments { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--paw-gap); }
+#workshopAssignments .assignment-settings { padding:var(--paw-pad); min-width:0; border-radius:8px; background:var(--surface-alt); border:1px solid var(--line); }
+#workshopAssignments .assignment-settings h3 { margin:0; }
+#workshopAssignments form { margin-top:12px; }
+#app .material-upload { display:grid; gap:8px; align-items:center; grid-template-columns:minmax(0,1fr) auto; }
+#app #workshopMaterial { margin:0; }
+#addOwnerForm { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) auto; align-items:end; gap:10px; }
+#app #addOwnerForm label { margin:0; }
+#app .paw-guide-grid { gap:var(--paw-gap); }
+#app .paw-guide-item { padding:var(--paw-pad); min-width:0; }
+body:has(.session-summary) main > #home-shortcut { margin-block:var(--paw-gap) 0; border:1px solid var(--line); padding:10px var(--paw-pad); font-size:13px; }
+#home-shortcut summary { cursor:pointer; }
+#modal .row { gap:10px; }
+#modal .row > * { min-width:0; }
+#modal > .close { margin:0 0 8px 8px; }
+#modal h2 { min-height:var(--control-height); display:flex; align-items:center; }
+
+@container workspace (max-width:820px) {
+ #teams .master-command-bar { grid-template-columns:minmax(0,1fr); grid-template-areas:"batch" "actions" "phase"; }
+ #teams .master-command-bar :is(.owner-command-actions,.batch-selection) { width:100%; }
+ #teams .master-command-bar .owner-command-actions > button { flex:1; }
+ #teams .master-command-bar .batch-picker { flex:1; }
+ #teams .master-command-bar .batch-picker select { flex:1; }
+ #app .stats, #app #masterPoolCounters .stats, #app .master-review-badges { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ #app .owner-progress-grid, #app .grid, #workshopAssignments { grid-template-columns:minmax(0,1fr); }
+ #app .allocation-member-card { grid-template-columns:minmax(0,1fr) auto; gap:4px 8px; }
+ #app .allocation-member-card .allocation-person-info { display:flex; flex-direction:column; align-items:start; gap:3px; }
+ #app .allocation-member-card .allocation-person-actions { grid-column:2; grid-row:1 / span 2; }
+ #app .allocation-member-card .allocation-member-meta { grid-column:1; grid-row:2; }
+}
+@container workspace (max-width:660px) {
+ main > header > div:first-child { flex-basis:100%; }
+ body:has(.session-summary) main > header .header-actions { width:100%; justify-content:space-between; }
+ #teams .owner-command-bar { grid-template-columns:minmax(0,1fr); grid-template-areas:"batch" "actions" "phase"; }
+ #teams .batch-picker, #teams .batch-picker select { flex:1; }
+ #teams .batch-picker select { width:0; }
+ #teams .owner-command-actions > :is(button,.action-menu) { flex:1; }
+ #teams .action-menu > summary { justify-content:space-between; }
+ #teams .action-menu-items { width:100%; max-width:none; }
+ #app .owner-filter-bar .row, #addOwnerForm { grid-template-columns:minmax(0,1fr); }
+ #app .team-list-toolbar { align-items:stretch; flex-direction:column; gap:8px; }
+ #app .team-list-toolbar :is(label,button) { width:100%; max-width:none; }
+ #app .toolbar > select { flex:1 1 160px; }
+ #app .allocation-member-list { padding:0; }
+ #app .allocation-head-row { flex-wrap:wrap; gap:6px; }
+ #app .allocation-head-row .allocation-person-info { flex:1; }
+ #app .owner-operations .sectionhead > label { width:100%; justify-content:space-between; }
+ #app .allocation-person-actions { gap:5px; }
+ #app .allocation-person-actions > :is(button,details>summary) { padding-inline:8px; }
+ #app .action-menu.access-menu > summary { font-size:12px; }
+ #app .data-actions label:has(.region-control) { min-width:0; }
+ #app .data-actions > button { flex:1; }
+
+
+}
+@container workspace (max-width:410px) {
+ #app .allocation-access-strip .workspace-tabs, #app .allocation-access-strip .access-menu { width:100%; }
+ #app .allocation-access-strip .access-menu > summary { justify-content:space-between; }
+ #app .workspace-tabs button { flex:1; }
+ #app .allocation-person-actions { justify-content:start; }
+ #app .allocation-member-card .allocation-person-actions { justify-content:end; }
+ #app .data-actions > label:has(.region-control) { width:100%; justify-content:space-between; }
+ #app .allocation-leader-meta { flex-direction:column; align-items:end; flex-shrink:0; }
+ #app .allocation-leader-meta .pill { max-width:132px; }
+ #app .allocation-leader-actions > button { flex:1; padding-inline:5px; }
+ #app .material-upload { grid-template-columns:minmax(0,1fr); }
+ #teams .batch-access-toggle { gap:4px; padding-inline:6px; }
+ #teams .batch-picker { gap:4px; padding-left:6px; }
+ #teams .batch-picker select { padding-inline:3px; }
+ #app .master-review-badges > span { padding-inline:8px; }
+}
+@media (max-width:760px), (max-width:960px) and (max-height:540px) and (orientation:landscape) {
+ body:has(.session-summary) { --control-height:42px; --paw-pad:12px; --paw-gap:10px; }
+ body:has(.session-summary) aside[aria-label="PAW team"] { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:8px; padding:10px 12px; }
+ body:has(.session-summary) aside .app-navigation { display:contents; }
+ body:has(.session-summary) aside .brand { display:block; font-size:0; grid-area:1/1; padding:3px; }
+ body:has(.session-summary) aside .brand::before { height:36px; width:100%; margin:auto; }
+ body:has(.session-summary) aside .nav-toggle { grid-area:1/3; }
+ body:has(.session-summary) aside #navigationLanguage { grid-area:1/2; margin:0; }
+ body:has(.session-summary) aside #navigationLanguage .language-label { display:none; }
+ body:has(.session-summary) aside #navigationLanguage label { min-height:44px; padding-inline:6px; gap:2px; }
+ body:has(.session-summary) aside:has(.mobile-owner-nav:not(:empty)) #nav [data-mobile-priority] { display:none; }
+ body:has(.session-summary) aside .mobile-owner-nav button { min-height:42px; background:transparent; border-color:#ffffff36; border-radius:7px; text-wrap:balance; padding-inline:4px; }
+ body:has(.session-summary) aside .mobile-owner-nav button.active { color:#102a43; background:var(--cfl-lime); }
+ body:has(.session-summary) aside #nav button { min-height:42px; }
+ body:has(.session-summary) #teams button { text-wrap:balance; }
+ body:has(.session-summary) aside :is(#nav,.mobile-owner-nav) { grid-column:1/-1; margin:0; }
+ body:has(.session-summary) .mobile-owner-nav:empty { display:none; }
+ body:has(.session-summary) main > header .page-cfl-logo { display:none; }
+ body:has(.session-summary) main > header #title { font-size:18px; }
+ body:has(.session-summary) #identity { min-width:0; max-width:100%; padding:2px 3px 2px 8px; gap:8px; }
+ body:has(.session-summary) #identity .session-action { margin:0; min-height:36px; flex:none; padding:5px 8px; }
+ body:has(.session-summary) #identity .session-avatar { display:none; }
+ body:has(.session-summary) #teams :is(.owner-command-actions,.owner-phase-switch) > button,body:has(.session-summary) #teams > button { font-size:12px; padding:6px; }
+ body:has(.session-summary) #app .member-desk tbody td { padding:0; white-space:normal; }
+ body:has(.session-summary) #app .member-desk .desk-note { white-space:pre-wrap; }
+ #modal { padding:14px; }
+ #toast { max-width:calc(100vw - 24px); right:12px; }
+}
+</style><aside aria-label="PAW team"><div class="app-navigation"><div class="brand"><strong>PAW</strong> team</div><button type="button" class="nav-toggle" id="navToggle" aria-controls="nav" aria-expanded="false">Menu</button></div><div id="navigationLanguage"></div><div class="mobile-owner-nav" id="mobileOwnerNav" role="navigation" aria-label="Owner shortcuts"></div><nav class="nav is-collapsed" id="nav" aria-label="Main navigation"></nav><div class="asidefoot">Coach For Life<div id="sidebarSessionAction"></div></div></aside><div class="blessings-app-bar"><span class="blessings-app-brand">PAW Blessings</span><a href="/">Open PAW Team</a></div><main><header><div><div class="mobilebrand">PAW team</div><img class="page-cfl-logo" src="/coach-for-life-logo.png" alt="Coach For Life" width="512" height="140"><h1 id="title">કામનો સારાંશ</h1></div><div class="header-actions"><div id="headerLanguageSlot"></div><button type="button" class="ghost global-refresh" id="globalRefresh" onclick="refreshApp()" title="Reload and show the latest changes">↻ Refresh</button><div class="identity" id="identity">જોડાઈ રહ્યું છે…</div></div></header><div id="controls"></div><div id="teams" class="teams"></div><div id="app"><div class="card">ડેટા લોડ થઈ રહ્યો છે…</div></div><details class="card shortcut-guide" id="home-shortcut" hidden><summary id="home-shortcut-title"></summary><p id="home-shortcut-steps"></p><div class="shortcut-guide-controls"><button id="home-shortcut-add" type="button" hidden></button><button class="ghost" id="home-shortcut-close" type="button"></button></div></details><footer>PAW Team Hub · બધા સમય Asia/Kolkata પ્રમાણે · ફક્ત સોંપાયેલું કામ જ દેખાશે</footer></main><dialog id="modal"></dialog><div id="toast" role="status"></div><script src="/charts.js"></script><script>const navToggle = document.getElementById('navToggle');
 if (navToggle?.addEventListener) {
   const setNavigation = open => {
     document.getElementById('nav').classList.toggle('is-collapsed', !open);
@@ -1378,6 +1480,24 @@ async function load(requestedBatch=activeBatch){
 }
 function teamSaveFailure(message){toast(message);const error=$('teamSaveError');if(error){error.hidden=false;error.textContent=message}}
 async function save(action,body,onSaved){if(isInteractiveCallingTrial()&&['callStart','call'].includes(action))return saveCallingTrial(action,body);if(previewRole){toast(tr('આ Previewમાં Save થતું નથી. સાચા કામમાં પાછા જઈને ફેરફાર કરો.'));return false}try{let r=await fetch('/api/action',{method:'POST',headers:{'Content-Type':'application/json','X-Paw-Batch':activeBatch},body:JSON.stringify({action,revision:D.revision,...(['call','callStart'].includes(action)?{callVersion:D.contacts.find(c=>c.id===body.id)?.callVersion||0,...(action==='call'?{callSessionId:D.activeCall?.id}:{} )}:{}),...body})});let x=await r.json();if(!r.ok){teamSaveFailure(x.error);if(r.status===409||r.status===403)await load();return false}toast(x.message);if(x.createdBatchId)activeBatch=x.createdBatchId;$('modal').close();await load();onSaved?.(x);return true}catch(e){teamSaveFailure(tr('જોડાણ તૂટ્યું. Update સાચવાયું છે કે નહીં તે Refresh કરીને તપાસો.'));return false}}
+const menuPaths={
+ masterData:'M3 5h18v14H3z M3 10h18M3 14.5h18M9 10v9',
+ contacts:'M3 7h17l-4-4m5 14H4l4 4',
+ desk:'M5 3h4l2 5-3 2q2 4 6 6l2-3 5 2v4q0 2-2 2C10 20 4 14 3 5q0-2 2-2Z',
+ overview:'M4 20v-7h3v7zm7 0V4h3v16zm7 0V9h3v11z',
+ blessings:'M12 21 4 13C-2 6 7 0 12 7c5-7 14-1 8 6Z',
+ dailyPosts:'M3 4h18v16H3z M3 17l5-5 3 3 4-5 6 7 M8 8a1 1 0 1 0 0 .01Z',
+ assignmentSetup:'M8 5H5v16h14V5h-3M8 3h8v4H8z M8 13l3 3 5-5',
+ workshop:'M3 6h7l2 2h9v12H3z M3 11h18',
+ members:'M15 8a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM5 21a7 7 0 0 1 14 0',
+ events:'M3 6h18v15H3z M3 10h18M8 3v5m8-5v5M8 15h3',
+ guide:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0z M9 9a3 3 0 1 1 5 2l-2 2v1m0 3v.1',
+ owners:'M12 2l8 3v6q0 7-8 11-8-4-8-11V5z M9 12l2 2 4-4',
+ history:'M3 11a9 9 0 1 1 2 7M3 5v6h6 M12 7v5l4 2'
+};
+function menuLabel(key,name){
+ return '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+menuPaths[key]+'"/></svg><span>'+esc(name.replace(/^[^A-Za-z\u0900-\u0aff]+/,''))+'</span>';
+}
 const mobileOwnerPages={masterData:'Master Data',contacts:'Data Allocation',desk:'Calling Desk'};
 function renderMobileOwnerNav(){
  $('mobileOwnerNav').innerHTML=owner()?Object.entries(mobileOwnerPages).map(([key,label])=>
@@ -1395,7 +1515,7 @@ function go(v){view=D?.me.role==='member'&&!['blessings','dailyPosts'].includes(
  if(cflRecipient())nav.push(['events',at('આગામી PAW અને Reminders','अगला PAW और Reminders','Next PAW & reminders')]);
  if(!isMember)nav.push(['guide',tr('મદદ / દરેક Button')]);
  if(isOwner)nav.push(['owners',at('Owner ઍક્સેસ','Owner एक्सेस','Owner access')],['history',tr('◷  ફેરફારનો ઇતિહાસ')]);
- $('nav').innerHTML=nav.map(([v,n])=>'<button class="'+(v===view?'active':'')+'" '+(v==='blessings'?'data-blessings ':'')+(owner()&&Object.hasOwn(mobileOwnerPages,v)?'data-mobile-priority ':'')+'onclick="go(\''+v+'\')">'+n+'<small>'+navPurpose(v)+'</small></button>').join('');
+ $('nav').innerHTML=nav.map(([v,n])=>'<button class="'+(v===view?'active':'')+'" '+(v===view?'aria-current="page" ':'')+'title="'+esc(navPurpose(v))+'" '+(v==='blessings'?'data-blessings ':'')+(owner()&&Object.hasOwn(mobileOwnerPages,v)?'data-mobile-priority ':'')+'onclick="go(\''+v+'\')">'+menuLabel(v,n)+'</button>').join('');
  $('title').textContent=nav.find(n=>n[0]===view)?.[1].replace(/^[^A-Za-z\u0900-\u0aff]+/,'')||'PAW';
  const logoutLabel='<span aria-hidden="true">↪</span>'+at('લૉગઆઉટ','लॉग आउट','Log out');
  const sessionAction=D.localMode?'':D.auth?.kind==='member-password'?
@@ -1403,10 +1523,11 @@ function go(v){view=D?.me.role==='member'&&!['blessings','dailyPosts'].includes(
   D.auth?.kind==='owner-password'?'<button class="session-action cfl-logout-btn" type="button" onclick="logoutOwner()">'+logoutLabel+'</button>':
   '<a class="session-action cfl-logout-btn" target="_top" href="/signout-with-chatgpt?return_to=%2F">'+logoutLabel+'</a>';
  const initials=String(D.me.name||role[D.me.role]||'PAW').trim().split(/\s+/).slice(0,2).map(part=>Array.from(part)[0]||'').join('').toUpperCase();
- $('identity').innerHTML='<span class="session-avatar" aria-hidden="true">'+esc(initials)+'</span><div class="session-summary"><b>'+esc(D.me.name)+'</b><span>'+role[D.me.role]+'</span></div>'+sessionAction;
+ $('identity').innerHTML='<span class="session-avatar" aria-hidden="true">'+esc(initials)+'</span><div class="session-summary"><b>'+esc(D.me.name)+'</b>'+(D.me.name===role[D.me.role]?'':'<span>'+role[D.me.role]+'</span>')+'</div>'+sessionAction;
  $('sidebarSessionAction').innerHTML=sessionAction;
  if(isOwnerOverview())$('title').textContent=at('PAW Owner Dashboard','PAW Owner Dashboard','PAW Team Hub Pro · Owner Dashboard');
- renderAllocationHeader();
+ if(view==='contacts'&&owner()&&!previewRole)
+  $('title').textContent=at('Data Allocation અને ટીમ','Data Allocation और टीम','Data Allocation & Team Hub');
  if(view==='masterData'&&owner()&&!previewRole)
   $('title').textContent=at('Master Data અને Pool','Master Data और Pool','Master Data & Pool Hub');
  const teamPages=['masterData','contacts','desk','overview','members'];
@@ -1604,7 +1725,7 @@ function updateOverviewSearch(input){
 function overview(){
  const allowed=accessTeams();if(!allowed.includes(overviewScope))overviewScope=allowed[0]||'mission';
  const phaseButtons=allowed.map(t=>'<button class="'+(overviewScope===t?'active':'')+'" aria-pressed="'+(overviewScope===t)+'" onclick="setOverviewScope(\''+t+'\')">'+tn(t)+((D.teamLocks?.[t])?' 🔒':'')+'</button>').join('');
- $('teams').innerHTML=isOwnerOverview()?'<div class="owner-command-bar">'+batchToolbar()+
+ $('teams').innerHTML=isOwnerOverview()?'<div class="owner-command-bar">'+batchToolbar('selector')+
   '<div class="owner-phase-switch" role="group" aria-label="Calling team">'+phaseButtons+'</div>'+
   '<div class="owner-command-actions"><button type="button" class="ghost" onclick="previewChooser()">'+
   at('રોલનું પ્રીવ્યૂ','भूमिका का प्रीव्यू','Preview Roles')+'</button></div></div>':phaseButtons;
@@ -1663,10 +1784,9 @@ function masterPoolCounters(s){
 function updateMasterSearch(input){
  masterQuery=input.value;
  masterPage=0;
- $('app').querySelectorAll?.('[data-master-search]').forEach(field=>{if(field!==input)field.value=masterQuery});
  loadMasterList();
 }
-function masterCallingPanel(){return '<section class="card master-records-panel"><div class="sectionhead"><h2>'+at('મુખ્ય Calling Data','मुख्य Calling Data','Master calling data')+'</h2></div><p class="small">'+at('આ મુખ્ય યાદી બધી Batches માટે છે. Memberને ફાળવેલો ડેટા પણ અહીં રહેશે. ફાળવણી વગર કોઈ Memberને આ ડેટા દેખાતો નથી.','यह मुख्य सूची सभी Batches के लिए है। आवंटित डेटा भी यहां रहेगा। बिना आवंटन Member को यह डेटा नहीं दिखता।','This master pool spans batches. Assigned records remain visible here. Members see only records allocated to them.')+'</p><div class="toolbar"><input aria-label="Master data search" placeholder="'+at('નામ અથવા ફોન શોધો…','नाम या फोन खोजें…','Search name or phone…')+'" value="'+esc(masterQuery)+'" data-master-search oninput="updateMasterSearch(this)"><select aria-label="Master data filter" onchange="masterFilter=this.value;masterPage=0;loadMasterList()">'+[['',at('બધો ડેટા','सभी डेटा','All data')],['ready',at('ફાળવવાનો બાકી · તૈયાર','आवंटन बाकी · तैयार','Ready and unassigned')],['passed',at('ચકાસણી પૂર્ણ','जांच पूरी','Passed')],['assigned',at('ફાળવેલો','आवंटित','Assigned')],['unassigned',at('ફાળવવાનો બાકી','आवंटन बाकी','Unassigned')],['phone_review',at('નંબર ચકાસવાના','नंबर जांचें','Phone review')],['name_review',at('English spelling ચકાસવાના','English spelling जांचें','English spelling review')]].map(([v,n])=>'<option value="'+v+'" '+(masterFilter===v?'selected':'')+'>'+n+'</option>').join('')+'</select></div><div id="masterRows">'+at('ડેટા લોડ થઈ રહ્યો છે…','डेटा लोड हो रहा है…','Loading data…')+'</div></section>'}
+function masterCallingPanel(){return '<section class="card master-records-panel"><div class="sectionhead"><h2>'+at('મુખ્ય Calling Data','मुख्य Calling Data','Master calling data')+'</h2></div><p class="small">'+at('આ મુખ્ય યાદી બધી Batches માટે છે. Memberને ફાળવેલો ડેટા પણ અહીં રહેશે. ફાળવણી વગર કોઈ Memberને આ ડેટા દેખાતો નથી.','यह मुख्य सूची सभी Batches के लिए है। आवंटित डेटा भी यहां रहेगा। बिना आवंटन Member को यह डेटा नहीं दिखता।','This master pool spans batches. Assigned records remain visible here. Members see only records allocated to them.')+'</p><div class="toolbar"><input type="search" aria-label="Master data search" placeholder="'+at('નામ અથવા ફોન શોધો…','नाम या फोन खोजें…','Search name or phone…')+'" value="'+esc(masterQuery)+'" oninput="updateMasterSearch(this)"><select aria-label="Master data filter" onchange="masterFilter=this.value;masterPage=0;loadMasterList()">'+[['',at('બધો ડેટા','सभी डेटा','All data')],['ready',at('ફાળવવાનો બાકી · તૈયાર','आवंटन बाकी · तैयार','Ready and unassigned')],['passed',at('ચકાસણી પૂર્ણ','जांच पूरी','Passed')],['assigned',at('ફાળવેલો','आवंटित','Assigned')],['unassigned',at('ફાળવવાનો બાકી','आवंटन बाकी','Unassigned')],['phone_review',at('નંબર ચકાસવાના','नंबर जांचें','Phone review')],['name_review',at('English spelling ચકાસવાના','English spelling जांचें','English spelling review')]].map(([v,n])=>'<option value="'+v+'" '+(masterFilter===v?'selected':'')+'>'+n+'</option>').join('')+'</select></div><div id="masterRows">'+at('ડેટા લોડ થઈ રહ્યો છે…','डेटा लोड हो रहा है…','Loading data…')+'</div></section>'}
 async function loadMasterList(){if(!owner()||previewRole||view!=='masterData'||team!=='mission')return;const sequence=++masterReadSequence;try{
 if(!masterNameCompletion)masterNameCompletion=fetch('/api/master/action',{method:'POST',headers:{'Content-Type':'application/json','X-Paw-Batch':activeBatch},body:JSON.stringify({action:'completeMissingNames'})})
  .then(response=>{if(!response.ok)masterNameCompletion=null}).catch(()=>{masterNameCompletion=null});
@@ -1747,17 +1867,15 @@ function masterData(){
   const teamLocked=D.teamLocks?.[team]!==false;
   const tabs=accessTeams().map(phase=>'<button type="button" class="'+(phase===team?'active':'')+'" aria-pressed="'+(phase===team)+
    '" onclick="switchTeam(\''+phase+'\')">'+tn(phase)+(D.teamLocks?.[phase]?' 🔒':'')+'</button>').join('');
-  $('teams').innerHTML='<div class="owner-command-bar master-command-bar">'+batchToolbar()+
+  $('teams').innerHTML='<div class="owner-command-bar master-command-bar">'+batchToolbar('selector')+
    '<div class="owner-phase-switch" role="group" aria-label="Calling team">'+tabs+'</div>'+
    '<div class="owner-command-actions"><button type="button" class="ghost" onclick="manageBatchesForm()">'+
     at('બૅચ સંભાળો','बैच प्रबंधित करें','Manage batches')+'</button>'+
    ('<button type="button" class="master-upload-button" onclick="openCallingUpload()">'+
-    at('ફાઇલ અપલોડ કરો','फ़ाइल अपलोड करें','Upload file')+' (Excel / CSV / Dashboard)</button>')+'</div></div>';
-  $('app').innerHTML='<div class="master-data-layout"><div class="owner-filter-bar master-filter-bar">'+callingRegionControl()+
-   (mission?'<input class="owner-smart-search" type="search" aria-label="Search master records" placeholder="'+
-    at('નામ અથવા ફોન શોધો…','नाम या फोन खोजें…','Search name or phone…')+'" value="'+esc(masterQuery)+'" data-master-search oninput="updateMasterSearch(this)">':'')+'</div>'+
-   cflSyncPanel()+'<section class="owner-operations"><h2>'+at('Data Upload અને Poolનો સારાંશ','Data Upload और Pool का सारांश','Data Upload &amp; Pool Summary')+'</h2>'+
-   '<p class="owner-operations-scope">'+esc(D.batchName||'PAW')+' · '+esc(tn(team))+'</p><p>'+description+'</p>'+
+    at('ફાઇલ અપલોડ કરો','फ़ाइल अपलोड करें','Upload file')+(mission?' (Excel / CSV)':' (Excel / CSV / Dashboard)')+'</button>')+'</div></div>';
+  $('app').innerHTML='<div class="master-data-layout">'+cflSyncPanel()+
+   '<section class="owner-operations"><div class="sectionhead"><h2>'+at('Data Upload અને Poolનો સારાંશ','Data Upload और Pool का सारांश','Data Upload &amp; Pool Summary')+'</h2>'+
+   callingRegionControl()+'</div><p>'+description+'</p>'+
    (teamLocked?'<p>'+at('અપલોડ પહેલાં આ ટીમ Unlock કરો.','अपलोड से पहले टीम अनलॉक करें।','Unlock this team to upload data.')+'</p>':'')+
    '<details class="master-upload-format"><summary>'+at('ફાઇલનું ફોર્મેટ જુઓ','फ़ाइल का फ़ॉर्मैट देखें','View upload format')+'</summary>'+
    callingUploadFormat(team,callingDataGroup)+'</details></section>'+
@@ -1772,18 +1890,9 @@ function contacts(){
  if(D.me.role==='member'){callingDesk();return}
  if(!owner()||previewRole){$('app').innerHTML=teamCreationButton()+callingDataLockPanel()+callingDataActions(false)+savedTeamBoard()+allocationLedgerPanel()+allocationParticipantsPanel();return}
  const tabs=accessTeams().map(phase=>'<button type="button" class="'+(phase===team?'active':'')+'" aria-pressed="'+(phase===team)+'" onclick="switchTeam(\''+phase+'\')">'+tn(phase)+(D.teamLocks?.[phase]?' 🔒':'')+'</button>').join('');
- $('teams').innerHTML='<div class="owner-command-bar allocation-command-bar"><div class="allocation-batch-actions" role="group" aria-label="Batch and login actions"><details class="action-menu"><summary>⚙ '+at('બૅચ વિકલ્પો','बैच विकल्प','Batch options')+'</summary><div class="action-menu-items">'+batchToolbar('actions')+'</div></details></div><div class="owner-phase-switch" role="group" aria-label="Calling team">'+tabs+'</div></div>';
+ $('teams').innerHTML='<div class="owner-command-bar allocation-command-bar">'+batchToolbar('selector')+'<div class="owner-command-actions allocation-batch-actions" role="group" aria-label="Batch and login actions"><details class="action-menu"><summary>⚙ '+at('બૅચ વિકલ્પો','बैच विकल्प','Batch options')+'</summary><div class="action-menu-items">'+batchToolbar('actions')+'</div></details></div><div class="owner-phase-switch" role="group" aria-label="Calling team">'+tabs+'</div></div>';
  const count=D.users.filter(u=>u.active&&u.role==='member'&&u.team===team).length;
  $('app').innerHTML=cflSyncPanel()+'<div class="allocation-access-strip"><div class="workspace-tabs" role="tablist" aria-label="Allocation workspace"><button role="tab" onkeydown="allocationTabKey(event)" tabindex="'+(allocationPanel==='team'?0:-1)+'" aria-selected="'+(allocationPanel==='team')+'" aria-controls="allocation-team-panel" onclick="selectAllocationPanel(\'team\')">'+at('ટીમ','टीम','Team')+' <span>'+count+'</span></button><button role="tab" onkeydown="allocationTabKey(event)" tabindex="'+(allocationPanel==='participants'?0:-1)+'" aria-selected="'+(allocationPanel==='participants')+'" aria-controls="allocation-participant-panel" onclick="selectAllocationPanel(\'participants\')">'+at('Participants','Participants','Participants')+'</button></div><details class="action-menu access-menu"><summary>'+at('ટીમ ઍક્સેસ','टीम का एक्सेस','Team access')+' · '+(D.teamLocks?.[team]?'🔒 Locked':'Open')+'</summary><div class="action-menu-items">'+callingDataLockPanel()+'</div></details></div><div class="allocation-workspace"><section id="allocation-team-panel" role="tabpanel" aria-label="Team" '+(allocationPanel==='team'?'':'hidden')+'><div class="allocation-roster"><div class="team-list-toolbar"><label>'+at('ટીમ શોધો','टीम खोजें','Find team')+'<input aria-label="Search team by name" placeholder="'+at('Leader કે Memberનું નામ','Leader या Member का नाम','Leader or member name')+'" value="'+esc(teamRosterQuery)+'" oninput="teamRosterQuery=this.value;refreshSavedTeams()"></label>'+teamCreationButton()+'</div>'+savedTeamBoard()+'</div></section><section id="allocation-participant-panel" role="tabpanel" aria-label="Participants" '+(allocationPanel==='participants'?'':'hidden')+'>'+callingDataActions(false)+allocationParticipantsPanel()+allocationLedgerPanel()+'</section></div>';
-}
-function renderAllocationHeader(){
- const batch=$('allocationHeaderBatch'), profile=$('allocationSidebarOwner');
- const active=view==='contacts'&&owner()&&!previewRole;
- batch.innerHTML=active?batchToolbar('selector'):'';
- profile.innerHTML=active?'<b>'+esc(D.me.name)+'</b><small>'+at('Owner Workspace','Owner Workspace','Owner workspace')+'</small>':'';
- if(!active)return;
- $('title').textContent=at('Data Allocation અને ટીમ','Data Allocation और टीम','Data Allocation & Team Hub');
-
 }
 let interactiveCallingTrial=false;
 function isInteractiveCallingTrial(){return (interactiveCallingTrial||assignedMemberTrial)&&previewRole==='member'&&D?.me.role==='member'}
@@ -1857,7 +1966,7 @@ function callingDesk(){
    leaders.map(u=>'<option value="'+esc(u.id)+'" '+(u.id===headDeskLeader?'selected':'')+'>'+esc(u.name)+'</option>').join('')+'</select></label>';
  }
  if(D.me.role!=='member'&&!members.some(u=>u.id===deskMember))deskMember=isHead?'':members[0]?.id||'';
- const filters=[['',at('બધા Calls','सभी Calls','All calls')],['uncalled',at('Call બાકી','Call बाकी','Not called')],['called',at('Call કરેલા / Call done','Call किए / Call done','Call done (attempted)')],['વાત થઈ',at('વાત થઈ','बात हुई','Spoke')],['ફરી કૉલ',at('ફરી Call / Callback','फिर Call / Callback','Callback')],['જવાબ નથી',at('જવાબ નથી','जवाब नहीं','No answer')],['રસ નથી',at('રસ નથી','रुचि नहीं','Not interested')],['Registered','Registered']];const selector=leaderSelector+(D.me.role==='member'||isHead&&!headDeskLeader?'':'<label>ICL Member<select aria-label="Calling desk member" onchange="deskMember=this.value;query=\'\';statusFilter=\'\';callingDesk()" '+(isHead&&!members.length?'disabled':'')+'>'+(isHead?'<option value="">'+(members.length?at('Member પસંદ કરો','Member चुनें','Choose a member'):at('આ Leaderની ટીમમાં Members નથી','इस Leader की टीम में Members नहीं हैं','This leader has no members'))+'</option>':'')+members.map(m=>'<option value="'+esc(m.id)+'" '+(m.id===deskMember?'selected':'')+'>'+esc(m.name)+'</option>').join('')+'</select></label>');if(isHead&&!deskMember){$('app').innerHTML='<section class="card"><h2>ICL Calling Desk</h2>'+selector+'</section>';return}$('app').innerHTML='<section class="card'+(D.me.role==='member'?' member-desk':'')+'"><h2>ICL Calling Desk</h2>'+selector+callingSheetHeader()+(isInteractiveCallingTrial()?'<p class="small">'+at('ડેમો · નમૂનાના અથવા ટ્રાયલ માટેના રેકોર્ડ','डेमो · नमूने या ट्रायल के रिकॉर्ड','Demo · Calling practice')+'</p>':'')+deskUnassignTools()+'<div class="toolbar"><input aria-label="'+at('નામ અથવા ફોન શોધો','नाम या फोन खोजें','Search name or phone')+'" placeholder="'+at('નામ અથવા ફોન શોધો…','नाम या फोन खोजें…','Search name or phone…')+'" value="'+esc(query)+'" oninput="query=this.value;refreshTable()"><select aria-label="Status Filter" onchange="statusFilter=this.value;refreshTable()">'+filters.map(([value,label])=>'<option value="'+esc(value)+'" '+(statusFilter===value?'selected':'')+'>'+esc(label)+'</option>').join('')+'</select></div><div id="contactTable">'+memberCallTable(myCallRows())+'</div></section>'}
+ const filters=[['',at('બધા Calls','सभी Calls','All calls')],['uncalled',at('Call બાકી','Call बाकी','Not called')],['called',at('Call કરેલા / Call done','Call किए / Call done','Call done (attempted)')],['વાત થઈ',at('વાત થઈ','बात हुई','Spoke')],['ફરી કૉલ',at('ફરી Call / Callback','फिर Call / Callback','Callback')],['જવાબ નથી',at('જવાબ નથી','जवाब नहीं','No answer')],['રસ નથી',at('રસ નથી','रुचि नहीं','Not interested')],['Registered','Registered']];const selector=leaderSelector+(D.me.role==='member'||isHead&&!headDeskLeader?'':'<label>ICL Member<select aria-label="Calling desk member" onchange="deskMember=this.value;query=\'\';statusFilter=\'\';callingDesk()" '+(isHead&&!members.length?'disabled':'')+'>'+(isHead?'<option value="">'+(members.length?at('Member પસંદ કરો','Member चुनें','Choose a member'):at('આ Leaderની ટીમમાં Members નથી','इस Leader की टीम में Members नहीं हैं','This leader has no members'))+'</option>':'')+members.map(m=>'<option value="'+esc(m.id)+'" '+(m.id===deskMember?'selected':'')+'>'+esc(m.name)+'</option>').join('')+'</select></label>');if(isHead&&!deskMember){$('app').innerHTML='<section class="card"><h2>ICL Calling Desk</h2>'+selector+'</section>';return}$('app').innerHTML='<section class="card'+(D.me.role==='member'?' member-desk':'')+'"><h2 class="desk-title">ICL Calling Desk</h2><div class="desk-selectors">'+selector+'</div>'+callingSheetHeader()+(isInteractiveCallingTrial()?'<p class="small">'+at('ડેમો · નમૂનાના અથવા ટ્રાયલ માટેના રેકોર્ડ','डेमो · नमूने या ट्रायल के रिकॉर्ड','Demo · Calling practice')+'</p>':'')+deskUnassignTools()+'<div class="toolbar"><input aria-label="'+at('નામ અથવા ફોન શોધો','नाम या फोन खोजें','Search name or phone')+'" placeholder="'+at('નામ અથવા ફોન શોધો…','नाम या फोन खोजें…','Search name or phone…')+'" value="'+esc(query)+'" oninput="query=this.value;refreshTable()"><select aria-label="Status Filter" onchange="statusFilter=this.value;refreshTable()">'+filters.map(([value,label])=>'<option value="'+esc(value)+'" '+(statusFilter===value?'selected':'')+'>'+esc(label)+'</option>').join('')+'</select></div><div id="contactTable">'+memberCallTable(myCallRows())+'</div></section>'}
 
 function refreshTable(){if(view==='desk'||D.me.role==='member')$('contactTable').innerHTML=memberCallTable(myCallRows());else adminRefreshTable()}
 function canUpdateDeskCall(contact){
