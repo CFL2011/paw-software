@@ -94,7 +94,11 @@ function rosterFromOcr(tsv){
  for(const x of xs)if(!centres.some(c=>Math.abs(c-x)<60))centres.push(x);
  const cuts=centres.slice(0,-1).map((c,i)=>c+.68*(centres[i+1]-c)),columns=Array.from({length:cuts.length+1},()=>[]);
  for(const w of words){let col=0;while(col<cuts.length&&w.x+w.w/2>cuts[col])col++;columns[col].push(w)}
- const rows=[],header=text=>/^name(?:\s+(?:mobile|phone)(?:\s+(?:number|no\.?))?)?$/i.test(text);
+ // OCR may wrap a group label onto its own line or read capital I as l/1.
+ const internationalPattern=/\b[il1]nternat[i1l]ona[l1i]\b/ig;
+ const stripGroup=text=>String(text||'').replace(internationalPattern,'').replace(/[()]/g,'').trim();
+ const groupLabel=text=>{const value=String(text||'').replace(/[()|:—-]/g,' ').trim();return /^[il1]nternat[i1l]ona[l1i]$/i.test(value)?'international':/^india$/i.test(value)?'india':null};
+ const rows=[],header=text=>/^name(?:\s+(?:mobile|phone)(?:\s+(?:number|no\.?))?)?$/i.test(stripGroup(text));
  for(const column of columns){
   const lines=[];
   for(const word of column.sort((a,b)=>a.y-b.y||a.x-b.x)){
@@ -103,19 +107,29 @@ function rosterFromOcr(tsv){
    line.words.push(word);
   }
   const text=lines.sort((a,b)=>a.y-b.y).map(line=>line.words.sort((a,b)=>a.x-b.x).map(w=>w.text).join(' '));
-  let leader=null,hasPhoneColumn=false;
+  let leader=null,hasPhoneColumn=false,pendingGroup=null,memberCount=0;
   for(let i=0;i<text.length;i++){
    const line=text[i];
    if(header(line))continue;
-   if(header(text[i+1]||'')){
+   const label=groupLabel(line);
+   if(label){
+    // A label immediately below the table header describes this empty team.
+    if(leader&&memberCount===0&&header(text[i-1]||'')){leader.region=label;pendingGroup=null}
+    else pendingGroup=label;
+    continue;
+   }
+   const wrappedGroup=groupLabel(text[i+1]),headerIndex=i+(wrappedGroup?2:1);
+   if(header(text[headerIndex]||'')){
     leader=null;
     if(/^PAW\b|calling team|session team/i.test(line))continue;
-    const international=/\binternational\b/i.test(line);
-    const name=ocrTeamName(line.replace(/\(?international\)?/ig,'').replace(/\+?\d[\d ()-]{6,}/g,''));
+    const international=/\b[il1]nternat[i1l]ona[l1i]\b/i.test(line)||wrappedGroup==='international'||(!wrappedGroup&&pendingGroup==='international');
+    const name=ocrTeamName(stripGroup(line).replace(/\+?\d[\d ()-]{6,}/g,''));
     if(!name)continue;
-    hasPhoneColumn=/\b(?:phone|mobile)\b/i.test(text[i+1]);
+    hasPhoneColumn=/\b(?:phone|mobile)\b/i.test(text[headerIndex]);
+    pendingGroup=null;memberCount=0;
     leader={ref:teamRef(),name,phone:'',email:'',role:'leader',region:international?'international':'india',leader:''};
     rows.push(leader);
+    i=headerIndex;
     continue;
    }
    if(!leader)continue;
@@ -126,6 +140,7 @@ function rosterFromOcr(tsv){
    if(!name||(hasPhoneColumn&&!validPhone)||(phone&&!validPhone))continue;
    if(!phone&&lines[i].words.some(word=>word.confidence<75))continue;
    rows.push({ref:teamRef(),name,phone,email:'',role:'member',region:leader.region,leader:leader.ref});
+   memberCount++;
   }
  }
  return rows;

@@ -3,6 +3,26 @@ let id=0;const rows=[{ref:'a',name:'Test Leader',role:'leader',region:'india'},{
 const ctx={D:{teamLocks:{mission:false,during:false},users:[]},at:(g,h,e)=>e};vm.createContext(ctx);vm.runInContext(teamUI,ctx);
 // Synthetic TSV models two spreadsheet columns; nothing is user data.
 const cells=[ [60,10,'Alpha Leader'],[60,30,'Name'],[200,30,'Phone Number'],[60,50,'Alice Member'],[200,50,'7000000000'],[60,90,'Beta Leader'],[60,110,'Name'],[200,110,'Phone Number'],[60,130,'Bob Member'],[200,130,'7000000001'],[380,10,'Global Leader (International)'],[380,30,'Name'],[520,30,'Phone Number'],[380,50,'Global Member'],[520,50,'12345678901'] ];const tsv='level\tpage\tblock\tpar\tline\tword\tleft\ttop\twidth\theight\tconf\ttext\n'+cells.map(([x,y,t])=>['5',1,1,1,1,1,x,y,t==='Name'?40:100,12,95,t].join('\t')).join('\n');const draft=ctx.rosterFromOcr(tsv);assert.equal(draft.length,6);assert.equal(draft.filter(x=>x.role==='leader').length,3);assert.equal(draft[1].leader,draft[0].ref);assert.equal(draft[3].leader,draft[2].ref);assert.equal(draft[5].region,'international');assert.equal(draft[5].leader,draft[4].ref);
+// Region labels may sit above a leader, wrap below the name, or follow the header.
+// Every member inherits that team's group; it must not leak to the next team/column.
+{
+ const makeTsv=cells=>tsv.split('\n')[0]+'\n'+cells.map(([x,y,t])=>['5',1,1,1,1,1,x,y,t==='Name'?40:100,12,95,t].join('\t')).join('\n');
+ for(const label of ['International','(International)','lnternational','Internatlonal']){
+  for(const layout of ['above','wrapped','below-header']){
+   const title=layout==='above'?[[60,10,label],[60,30,'Global Leader'],[60,50,'Name']]:layout==='wrapped'?[[60,10,'Global Leader'],[60,30,label],[60,50,'Name']]:[[60,10,'Global Leader'],[60,30,'Name'],[60,50,label]];
+   const parsed=ctx.rosterFromOcr(makeTsv([...title,[60,70,'Global Member'],[60,110,'India Leader'],[60,130,'Name'],[60,150,'India Member'],[380,10,'Other Leader'],[380,30,'Name'],[380,50,'Other Member']]));
+   assert.equal(parsed.length,6,layout+' '+label);
+   assert.equal(parsed.find(x=>x.name==='Global Leader').region,'international');
+   assert.equal(parsed.find(x=>x.name==='Global Member').region,'international');
+   assert.equal(parsed.find(x=>x.name==='India Member').region,'india');
+   assert.equal(parsed.find(x=>x.name==='Other Member').region,'india');
+   const saved={users:[]};addTeamRoster(saved,{team:'during',rows:parsed,reviewed:true},()=>String(++id));
+   assert.equal(saved.users.find(x=>x.name==='Global Member').region,'international');
+  }
+ }
+ const inline=ctx.rosterFromOcr(makeTsv([[60,10,'Global Leader (lnternational)'],[60,30,'Name'],[60,50,'Global Member']]));
+ assert.equal(inline.length,2);assert.equal(inline[0].name,'Global Leader');assert.equal(inline[1].region,'international');
+}
 // Grid marks and short or malformed phone numbers must not create people.
 const noisyCells=[
  [60,10,'Jignesh bhai'],[60,30,'Name'],[180,30,'Phone Number'],
