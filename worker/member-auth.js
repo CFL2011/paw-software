@@ -15,20 +15,28 @@ function sessionDigest(token,env){
 }
 export async function resolveMemberSession(req,env){const token=(req.headers.get('Cookie')||'').split(';').map(s=>s.trim()).find(s=>s.startsWith(COOKIE+'='))?.slice(COOKIE.length+1);if(!token||!/^(?:scope\.(?:head|leader|member)\.)?[a-zA-Z0-9_-]{43}$/.test(token))return null;const scopedRole=token.startsWith('scope.')?token.split('.')[1]:null;const row=await env.DB.prepare('SELECT a.id,a.username,a.email,a.batch_id AS account_batch_id,a.member_id AS account_member_id,a.created_at,COALESCE(s.batch_id,a.batch_id) AS batch_id,COALESCE(s.member_id,a.member_id) AS member_id,a.must_change,a.version,s.token_hash FROM member_sessions s JOIN member_accounts a ON a.id=s.account_id WHERE s.token_hash=? AND s.expires_at>? AND s.account_version=a.version AND a.disabled=0').bind(await sessionDigest(token,env),Math.floor(Date.now()/1000)).first();if(!row)return null;const cached=await callingAuthRoot(env);if(!cached)return null;const {root}=cached,current=sessionMember(root,row,env);
 if(scopedRole)return current?.member.role===scopedRole?{...row,scopedRole}:null;
-const chosen=await chooseAccountMembership(env,root,row);if(!chosen)return null;if(!current?.s.activeCalls?.[row.member_id]&&(chosen.batch_id!==row.batch_id||chosen.member_id!==row.member_id)){await env.DB.prepare('UPDATE member_sessions SET batch_id=?,member_id=? WHERE token_hash=?').bind(chosen.batch_id,chosen.member_id,row.token_hash).run();row.batch_id=chosen.batch_id;row.member_id=chosen.member_id}return row}
+if(root.batchMemberAccess&&!current)return null;const chosen=await chooseAccountMembership(env,root,row,root.batchMemberAccess?{batch:row.batch_id}:undefined);if(!chosen)return null;if(!current?.s.activeCalls?.[row.member_id]&&(chosen.batch_id!==row.batch_id||chosen.member_id!==row.member_id)){await env.DB.prepare('UPDATE member_sessions SET batch_id=?,member_id=? WHERE token_hash=?').bind(chosen.batch_id,chosen.member_id,row.token_hash).run();row.batch_id=chosen.batch_id;row.member_id=chosen.member_id}return row}
 async function readRoot(env){const row=await env.DB.prepare('SELECT value,revision FROM app_state WHERE id=?').bind('main').first();if(!row)authFail('Owner setup is required.',503);return{row,root:await hydrateCallingRuntime(env,JSON.parse(row.value))}}
+export function batchMemberAccess(root){
+ const entries=Object.entries({main:root,...root.batches}),saved=root.batchMemberAccess;
+ const explicit=saved&&typeof saved==='object'&&!Array.isArray(saved);
+ const legacy=Object.hasOwn(root,'memberLiveBatch')?root.memberLiveBatch:entries.filter(([,b])=>!b.archivedAt).sort((a,b)=>(b[1].createdAt||'').localeCompare(a[1].createdAt||''))[0]?.[0];
+ return Object.fromEntries(entries.map(([id,b])=>[id,!b.archivedAt&&(explicit?saved[id]===true:id===legacy)]));
+}
+export function initializeBatchMemberAccess(root){
+ if(!root.batchMemberAccess||typeof root.batchMemberAccess!=='object'||Array.isArray(root.batchMemberAccess))root.batchMemberAccess=batchMemberAccess(root);
+ return root.batchMemberAccess;
+}
+export function memberBatchActive(root,batchId){return batchMemberAccess(root)[batchId]===true}
 export function liveMemberBatch(root){
- const batches={main:root,...root.batches};
- if(Object.hasOwn(root,'memberLiveBatch')){
-  const id=root.memberLiveBatch;
-  return id&&batches[id]&&!batches[id].archivedAt?id:null;
- }
- return Object.entries(batches).filter(([,batch])=>!batch.archivedAt)
-  .sort((a,b)=>(b[1].createdAt||'').localeCompare(a[1].createdAt||''))[0]?.[0]||null;
+ const access=batchMemberAccess(root);
+ if(access[root.memberLiveBatch])return root.memberLiveBatch;
+ return Object.entries({main:root,...root.batches}).filter(([id])=>access[id]).sort((a,b)=>(b[1].createdAt||'').localeCompare(a[1].createdAt||''))[0]?.[0]||null;
 }
 export function staffBatchAllowed(root,batchId,role,publicLogin){
  if(!['member','leader','head'].includes(role))return true;
- return !(role==='member'||publicLogin||Object.hasOwn(root,'memberLiveBatch'))||batchId===liveMemberBatch(root);
+ if(root.batchMemberAccess)return memberBatchActive(root,batchId);
+ return !(role==='member'||publicLogin||Object.hasOwn(root,'memberLiveBatch'))||memberBatchActive(root,batchId);
 }
 function sessionMember(root,account,env){const s=account.batch_id==='main'?root:root.batches?.[account.batch_id],member=!s?.archivedAt&&s?.users.find(x=>x.id===account.member_id&&x.active&&['member','leader','head'].includes(x.role));if(!member||!staffBatchAllowed(root,account.batch_id,member.role,env.SHARED_LOGIN_PUBLIC==='true'))return null;return{s,member}}
 export async function accountForMember(env,batch,member){return await env.DB.prepare('SELECT a.* FROM member_accounts a WHERE (a.batch_id=? AND a.member_id=?) OR EXISTS(SELECT 1 FROM staff_account_memberships m WHERE m.account_id=a.id AND m.batch_id=? AND m.member_id=?) LIMIT 1').bind(batch,member,batch,member).first()}
@@ -38,9 +46,9 @@ async function accountPlacements(env,root,account,scope){
  if(!links.some(link=>link.batch_id===primary.batch_id&&link.member_id===primary.member_id))links.push(primary);
  const email=String(account.email||'').trim().toLowerCase();
  if(email)for(const [batchId,batch] of Object.entries({main:root,...root.batches})){
-  if(scope&&scope.batch!==batchId)continue;
+  if(scope?.batch&&scope.batch!==batchId)continue;
   for(const person of batch.users||[]){
-   if(!person.active||!['member','leader','head'].includes(person.role)||(scope&&person.role!==scope.role)||String(person.email||'').trim().toLowerCase()!==email)continue;
+   if(!person.active||!['member','leader','head'].includes(person.role)||(scope?.role&&person.role!==scope.role)||String(person.email||'').trim().toLowerCase()!==email)continue;
    if(links.some(link=>link.batch_id===batchId&&link.member_id===person.id))continue;
    const owner=await accountForMember(env,batchId,person.id);
    if(!owner||owner.id===account.id)links.push({batch_id:batchId,member_id:person.id,linked_at:batch.createdAt||account.created_at});
@@ -48,7 +56,7 @@ async function accountPlacements(env,root,account,scope){
  }
  return links.map(link=>{
   const found=sessionMember(root,link,env);
-  if(!found||(scope&&(link.batch_id!==scope.batch||found.member.role!==scope.role)))return null;
+  if(!found||(scope&&((scope.batch&&link.batch_id!==scope.batch)||(scope.role&&found.member.role!==scope.role))))return null;
   const {s,member}=found;
   const open=member.team==='both'?['mission','during'].some(team=>s.teamLocks?.[team]===false):s.teamLocks?.[member.team]===false;
   return {...link,...found,current:Number(s.createdAt?Date.parse(s.createdAt):0),open:scope?open:member.role==='head'||open};
@@ -110,11 +118,11 @@ if(path==='/api/member-auth/logout'){const s=await resolveMemberSession(req,env)
 if(env.SHARED_LOGIN_PUBLIC==='true'&&['/api/member-auth/join-entry','/api/member-auth/join-status','/api/member-auth/join-profile'].includes(path))
  authFail('Ask your Owner to create your PAW login.',403);
 if(path==='/api/member-auth/join-entry'){const b=await req.json(),email=String(b.email||'').trim().toLowerCase(),keys=(await rateKey(req,email)).map(k=>k.replace(':',':join:'));await checkRate(env,keys);const target=await latestJoinBatch(env);const {root}=await readRoot(env);const targetId=target?.batch_id||'main';const sharedSetup=paw30SharedSetup(root,env,targetId);if(email.length>254||!/^\S+@[^\s@]+\.[^\s@]+$/.test(email)||(sharedSetup?(!verifiedSetupEmail(req,email)||!equal(String(b.password||''),memberBatchSetupCode(targetId==='main'?root:root.batches?.[targetId]))):!await batchPasswordMatches(env,target?.batch_id||'legacy',String(b.password||'')))){await failedRate(env,keys);authFail('Enter a valid email and the team password.',401)}const token=randomToken();await env.DB.batch([env.DB.prepare('DELETE FROM team_join_sessions WHERE expires_at<?').bind(now),env.DB.prepare('INSERT INTO team_join_sessions(token_hash,email,expires_at,batch_id) VALUES(?,?,?,?)').bind(await digest(token),email,now+3600,target?.batch_id||null)]);const pending=target?.batch_id?await env.DB.prepare('SELECT status FROM batch_join_requests WHERE batch_id=? AND email=?').bind(target.batch_id,email).first():await env.DB.prepare('SELECT status FROM team_join_requests WHERE email=?').bind(email).first();return authJson({ok:true,onboarding:true,pending:!!pending},200,{'Set-Cookie':'__Host-paw_join='+token+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=3600'})}
-if(path==='/api/member-auth/join-status'){const token=(req.headers.get('Cookie')||'').split(';').map(x=>x.trim()).find(x=>x.startsWith('__Host-paw_join='))?.slice(16);if(!token||!/^[a-zA-Z0-9_-]{43}$/.test(token))authFail('Please log in.',401);const grant=await env.DB.prepare('SELECT email,batch_id FROM team_join_sessions WHERE token_hash=? AND expires_at>?').bind(await digest(token),now).first();if(!grant)authFail('Please log in.',401);const{root}=await readRoot(env);if((grant.batch_id||'main')!==liveMemberBatch(root))authFail('This batch is closed for members.',403);const account=await env.DB.prepare('SELECT * FROM member_accounts WHERE email=? AND disabled=0').bind(grant.email).first();if(account){const chosen=await chooseAccountMembership(env,root,account);if(chosen&&(!grant.batch_id||chosen.batch_id===grant.batch_id)){
+if(path==='/api/member-auth/join-status'){const token=(req.headers.get('Cookie')||'').split(';').map(x=>x.trim()).find(x=>x.startsWith('__Host-paw_join='))?.slice(16);if(!token||!/^[a-zA-Z0-9_-]{43}$/.test(token))authFail('Please log in.',401);const grant=await env.DB.prepare('SELECT email,batch_id FROM team_join_sessions WHERE token_hash=? AND expires_at>?').bind(await digest(token),now).first();if(!grant)authFail('Please log in.',401);const{root}=await readRoot(env);if(!memberBatchActive(root,grant.batch_id||'main'))authFail('This batch is closed for members.',403);const account=await env.DB.prepare('SELECT * FROM member_accounts WHERE email=? AND disabled=0').bind(grant.email).first();if(account){const chosen=await chooseAccountMembership(env,root,account);if(chosen&&(!grant.batch_id||chosen.batch_id===grant.batch_id)){
  if(paw30SharedSetup(root,env,chosen.batch_id)&&(!account.must_change||chosen.member.role!=='member'||!verifiedSetupEmail(req,account.email)))
   authFail('Sign in with your personal password.',401);
  return authJson({ok:true,linked:true},200,{'Set-Cookie':await makeSession(env,{...account,...chosen})})}}const pending=grant.batch_id?await env.DB.prepare('SELECT status FROM batch_join_requests WHERE batch_id=? AND email=?').bind(grant.batch_id,grant.email).first():await env.DB.prepare('SELECT status FROM team_join_requests WHERE email=?').bind(grant.email).first();return authJson({ok:true,email:grant.email,pending:!!pending})}
-if(path==='/api/member-auth/join-profile'){const token=(req.headers.get('Cookie')||'').split(';').map(x=>x.trim()).find(x=>x.startsWith('__Host-paw_join='))?.slice(16);if(!token||!/^[a-zA-Z0-9_-]{43}$/.test(token))authFail('Enter your email and password first.',401);const grant=await env.DB.prepare('SELECT email,batch_id FROM team_join_sessions WHERE token_hash=? AND expires_at>?').bind(await digest(token),now).first();if(!grant)authFail('Please log in again.',401);const{root}=await readRoot(env);if((grant.batch_id||'main')!==liveMemberBatch(root))authFail('This batch is closed for members.',403);if(paw30SharedSetup(root,env,grant.batch_id||'main')&&!verifiedSetupEmail(req,grant.email))authFail('Sign in with your own account email.',401);const b=await req.json(),name=String(b.name||'').trim(),phone=String(b.phone||'').trim(),requestedRole=String(b.role||'');if(!name||name.length>100||phone.length>25||phone.replace(/\D/g,'').length<7||!['member','leader'].includes(requestedRole))authFail('Enter your name, phone number and choose ICL Member or Leader.');if(grant.batch_id){await env.DB.prepare('INSERT INTO batch_join_requests(batch_id,email,name,phone,requested_role,status,created_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(batch_id,email) DO NOTHING').bind(grant.batch_id,grant.email,name,phone,requestedRole,'pending',new Date().toISOString()).run()}else await env.DB.prepare('INSERT INTO team_join_requests(email,name,phone,requested_role,status,created_at) VALUES(?,?,?,?,?,?) ON CONFLICT(email) DO NOTHING').bind(grant.email,name,phone,requestedRole,'pending',new Date().toISOString()).run();return authJson({ok:true,pending:true})}
+if(path==='/api/member-auth/join-profile'){const token=(req.headers.get('Cookie')||'').split(';').map(x=>x.trim()).find(x=>x.startsWith('__Host-paw_join='))?.slice(16);if(!token||!/^[a-zA-Z0-9_-]{43}$/.test(token))authFail('Enter your email and password first.',401);const grant=await env.DB.prepare('SELECT email,batch_id FROM team_join_sessions WHERE token_hash=? AND expires_at>?').bind(await digest(token),now).first();if(!grant)authFail('Please log in again.',401);const{root}=await readRoot(env);if(!memberBatchActive(root,grant.batch_id||'main'))authFail('This batch is closed for members.',403);if(paw30SharedSetup(root,env,grant.batch_id||'main')&&!verifiedSetupEmail(req,grant.email))authFail('Sign in with your own account email.',401);const b=await req.json(),name=String(b.name||'').trim(),phone=String(b.phone||'').trim(),requestedRole=String(b.role||'');if(!name||name.length>100||phone.length>25||phone.replace(/\D/g,'').length<7||!['member','leader'].includes(requestedRole))authFail('Enter your name, phone number and choose ICL Member or Leader.');if(grant.batch_id){await env.DB.prepare('INSERT INTO batch_join_requests(batch_id,email,name,phone,requested_role,status,created_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(batch_id,email) DO NOTHING').bind(grant.batch_id,grant.email,name,phone,requestedRole,'pending',new Date().toISOString()).run()}else await env.DB.prepare('INSERT INTO team_join_requests(email,name,phone,requested_role,status,created_at) VALUES(?,?,?,?,?,?) ON CONFLICT(email) DO NOTHING').bind(grant.email,name,phone,requestedRole,'pending',new Date().toISOString()).run();return authJson({ok:true,pending:true})}
 if(env.SHARED_LOGIN_PUBLIC==='true'){
  if(path==='/api/member-auth/login'){
   const body=await req.json(),email=String(body.username||'').trim().toLowerCase(),password=String(body.password||'');
@@ -126,7 +134,7 @@ if(env.SHARED_LOGIN_PUBLIC==='true'){
   const scoped=body.role!==undefined||body.batch!==undefined;
   if(scoped&&(!['head','leader','member'].includes(body.role)||(body.batch!==undefined&&(typeof body.batch!=='string'||!/^[-a-zA-Z0-9_]{1,100}$/.test(body.batch)))))authFail('Use a valid PAW role and batch link.');
   const liveId=body.batch||liveMemberBatch(root);
-  const requestedScope=scoped?{role:body.role,batch:liveId}:null;
+  const requestedScope=scoped?{role:body.role,...(body.batch?{batch:body.batch}:{})}:null;
   const live=liveId==='main'?root:root.batches?.[liveId];
   const stored=await env.DB.prepare('SELECT * FROM member_accounts WHERE email=?').bind(email).first();
   const accounts=new Map(stored?[[stored.id,stored]]:[]);

@@ -1,3 +1,4 @@
+import {initializeBatchMemberAccess} from '../worker/member-auth.js';
 import { readFileSync, readdirSync, mkdirSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { join, resolve } from 'node:path';
@@ -51,6 +52,8 @@ if (!existing) {
 }
 db.exec('BEGIN IMMEDIATE');try{
  for(const migration of ['0012_state_revision_guard.sql','0013_calling_runtime.sql'])db.exec(readFileSync(join(root,'drizzle',migration),'utf8'));
+ const accessRow=db.prepare("SELECT value FROM app_state WHERE id='main' AND json_type(value,'$.batchMemberAccess') IS NOT 'object'").get();
+ if(accessRow){const accessRoot=JSON.parse(accessRow.value);initializeBatchMemberAccess(accessRoot);db.prepare("UPDATE app_state SET value=?,revision=revision+1 WHERE id='main'").run(JSON.stringify(accessRoot));}
  db.exec('COMMIT');
 }catch(error){if(db.isTransaction)db.exec('ROLLBACK');throw error;}
 db.exec('CREATE TABLE IF NOT EXISTS local_files (key TEXT PRIMARY KEY, body BLOB NOT NULL, uploaded TEXT NOT NULL)');
