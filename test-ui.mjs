@@ -3,6 +3,14 @@ for(const lang of ['hi','en']){
  const els=new Map();const el=id=>{if(!els.has(id))els.set(id,{innerHTML:'',textContent:'',style:{},close(){},showModal(){},querySelectorAll(){return []}});return els.get(id)};
  const context={document:{getElementById:el,documentElement:{},body:{},createTreeWalker(){return{nextNode(){return null}}}},NodeFilter:{SHOW_TEXT:4},localStorage:{getItem(){return lang}},URLSearchParams,location:{origin:'https://paw.test',reload(){}},setTimeout(){},clearTimeout(){},fetch:async()=>({ok:true,json:async()=>({...initial('owner','owner@test.in'),me:{id:'owner',name:'Owner',role:'owner',team:'both'},revision:0})}),console};vm.createContext(context);vm.runInContext(page.match(/<script>([\s\S]*?)<\/script>/)[1],context);await new Promise(r=>setImmediate(r));
  assert.equal(context.document.documentElement.lang,lang);vm.runInContext("D={...initialDummy,me:initialDummy.users[0],canManageLocks:true,revision:0};liveData=D;render()",Object.assign(context,{initialDummy:initial('owner','owner@test.in')}));
+ vm.runInContext("view='contacts';team='mission';contacts()",context);
+ assert.match(el('app').innerHTML,/<section id="allocation-team-panel"[^>]*>\s*<div/);
+ assert.match(el('app').innerHTML,/<section id="allocation-participant-panel"[^>]* hidden/);
+ vm.runInContext("selectAllocationPanel('participants')",context);
+ assert.match(el('app').innerHTML,/<section id="allocation-team-panel"[^>]* hidden/);
+ assert.doesNotMatch(el('app').innerHTML,/<section id="allocation-participant-panel"[^>]* hidden/);
+ vm.runInContext("selectAllocationPanel('invalid')",context);assert.equal(vm.runInContext('allocationPanel',context),'participants');
+ vm.runInContext("selectAllocationPanel('team')",context);
  assert.equal(el('headerLanguageSlot').innerHTML,el('navigationLanguage').innerHTML);
  assert.match(el('headerLanguageSlot').innerHTML,/cfl-lang-highlight[\s\S]*setLanguage/);
  assert.match(el('headerLanguageSlot').innerHTML,new RegExp('value="'+lang+'" selected'));

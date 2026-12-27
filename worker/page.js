@@ -480,62 +480,37 @@ body:has(.allocation-command-bar) #allocationSidebarOwner {
 }
 .allocation-access-strip :is(.phase-access,.data-actions) { margin: 0; padding: 0; border: 0; box-shadow: none; background: none; align-items: center; }
 .allocation-access-strip .data-actions p { margin: 4px 0 0; }
-.allocation-workspace {
- display: grid; grid-template-columns: minmax(280px,350px) minmax(0,1fr);
- gap: 16px; align-items: start; margin-bottom: 20px;
-}
-.allocation-workspace :is(.allocation-roster,.allocation-participants) { min-width: 0; }
-.allocation-workspace :is(#savedTeamBoard,.allocation-participants) { padding: 16px; background: #fff; }
-.allocation-roster .saved-team {
- margin-top: 10px; border: 1px solid #dce4ee; border-radius: 12px; background: #fff;
-}
-.allocation-roster .saved-team summary { background: #f7f9fd; border-radius: 11px; padding: 12px; }
-.allocation-leader-meta {
- display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
- margin-top: 5px; color: #44546a; font-size: .875rem;
-}
-.allocation-head-row,.allocation-member-card {
- display: grid; gap: 8px; margin: 0;
- padding: 10px; background: #f8fafc; border: 1px solid #dce4ee; border-radius: 10px;
-}
-.allocation-head-row + .allocation-head-row { margin-top: 8px; }
-.allocation-person-info,.allocation-member-meta {
- display: flex; align-items: center; justify-content: space-between;
- flex-wrap: wrap; gap: 4px 8px; overflow-wrap: anywhere;
-}
-.allocation-member-meta { justify-content: start; }
-.allocation-member-phone { font-variant-numeric: tabular-nums; color: #334155; }
-.allocation-team-badge { padding: 3px 8px; border-radius: 999px; background: #ede9fe; color: #5b21b6; font-size: .8rem; }
-.allocation-person-actions { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,3.6rem),1fr)); gap: 5px; }
-.allocation-person-actions button {
- min-width: 0; min-height: 40px; padding: 5px 6px; font-size: .85rem;
- line-height: 1.25; white-space: normal; overflow-wrap: anywhere;
-}
-.allocation-person-actions .allocation-remove { color: #9f202c; }
-.allocation-leader-actions {
- grid-template-columns: repeat(auto-fit,minmax(min(100%,4.5rem),1fr));
- padding: 9px 10px;
-}
-.allocation-member-list {
- display: grid; gap: 8px; list-style: none; margin: 0; padding: 10px;
- border-top: 1px solid #e8edf4;
-}
-.allocation-unlinked { margin-top: 14px; border: 1px solid #dce4ee; border-radius: 10px; }
-.allocation-unlinked h3 { margin: 0; padding: 10px; }
-.allocation-head-heading button { color: #4b39a4; background: transparent; border-color: transparent; }
-.allocation-incharge { padding-top: 12px; border-top: 1px solid #dbe5ef; margin-bottom: 0; }
-.allocation-participants .toolbar { flex-wrap: wrap; }
-.allocation-participants .toolbar input { min-width: min(100%, 180px); }
-.allocation-participants table { min-width: 46rem; }
-.allocation-participants thead th { background: #eff5fc; color: #172033; white-space: normal; }
-.allocation-participants tbody tr:nth-child(even) { background: #f8fbff; }
-.allocation-participants :is(th,td) { padding: 10px 8px; }
-@media (max-width: 1150px) {
- .allocation-workspace { grid-template-columns: minmax(0, 1fr); }
-}
-@media (max-width: 760px) {
- .allocation-person-actions button { min-height: 44px; }
-}
+.allocation-workspace { display:block; margin-bottom:16px; }
+.allocation-workspace [hidden] { display:none!important; }
+.allocation-workspace :is(.allocation-roster,.allocation-participants) { min-width:0; }
+.team-list-toolbar { display:flex; align-items:end; justify-content:space-between; gap:12px; margin-bottom:12px; }
+.team-list-toolbar label { flex:1; max-width:420px; margin:0; }
+.team-list-toolbar .team-create-row { margin:0; }
+.allocation-roster .saved-team { margin:0; border:0; border-top:1px solid #e4e9ef; border-radius:0; background:white; }
+.allocation-roster .saved-team>summary { display:flex; align-items:center; gap:12px; padding:12px 8px; cursor:pointer; background:#fff; border-radius:0; list-style:none; }
+.allocation-roster .saved-team>summary::before { content:'▸'; color:#64748b; }
+.allocation-roster .saved-team[open]>summary::before { content:'▾'; }
+.allocation-leader-meta { display:flex; gap:10px; align-items:center; margin-left:auto; color:#64748b; font-size:12px; }
+.allocation-head-row { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:8px; border-bottom:1px solid #e9edf3; }
+.allocation-person-info { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; min-width:0; }
+.allocation-member-phone { color:#475569; font-variant-numeric:tabular-nums; }
+.allocation-member-meta { font-size:12px; color:#64748b; }
+.allocation-team-badge { font-size:12px; color:#64748b; }
+.allocation-person-actions { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.allocation-person-actions button { min-height:34px; white-space:nowrap; overflow-wrap:normal; padding:6px 10px; font-size:13px; }
+.allocation-leader-actions { padding:6px 12px 10px; border-bottom:1px solid #e9edf3; }
+.allocation-member-list { list-style:none; padding:0 12px 4px 30px; margin:0; }
+.allocation-member-card { display:grid; grid-template-columns:minmax(160px,1fr) minmax(130px,.7fr) auto; align-items:center; gap:8px 16px; padding:10px 8px; margin:0; border:0; border-bottom:1px solid #edf0f4; border-radius:0; background:#fff; }
+.allocation-member-card .allocation-person-info { display:grid; grid-template-columns:minmax(140px,1fr) minmax(120px,.7fr); }
+.allocation-unlinked { margin-top:12px; border-top:1px solid #e4e9ef; padding:10px 8px; }
+.allocation-unlinked h3 { margin:0 0 8px; }
+.allocation-head-heading { margin:0; padding:10px 8px; }
+.allocation-incharge { padding-top:10px; border-top:1px solid #e4e9ef; }
+.allocation-participants .toolbar { flex-wrap:wrap; }
+.allocation-participants table { min-width:46rem; }
+.allocation-participants :is(th,td) { padding:9px 8px; }
+@media(max-width:1000px){.allocation-member-card { grid-template-columns:minmax(0,1fr) auto; }.allocation-member-meta{grid-row:2}.allocation-member-card .allocation-person-actions{grid-column:2;grid-row:1 / span 2}.allocation-member-card .allocation-person-info { display:flex;flex-direction:column;align-items:flex-start;gap:3px; }}
+@media(max-width:600px){.team-list-toolbar{align-items:stretch;flex-direction:column}.team-list-toolbar label{max-width:none}.allocation-member-list{padding-left:8px}.allocation-leader-meta{flex-wrap:wrap;justify-content:end;gap:4px}.allocation-member-card{gap:8px}.allocation-person-actions button{min-height:40px}.allocation-member-card .allocation-member-meta{grid-column:1}.allocation-leader-actions{padding-inline:8px}}
 body:has(.owner-command-bar) main > header {
  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
  margin-bottom: 12px; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff;
@@ -1246,6 +1221,71 @@ body:has(.session-summary) :is(#headerLanguageSlot,#navigationLanguage) .cfl-lan
  body:has(.session-summary) :is(button,a,input,select,textarea) { transition: none; }
 }
 
+
+/* Compact workspace: one hierarchy, flat lists, secondary actions disclosed on demand. */
+:root{--sidebar-width:216px;--paw-space:12px;--paw-radius:10px}
+body:not(:has(.paw-glass-login)){background:#f5f7fa;font-size:14px;line-height:1.45}
+body:not(:has(.paw-glass-login)) main{--workspace-gutter:clamp(12px,1.8vw,24px)}
+body:not(:has(.paw-glass-login)) :is(.card,.stat){border-radius:var(--paw-radius);box-shadow:none;padding:14px;background:#fff;border-color:#dfe5ec}
+body:not(:has(.paw-glass-login)) h1{font-size:20px;line-height:1.3}
+body:not(:has(.paw-glass-login)) h2{font-size:16px;margin:0 0 12px}
+body:not(:has(.paw-glass-login)) h3{font-size:14px}
+body:not(:has(.paw-glass-login)) p{line-height:1.5;margin-block:8px}
+body:not(:has(.paw-glass-login)) :is(button,input,select){min-height:36px;border-radius:7px;padding:7px 11px;font-size:13px}
+body:not(:has(.paw-glass-login)) button{white-space:normal;overflow-wrap:normal}
+body:not(:has(.paw-glass-login)) label{margin-bottom:10px}
+body:not(:has(.paw-glass-login)) .notice{padding:10px 12px;margin-bottom:12px;line-height:1.5}
+body:not(:has(.paw-glass-login)) main>header{padding:12px 14px;margin-bottom:12px;border-color:#dfe5ec;border-radius:10px;box-shadow:none}
+body:not(:has(.paw-glass-login)) .stats{gap:10px;margin:12px 0}
+body:not(:has(.paw-glass-login)) .stat strong{font-size:26px;margin:6px 0}
+body:not(:has(.paw-glass-login)) .pill{padding:3px 8px;font-size:11px}
+body:not(:has(.paw-glass-login)) .toolbar{gap:8px;margin-block:8px}
+body:not(:has(.paw-glass-login)) aside{padding:14px 12px}
+aside .nav{gap:3px}
+aside .nav button:nth-child(n),body:has(.owner-command-bar) aside .nav button:nth-child(n){min-height:40px;padding:9px 10px;border-color:transparent;border-radius:7px;background:transparent}
+aside .nav button small{display:none}
+aside .nav button.active small{display:block;font-size:11px;margin-top:3px}
+aside .brand{border-radius:9px;padding:4px 8px}
+aside .brand::before{height:48px}
+.allocation-command-bar.owner-command-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:0}
+.allocation-batch-actions{display:block;width:auto;padding:0;border:0;background:none}
+.allocation-batch-actions button{min-height:36px;font-size:13px;white-space:nowrap}
+#teams{margin-bottom:12px}
+.owner-phase-switch{padding:3px;border-radius:8px;box-shadow:none}
+.allocation-access-strip{padding:0 0 10px;margin-bottom:12px;border:0;border-bottom:1px solid #dfe5ec;border-radius:0;background:transparent;gap:10px}
+.workspace-tabs{display:flex;gap:4px}
+body:has(.session-summary) #app .workspace-tabs [role=tab]{border:0;background:transparent!important;color:#64748b!important;box-shadow:none}
+body:has(.session-summary) #app .workspace-tabs [role=tab][aria-selected=true]{background:#174866!important;color:white!important;font-weight:700}
+.workspace-tabs span{font-size:11px;padding:1px 5px;border-radius:4px;background:#d6e1ee;margin-left:3px}
+.action-menu{position:relative;display:inline-block;max-width:100%}
+.action-menu>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:5px;padding:7px 10px;min-height:34px;border:1px solid #dfe5ec;border-radius:7px;background:white;color:#334155;white-space:nowrap;font-size:13px;font-weight:600}
+.action-menu>summary::after{content:'⌄';margin-left:4px;color:#64748b}
+.action-menu-items{position:absolute;right:0;top:calc(100% + 5px);min-width:190px;max-width:min(340px,calc(100vw - 32px));padding:6px;border:1px solid #dfe5ec;border-radius:9px;background:white;box-shadow:0 8px 24px #10273c1a;z-index:30}
+.action-menu-items>button,.action-menu-items>.staff-share-button{display:block;width:100%;text-align:left;white-space:normal!important;border:0!important;background:white!important;color:#334155!important;box-shadow:none!important;margin:0!important}
+.action-menu-items>button:hover{background:#f0f4f8!important}
+.action-menu-items>.allocation-remove,.action-menu-items>.danger{color:#a32424!important}
+.action-menu-items .card{padding:6px!important;border:0!important}
+.allocation-batch-actions .action-menu-items{left:0;right:auto}
+.action-menu summary:focus-visible,button:focus-visible{outline:3px solid #78a9d2;outline-offset:2px}
+.cfl-sync-compact.card{padding:0 12px;margin-bottom:12px}
+.cfl-sync-compact>details>summary{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;cursor:pointer;padding:10px 0;color:#334155;font-size:13px}
+.cfl-sync-compact>details>summary>span{font-size:12px;color:#64748b}
+.cfl-sync-compact .sync-body{padding:0 0 10px}
+#allocation-participant-panel>.data-actions{display:flex;align-items:center;gap:12px;justify-content:flex-end;margin:0 0 12px}
+#savedTeamBoard .allocation-member-card .pill{padding:2px 7px}
+#savedTeamBoard .allocation-person-actions{justify-content:flex-end}
+#savedTeamBoard.card{padding:12px;box-shadow:none;border:1px solid #dfe5ec}
+body:has(.session-summary) #app .team-list-toolbar .team-create-row>button{background:#174866!important;color:white!important;border-color:#174866;box-shadow:none}
+@media(min-width:901px){body:not(:has(.paw-glass-login)) aside[aria-label="PAW team"]{width:216px}body:not(:has(.paw-glass-login)) main{margin-left:216px}}
+#modal{border-radius:12px;padding:18px;box-shadow:0 12px 48px #12283d33}
+#modal .card{padding:12px!important;margin-block:10px!important}
+#modal input:not([type=checkbox]):not([type=radio]),#modal select{min-height:38px}
+#modal .tablewrap{max-width:100%}
+#modal table{min-width:780px}
+#modal table input{min-width:130px}
+#modal table select{min-width:110px}
+#modal :is(.action-menu-items,.action-menu-items table){min-width:0}
+@media(max-width:760px){body:not(:has(.paw-glass-login)) :is(button,input,select,.action-menu>summary){min-height:42px}.allocation-command-bar.owner-command-bar{flex-wrap:wrap;justify-content:start}.owner-phase-switch{flex:1 1 auto}.owner-phase-switch button{flex:1;min-width:0;font-size:12px!important;padding:7px!important}.workspace-tabs{flex:1}.allocation-access-strip .access-menu>summary{font-size:12px}#modal{padding:14px}#modal table{min-width:720px}}
 </style><aside aria-label="PAW team"><div class="app-navigation"><div class="brand"><strong>PAW</strong> team</div><button type="button" class="nav-toggle" id="navToggle" aria-controls="nav" aria-expanded="false">Menu</button></div><div id="navigationLanguage"></div><div class="mobile-owner-nav" id="mobileOwnerNav" role="navigation" aria-label="Owner shortcuts"></div><nav class="nav is-collapsed" id="nav" aria-label="Main navigation"></nav><div class="asidefoot">Coach For Life<div id="allocationSidebarOwner"></div><div id="sidebarSessionAction"></div></div></aside><div class="blessings-app-bar"><span class="blessings-app-brand">PAW Blessings</span><a href="/">Open PAW Team</a></div><main><header><div><div class="mobilebrand">PAW team</div><img class="page-cfl-logo" src="/coach-for-life-logo.png" alt="Coach For Life" width="512" height="140"><h1 id="title">કામનો સારાંશ</h1><div id="allocationHeaderBatch"></div></div><div class="header-actions"><div id="headerLanguageSlot"></div><button type="button" class="ghost global-refresh" id="globalRefresh" onclick="refreshApp()" title="Reload and show the latest changes">↻ Refresh</button><div class="identity" id="identity">જોડાઈ રહ્યું છે…</div></div></header><details class="card shortcut-guide" id="home-shortcut" hidden><summary id="home-shortcut-title"></summary><p id="home-shortcut-steps"></p><div class="shortcut-guide-controls"><button id="home-shortcut-add" type="button" hidden></button><button class="ghost" id="home-shortcut-close" type="button"></button></div></details><div id="controls"></div><div id="teams" class="teams"></div><div id="app"><div class="card">ડેટા લોડ થઈ રહ્યો છે…</div></div><footer>PAW Team Hub · બધા સમય Asia/Kolkata પ્રમાણે · ફક્ત સોંપાયેલું કામ જ દેખાશે</footer></main><dialog id="modal"></dialog><div id="toast" role="status"></div><script src="/charts.js"></script><script>const navToggle = document.getElementById('navToggle');
 if (navToggle?.addEventListener) {
   const setNavigation = open => {
@@ -1725,21 +1765,16 @@ function masterData(){
     masterCallingPanel()+'<div id="callingImportList"></div>':callingImportList(D.callingImports))+'</div>';
   if(team==='mission')loadMasterList();
 }
+let allocationPanel='team';
+function selectAllocationPanel(panel){if(!['team','participants'].includes(panel))return;allocationPanel=panel;contacts()}
+function allocationTabKey(event){const keys=['ArrowLeft','ArrowRight','Home','End'];if(!keys.includes(event.key))return;event.preventDefault();selectAllocationPanel(event.key==='Home'?'team':event.key==='End'?'participants':allocationPanel==='team'?'participants':'team');document.querySelector('.workspace-tabs [aria-selected="true"]')?.focus()}
 function contacts(){
-  if(D.me.role==='member'){callingDesk();return}
-  if(!owner()||previewRole){
-   $('app').innerHTML=teamCreationButton()+callingDataLockPanel()+callingDataActions(false)+savedTeamBoard()+allocationLedgerPanel()+allocationParticipantsPanel();
-   return;
-  }
-  const tabs=accessTeams().map(phase=>'<button type="button" class="'+(phase===team?'active':'')+
-   '" aria-pressed="'+(phase===team)+'" onclick="switchTeam(\''+phase+'\')">'+tn(phase)+(D.teamLocks?.[phase]?' 🔒':'')+'</button>').join('');
-  $('teams').innerHTML='<div class="owner-command-bar allocation-command-bar">'+
-   '<div class="allocation-batch-actions" role="group" aria-label="'+at('બૅચ અને લૉગિન','बैच और लॉगिन','Batch and login actions')+'">'+
-   batchToolbar('actions')+'</div>'+
-   '<div class="owner-phase-switch" role="group" aria-label="Calling team">'+tabs+'</div></div>';
-  $('app').innerHTML=cflSyncPanel()+'<div class="allocation-access-strip">'+callingDataLockPanel()+callingDataActions(false)+'</div>'+
-   '<div class="allocation-workspace"><div class="allocation-roster">'+teamCreationButton()+savedTeamBoard()+'</div>'+
-   allocationParticipantsPanel()+'</div>'+allocationLedgerPanel();
+ if(D.me.role==='member'){callingDesk();return}
+ if(!owner()||previewRole){$('app').innerHTML=teamCreationButton()+callingDataLockPanel()+callingDataActions(false)+savedTeamBoard()+allocationLedgerPanel()+allocationParticipantsPanel();return}
+ const tabs=accessTeams().map(phase=>'<button type="button" class="'+(phase===team?'active':'')+'" aria-pressed="'+(phase===team)+'" onclick="switchTeam(\''+phase+'\')">'+tn(phase)+(D.teamLocks?.[phase]?' 🔒':'')+'</button>').join('');
+ $('teams').innerHTML='<div class="owner-command-bar allocation-command-bar"><div class="allocation-batch-actions" role="group" aria-label="Batch and login actions"><details class="action-menu"><summary>⚙ '+at('બૅચ વિકલ્પો','बैच विकल्प','Batch options')+'</summary><div class="action-menu-items">'+batchToolbar('actions')+'</div></details></div><div class="owner-phase-switch" role="group" aria-label="Calling team">'+tabs+'</div></div>';
+ const count=D.users.filter(u=>u.active&&u.role==='member'&&u.team===team).length;
+ $('app').innerHTML=cflSyncPanel()+'<div class="allocation-access-strip"><div class="workspace-tabs" role="tablist" aria-label="Allocation workspace"><button role="tab" onkeydown="allocationTabKey(event)" tabindex="'+(allocationPanel==='team'?0:-1)+'" aria-selected="'+(allocationPanel==='team')+'" aria-controls="allocation-team-panel" onclick="selectAllocationPanel(\'team\')">'+at('ટીમ','टीम','Team')+' <span>'+count+'</span></button><button role="tab" onkeydown="allocationTabKey(event)" tabindex="'+(allocationPanel==='participants'?0:-1)+'" aria-selected="'+(allocationPanel==='participants')+'" aria-controls="allocation-participant-panel" onclick="selectAllocationPanel(\'participants\')">'+at('Participants','Participants','Participants')+'</button></div><details class="action-menu access-menu"><summary>'+at('ટીમ ઍક્સેસ','टीम का एक्सेस','Team access')+' · '+(D.teamLocks?.[team]?'🔒 Locked':'Open')+'</summary><div class="action-menu-items">'+callingDataLockPanel()+'</div></details></div><div class="allocation-workspace"><section id="allocation-team-panel" role="tabpanel" aria-label="Team" '+(allocationPanel==='team'?'':'hidden')+'><div class="allocation-roster"><div class="team-list-toolbar"><label>'+at('ટીમ શોધો','टीम खोजें','Find team')+'<input aria-label="Search team by name" placeholder="'+at('Leader કે Memberનું નામ','Leader या Member का नाम','Leader or member name')+'" value="'+esc(teamRosterQuery)+'" oninput="teamRosterQuery=this.value;refreshSavedTeams()"></label>'+teamCreationButton()+'</div>'+savedTeamBoard()+'</div></section><section id="allocation-participant-panel" role="tabpanel" aria-label="Participants" '+(allocationPanel==='participants'?'':'hidden')+'>'+callingDataActions(false)+allocationParticipantsPanel()+allocationLedgerPanel()+'</section></div>';
 }
 function renderAllocationHeader(){
  const batch=$('allocationHeaderBatch'), profile=$('allocationSidebarOwner');
