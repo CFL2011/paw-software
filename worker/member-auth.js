@@ -189,21 +189,60 @@ export async function sealBatchRolePassword(env,batchId,role,password){
   value:btoa(String.fromCharCode(...new Uint8Array(encrypted)))
  };
 }
-async function readBatchRolePasswordForShare(env,root,batchId,memberId,email){
+async function shareTarget(env,root,batchId,{memberId,email,role}){
  const batch=batchId==='main'?root:root.batches?.[batchId];
  const member=!batch?.archivedAt&&batch?.users.find(person=>person.active&&person.id===memberId);
  if(!member||!['member','leader','head'].includes(member.role))authFail('Select an active ICL staff login.',404);
+ if(role!==undefined&&role!==member.role)authFail('The role changed. Open Share again.',409);
  const account=await accountForMember(env,batchId,member.id);
  if(!account?.email||account.disabled||account.email!==email)authFail('Open Share again after saving the current login email.',409);
- const sealed=batch.roleLoginPasswords?.[member.role]?.share;
- if(!sealed||!env.PAW_ROLE_SHARE_KEY)return {password:null};
- const key=await roleShareKey(env);
- const iv=Uint8Array.from(atob(sealed.iv),char=>char.charCodeAt(0));
- const encrypted=Uint8Array.from(atob(sealed.value),char=>char.charCodeAt(0));
- const plain=await crypto.subtle.decrypt(roleShareParameters(batchId,member.role,iv),key,encrypted);
- return {password:new TextDecoder().decode(plain)};
+ return {batch,role:member.role,credential:batch.roleLoginPasswords?.[member.role]};
 }
-export async function memberAccountsOwner(req,env,root,batchId,ownerAuthorized){try{if(!ownerAuthorized)authFail('Owner only',403);if(req.method==='GET'){const rows=(await env.DB.prepare('SELECT a.id,a.username,a.email,a.batch_id,a.member_id,a.must_change,a.disabled,a.created_at,a.updated_at FROM member_accounts a WHERE a.batch_id=? UNION SELECT a.id,a.username,a.email,m.batch_id,m.member_id,a.must_change,a.disabled,a.created_at,a.updated_at FROM staff_account_memberships m JOIN member_accounts a ON a.id=m.account_id WHERE m.batch_id=?').bind(batchId,batchId).all()).results;const batch=batchId==='main'?root:root.batches?.[batchId];const rolePasswordsConfigured=Object.fromEntries(['member','leader','head'].map(role=>[role,!!batch?.roleLoginPasswords?.[role]?.hash]));return authJson({accounts:rows,rolePasswordsConfigured})}if(req.method!=='POST')authFail('Method not allowed',405);const b=await req.json();if(b.action==='share-password')return authJson(await readBatchRolePasswordForShare(env,root,batchId,b.memberId,b.email));if(b.action==='disable'){const account=await env.DB.prepare('SELECT a.id FROM member_accounts a WHERE a.id=? AND (a.batch_id=? OR EXISTS(SELECT 1 FROM staff_account_memberships m WHERE m.account_id=a.id AND m.batch_id=?))').bind(b.id,batchId,batchId).first();if(!account)authFail('Account not found',404);await env.DB.batch([env.DB.prepare('UPDATE member_accounts SET disabled=1,version=version+1 WHERE id=?').bind(account.id),env.DB.prepare('DELETE FROM member_sessions WHERE account_id=?').bind(account.id)]);return authJson({ok:true})}if(b.action==='email'){const account=await accountForMember(env,batchId,b.memberId);if(!account)authFail('Account not found',404);const email=String(b.email||'').trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))authFail('Enter a valid email.');const duplicate=await env.DB.prepare('SELECT id FROM member_accounts WHERE email=? AND id<>?').bind(email,account.id).first();if(duplicate)authFail('This email is already linked to another account.',409);await env.DB.prepare('UPDATE member_accounts SET email=?,updated_at=? WHERE id=?').bind(email,new Date().toISOString(),account.id).run();return authJson({ok:true,email})}if(!['create','reset','save'].includes(b.action))authFail('Unknown action');if(!String(b.email||'').trim())authFail('Email is required for the shared team login.');const targetBatch=batchId==='main'?root:root.batches?.[batchId];
+async function readBatchRolePasswordForShare(env,root,batchId,body){
+ const {role,credential}=await shareTarget(env,root,batchId,body);
+ const sealed=credential?.share;
+ const unavailable={password:null,configured:!!credential?.hash,canStore:!!env.PAW_ROLE_SHARE_KEY};
+ if(!sealed||!env.PAW_ROLE_SHARE_KEY)return unavailable;
+ try{
+  const key=await roleShareKey(env);
+  const iv=Uint8Array.from(atob(sealed.iv),char=>char.charCodeAt(0));
+  const encrypted=Uint8Array.from(atob(sealed.value),char=>char.charCodeAt(0));
+  const plain=await crypto.subtle.decrypt(roleShareParameters(batchId,role,iv),key,encrypted);
+  return {password:new TextDecoder().decode(plain)};
+ }catch{
+  // A restored database may not have its old encryption key. Verify the
+  // Owner's current password for this role before replacing the sealed copy.
+  return unavailable;
+ }
+}
+async function enableRoleSharing(env,batchId,body){
+ if(env.SHARED_LOGIN_PUBLIC!=='true'||!env.PAW_ROLE_SHARE_KEY)authFail('Password sharing is unavailable.',503);
+ const {row,root}=await readRoot(env);
+ const {batch,role,credential}=await shareTarget(env,root,batchId,body);
+ const {password,mode}=body;
+ if(body.role!==role||mode!==(credential?.hash?'verify':'set'))authFail('Login settings changed. Open Share again.',409);
+ if(typeof password!=='string'||password.length<12||password.length>128)authFail('Use 12–128 characters.');
+ if(mode==='verify'){
+  if(!equal(await hashPassword(password,credential.salt),credential.hash))authFail('The current role password does not match.');
+ }else{
+  // Never turn a legacy setup code into a shared login on a read or copy.
+  if(body.confirmRoleChange!==true)authFail('Confirm the password for everyone in this role.');
+  for(const other of Object.values(batch.roleLoginPasswords||{})){
+   if(other?.hash&&equal(await hashPassword(password,other.salt),other.hash))authFail('Use a different password for each ICL role.');
+  }
+ }
+ const saved=credential?.hash?credential:await createBatchPassword(password);
+ saved.share=await sealBatchRolePassword(env,batchId,role,password);
+ const roles={...batch.roleLoginPasswords,[role]:saved};
+ const path=batchId==='main'?'$.roleLoginPasswords':'$.batches."'+batchId+'".roleLoginPasswords';
+ const result=await env.DB.prepare("UPDATE app_state SET value=json_set(value,?,json(?)),revision=revision+1 WHERE id='main' AND revision=?")
+  .bind(path,JSON.stringify(roles),row.revision).run();
+ if(!result.meta.changes)authFail('The team changed. Open Share again.',409);
+ return {ok:true};
+}
+export async function memberAccountsOwner(req,env,root,batchId,ownerAuthorized){try{if(!ownerAuthorized)authFail('Owner only',403);if(req.method==='GET'){const rows=(await env.DB.prepare('SELECT a.id,a.username,a.email,a.batch_id,a.member_id,a.must_change,a.disabled,a.created_at,a.updated_at FROM member_accounts a WHERE a.batch_id=? UNION SELECT a.id,a.username,a.email,m.batch_id,m.member_id,a.must_change,a.disabled,a.created_at,a.updated_at FROM staff_account_memberships m JOIN member_accounts a ON a.id=m.account_id WHERE m.batch_id=?').bind(batchId,batchId).all()).results;const batch=batchId==='main'?root:root.batches?.[batchId];const rolePasswordsConfigured=Object.fromEntries(['member','leader','head'].map(role=>[role,!!batch?.roleLoginPasswords?.[role]?.hash]));return authJson({accounts:rows,rolePasswordsConfigured})}if(req.method!=='POST')authFail('Method not allowed',405);const b=await req.json();if(b.action==='share-password')return authJson(await readBatchRolePasswordForShare(env,root,batchId,b));
+if(b.action==='enable-role-sharing')return authJson(await enableRoleSharing(env,batchId,b));
+if(b.action==='disable'){const account=await env.DB.prepare('SELECT a.id FROM member_accounts a WHERE a.id=? AND (a.batch_id=? OR EXISTS(SELECT 1 FROM staff_account_memberships m WHERE m.account_id=a.id AND m.batch_id=?))').bind(b.id,batchId,batchId).first();if(!account)authFail('Account not found',404);await env.DB.batch([env.DB.prepare('UPDATE member_accounts SET disabled=1,version=version+1 WHERE id=?').bind(account.id),env.DB.prepare('DELETE FROM member_sessions WHERE account_id=?').bind(account.id)]);return authJson({ok:true})}if(b.action==='email'){const account=await accountForMember(env,batchId,b.memberId);if(!account)authFail('Account not found',404);const email=String(b.email||'').trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))authFail('Enter a valid email.');const duplicate=await env.DB.prepare('SELECT id FROM member_accounts WHERE email=? AND id<>?').bind(email,account.id).first();if(duplicate)authFail('This email is already linked to another account.',409);await env.DB.prepare('UPDATE member_accounts SET email=?,updated_at=? WHERE id=?').bind(email,new Date().toISOString(),account.id).run();return authJson({ok:true,email})}if(!['create','reset','save'].includes(b.action))authFail('Unknown action');if(!String(b.email||'').trim())authFail('Email is required for the shared team login.');const targetBatch=batchId==='main'?root:root.batches?.[batchId];
 const targetMember=targetBatch?.users.find(person=>person.id===b.memberId);
 const saving=b.action==='save';
 const chosen=String(b.ownerPassword||'');

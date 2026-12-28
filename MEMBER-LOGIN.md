@@ -16,3 +16,24 @@ Tests cover actual login, password change, secure session properties, reset/disa
 One identity may be linked to the same named person’s approved memberships in multiple batches/phases. Passwords are shared across those memberships, never across different people. The open phase and latest eligible batch determine the scope; roles are read from server roster records, never from the login form. Active call sessions retain their current member until completion. Disabled people are ineligible. Owner links are explicit and mismatched names on an existing email are rejected.
 
 Team & roles includes an Owner-only bulk CSV email preview. Unmatched, ambiguous, duplicate-person and invalid email rows must be corrected before confirmation. Results include one-time passwords only for new identities; existing credentials are retained. Credential exports are generated in the Owner browser, not stored on the server or emailed automatically.
+
+## Hostinger batch role logins and sharing
+
+Hosted batches created with three role passwords use those login credentials
+for the selected batch and role, including staff added later. Each password
+must be different and contain 12–128 characters. Individual accounts still
+need a saved login email and access to an enabled batch and team.
+
+The hosted server uses PAW_ROLE_SHARE_KEY when configured (32 random bytes
+encoded as Base64). Otherwise it creates a private .paw-role-share-key file
+in PAW_DATA_DIR once. Preserve this key separately and securely during
+migration. Never include the key in a release ZIP or expose it to browsers.
+Normal login checks use the password hash. Only the Owner share request for
+an active, matching staff account can open the encrypted copy.
+
+For older batches the Owner can always copy the link, role and email without
+a password. If the role already has a login password, verify it once in Share
+to include it. If there was only a setup code, setting a login password for
+the whole role requires explicit confirmation. Sharing by itself never turns
+a setup code into a password. WhatsApp opens a chat with the saved phone
+number. The Owner pastes the copied message and chooses whether to send it.

@@ -1,4 +1,5 @@
 import {createLocalFiles} from './local-files.mjs';
+import {loadRoleShareKey} from './role-share-key.mjs';
 import {initializeBatchMemberAccess} from '../worker/member-auth.js';
 import {createSqliteD1} from './sqlite-d1.mjs';
 import {createRequestGate,configureCallingHttp} from './request-gate.mjs';
@@ -92,6 +93,8 @@ const origin = process.env.PAW_PUBLIC_ORIGIN;
 if(!origin || new URL(origin).protocol!=='https:' || new URL(origin).origin!==origin) throw Error('PAW_PUBLIC_ORIGIN must be the exact HTTPS origin.');
 const configuredSync=()=>syncCflRegistrations(env).then(r=>console.log('CFL sync:',JSON.stringify(r.result)));
 if(process.argv.includes('--sync-once')) {await configuredSync();db.close();process.exit(0)}
+env.PAW_ROLE_SHARE_KEY = loadRoleShareKey(directory, process.env.PAW_ROLE_SHARE_KEY);
+if (!env.PAW_ROLE_SHARE_KEY) console.warn('Password sharing unavailable. Check PAW_ROLE_SHARE_KEY or private data storage.');
 if (process.env.PAW_OWNER_PASSWORD) await applyOwnerEnvironment(db,ownerEmail,process.env.PAW_OWNER_PASSWORD);
 const requestGate=createRequestGate();
 const server = createServer(async (incoming, outgoing) => {
