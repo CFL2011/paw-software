@@ -4,12 +4,17 @@
 Owner: all administration; Calling Data contains per-phase locks. Head: scoped Overview, team flow, and read-only calling desk. Leader: own members and work only. Members: only their assigned sheet. The same ID/password account mechanism supports Head, Leader and Member roles; Owner keeps native Sites authentication. Workshop files/content/schedules are Owner-only. Participant links open only that participant’s assignments.
 
 ## Four assignments
-Add original questions in Workshop (gu/hi/en), configure four session end times and each assignment’s start/end in IST. A1 is four-option profile input; A2–4 accept typed answers or up to eight notebook photos (JPG/PNG/WebP or typed-answer PDF, 8 MB each). No separate completion Google Form. Complete questions/options are required before publishing. By default A1 has no session gate, A2 after Session 1, A3 after Session 2, A4 after Session 3; Owner can change all gates. End date defaults to four days after the last configured session and can be changed to three or another chosen date. Nothing is published until the Owner sets it.
 
-Assignment dates/session gates are enforced server-side. Each successful submission transaction updates the same During contact’s four Done flags and stores answers/file IDs separately. Reassigning a contact/member does not break completion tracking. During staff can review their scoped submissions. Profile scoring rules have not been supplied, so no personality scores are invented.
+In Assignment Management, share the permanent link for the relevant batch and assignment. Anyone can complete Assignments 1–4 without a workshop registration. Participants enter a name and a mobile number or email. Assignment 1 calculates a personality profile. Assignments 2–4 accept typed answers or notebook photos for owner review.
+
+Permanent links for non-archived batches are always open, including when personal links have no schedule or an expired schedule. Edits to complete questions appear on the public link. The owner can review submissions and photos marked **Public link** in Assignment Management. The public form does not add people to the calling pool or change registration counts.
+
+Use the same browser, name and phone number to return to submitted work or pending photos. For email-only entry, use the same name and email again. A private random browser key keeps publicly entered details separate from existing workshop participants. Another device or cleared browser storage starts a separate record. Anyone sharing the same browser profile and the same details can resume that record, so participants should use their own browser profile.
+
+Use personal links for work that should update an assigned During participant’s Done flags. Personal links work without a confirmed registration. When the owner sets a schedule, the server enforces that schedule on personal links. Reassigning a participant keeps this history.
 
 ## Private files
-R2 binding FILES stores Owner workshop materials separately from participant photos. Every download is authorized; materials require Owner identity, photos require the personal participant link or scoped staff access. No public R2 URLs. No uploaded PPT or real assignment content was supplied in this conversation.
+R2 binding FILES stores Owner workshop materials separately from participant photos. Every download is authorized; materials require Owner identity, photos require the corresponding participant session or authorized staff access. No public R2 URLs. No uploaded PPT or real assignment content was supplied in this conversation.
 
 ## Import, connection and network
 Calling Data has India and International upload/allocation choices for each phase. Mission imports use normalized, staged master tables; During imports use registered contacts with first/repeater metadata. Country/group matching remains mandatory; India uploads reject explicitly non-India countries. Direct CFL dashboard sync is pending and is labelled as such under Data & connections.

@@ -9,14 +9,11 @@ const updateParticipantRegistration=email=>{
   db.prepare('UPDATE app_state SET value=?,revision=revision+1 WHERE id=?').run(JSON.stringify(state),'main');
 };
 updateParticipantRegistration('');
-assert.equal((await call('/api/participant-link',{uid:'member',body:{contactId:'p'}})).status,403);
-updateParticipantRegistration('participant@example.com');
-r=await call('/api/participant-link',{uid:'member',body:{contactId:'p'}});assert.equal(r.status,200);const token=new URL(r.data.url).hash.slice(5);assert.equal(token.length,43);
-updateParticipantRegistration('');
-assert.equal((await call('/api/participant-state',{token})).status,403);
-assert.equal((await call('/api/participant-submit',{token,body:{assignment:1}})).status,403);
-assert.equal((await call('/api/participant-upload?assignment=2&action=start',{token,body:{}})).status,403);
-updateParticipantRegistration('participant@example.com');
+// A personal link needs an authorized staff member, but not workshop registration.
+r=await call('/api/participant-link',{uid:'member',body:{contactId:'p'}});
+assert.equal(r.status,200);
+const token=new URL(r.data.url).hash.slice(5);
+assert.equal(token.length,43);
 assert.equal((await call('/api/participant-state')).status,401);r=await call('/api/participant-state',{token});assert.equal(r.status,200);assert.equal(r.data.participant.name,'Participant');assert(!JSON.stringify(r.data).includes('Other Participant'));assert.equal(r.data.assignments.length,4);
 assert.equal((await call('/api/participant-submit',{token,body:{assignment:1,language:'en',answers:{}}})).status,400);assert.equal((await call('/api/participant-submit',{token,body:{assignment:1,language:'en',answers:{q1:2}}})).status,200);r=await call('/api/state',{uid:'member'});assert.equal(r.data.contacts[0].assignments[0],true);assert.equal((await call('/api/state',{uid:'other'})).data.contacts[0].assignments[0],false);assert.equal((await call('/api/participant-submit',{token,body:{assignment:1,language:'en',answers:{q1:1}}})).status,200);assert.equal(db.prepare('SELECT COUNT(*) n FROM assignment_submissions').get().n,1);
 assert.equal((await call('/api/participant-submit',{token,body:{assignment:2,language:'en',answers:{q1:'My written answer'}}})).status,200);const invalid=new FormData();invalid.append('assignment','3');invalid.append('file',new File(['<html>'], 'bad.png',{type:'image/png'}));assert.equal((await call('/api/participant-upload',{token,form:invalid})).status,400);const upload=new FormData();upload.append('assignment','3');upload.append('file',new File([new Uint8Array([137,80,78,71,13,10,26,10,1,2,3])],'notebook.png',{type:'image/png'}));r=await call('/api/participant-upload',{token,form:upload});assert.equal(r.status,200,JSON.stringify(r.data));const photo=r.data.id;const photoPayload={assignment:3,language:'en',answers:{},files:[photo]};
@@ -168,45 +165,126 @@ assert.deepEqual({...storedNotebook},{contact_id:'q',assignment:3,size:notebook.
 assert.equal((await call('/api/participant-submit',{token:qtoken,body:{assignment:3,language:'hi',files:[grant.id]}})).status,409);
 console.log('Passed: 9 MB notebook multipart upload, 500 MB boundary, participant scoping and photo review requirement.');
 
-assert.equal((await set(4)).status,200);
-const credentials={batch:'main',assignment:4,name:'  OTHER   participant ',phone:'+91 (70000) 00001',email:'OTHER@example.com'};
-const verify=fields=>call('/api/participant-verify',{body:{...credentials,...fields}});
-assert.equal((await verify({email:'wrong@example.com'})).status,200);
-assert.equal((await verify({email:''})).status,200);
-assert.equal((await verify({phone:'',email:''})).status,400);
-assert.equal((await verify({name:'Someone Else'})).status,403);
-assert.equal((await verify({phone:'7000000000'})).status,200);
-assert.equal((await verify({phone:''})).status,200);
-assert.equal((await verify({phone:'7000000000',email:'wrong@example.com'})).status,403);
-updateParticipantRegistration('');
-assert.equal((await verify({name:'Participant',phone:'7000000000',email:''})).status,403);
+// Public links are independent of the personal-link schedule and workshop roster.
 updateParticipantRegistration('participant@example.com');
-assert.equal((await verify({batch:'wrong-batch'})).status,403);
-const shared=await verify();
-assert.equal(shared.status,200);
-assert.match(shared.data.token,/^[\w-]{43}$/);
-const session=shared.data.token;
-const sharedState=await call('/api/participant-state',{token:session});
-assert.equal(sharedState.data.participant.name,'Other Participant');
-assert.deepEqual(sharedState.data.assignments.map(a=>a.id),[4]);
-assert(!JSON.stringify(sharedState.data).includes('other@example.com'));
-assert.equal((await call('/api/participant-submit',{token:session,body:{assignment:2,language:'en',answers:{q1:'Wrong assignment'}}})).status,403);
-assert.equal((await call('/api/participant-upload?assignment=3&action=start',{token:session,body:{}})).status,403);
-assert.equal((await call('/api/participant-file?id='+grant.id,{token:session})).status,404);
-assert.equal((await call('/api/state',{uid:'other'})).data.contacts[0].assignments[3],false);
-const originalSubmission=db.prepare('SELECT revision FROM assignment_submissions WHERE contact_id=? AND assignment=4').get('p').revision;
-const receipt=await call('/api/participant-submit',{token:session,body:{assignment:4,language:'en',answers:{q1:'Submitted through the shared link'}}});
-assert.equal(receipt.status,200,JSON.stringify(receipt.data));
-assert.equal((await call('/api/state',{uid:'other'})).data.contacts[0].assignments[3],true);
-assert.equal(db.prepare('SELECT revision FROM assignment_submissions WHERE contact_id=? AND assignment=4').get('p').revision,originalSubmission);
-assert.equal((await call('/api/participant-state',{token:session})).data.assignments[0].done,true);
-const again=await verify();
-assert.equal(again.status,200);
-assert.equal(again.data.draftKey,shared.data.draftKey);
-assert.notEqual(again.data.token,session);
-db.prepare('UPDATE assignment_entry_sessions SET expires_at=1').run();
-assert.equal((await call('/api/participant-state',{token:session})).status,401);
-assert.equal((await verify()).status,200);
+assert.equal((await set(1,{published:false})).status,200);
+db.prepare('DELETE FROM assignment_settings WHERE batch_id=? AND assignment=2').run('main');
+assert.equal((await set(3,{opensAt:Date.now()+60000})).status,200);
+// Assignment 4 was already closed in the personal-link test above.
+const scheduled=(await call('/api/participant-state',{token:qtoken})).data.assignments;
+for(const id of [1,3,4])assert.equal(scheduled[id-1].window.open,false);
+assert.equal((await call('/api/participant-submit',{token:qtoken,body:{assignment:4,language:'en',answers:{q1:'Late'}}})).status,403);
+
+const ownerGuests=async()=>{
+ const result=await call('/api/workshop-admin',{uid:'owner'});
+ assert.equal(result.status,200);
+ assert(Array.isArray(result.data.publicParticipants));
+ return result.data.publicParticipants;
+};
+const verify=fields=>call('/api/participant-verify',{body:{batch:'main',...fields}});
+const publicEntry=async(fields)=>{
+ const result=await verify(fields);
+ assert.equal(result.status,200,JSON.stringify(result.data));
+ const {token,draftKey}=result.data;
+ assert.match(token,/^[\w-]{43}$/);
+ assert.ok(draftKey);
+ const response=await call('/api/participant-state',{token});
+ assert.equal(response.status,200);
+ assert.deepEqual(response.data.assignments.map(a=>a.id),[fields.assignment]);
+ const assignment=response.data.assignments[0];
+ assert.equal(assignment.window.open,true);
+ assert(assignment.content.en.questions.length>0);
+ return {token,draftKey,assignment};
+};
+const guest={name:'New Visitor',phone:'7000000077',email:'visitor@example.test',resumeKey:crypto.randomUUID()};
+const written={assignment:4,language:'en',answers:{q1:'My private answer'}};
+assert.equal((await verify({assignment:4,name:'Missing contact'})).status,400);
+assert.equal((await verify({...guest,assignment:5})).status,400);
+assert([400,403,404].includes((await verify({...guest,assignment:4,batch:'wrong-batch'})).status));
+const anotherBatch=initial('owner','owner@test.in');
+const savedRoot=JSON.parse(db.prepare('SELECT value FROM app_state WHERE id=?').get('main').value);
+savedRoot.batches={...savedRoot.batches,second:anotherBatch,archived:{...anotherBatch,archivedAt:Date.now()}};
+db.prepare('UPDATE app_state SET value=?,revision=revision+1 WHERE id=?').run(JSON.stringify(savedRoot),'main');
+assert([400,403,404].includes((await verify({...guest,assignment:4,batch:'archived'})).status));
+
+// Even an exact registration match cannot grant access to existing personal answers.
+const registeredDetails={assignment:4,name:'Participant',phone:'7000000000',email:'participant@example.com'};
+const sameDetails=await publicEntry(registeredDetails);
+assert.equal(sameDetails.assignment.submission,null);
+assert.equal(sameDetails.assignment.done,false);
+assert.equal((await call('/api/participant-submit',{token:sameDetails.token,body:written})).status,200);
+const noKeyAgain=await publicEntry(registeredDetails);
+assert.equal(noKeyAgain.assignment.submission,null);
+assert.notEqual(noKeyAgain.draftKey,sameDetails.draftKey);
+const privateRecord=(await call('/api/submissions?contact=p',{uid:'owner'})).data;
+assert.deepEqual(privateRecord.submissions,revisedRecord.submissions);
+assert.deepEqual(privateRecord.history,revisedRecord.history);
+const personalMatch=(await ownerGuests()).find(person=>person.name==='Participant');
+assert(personalMatch?.publicEntry);
+assert.notEqual(personalMatch.id,'p');
+
+const publicSessions={};
+for(const assignment of [1,2,3,4]){
+ publicSessions[assignment]=await publicEntry({...guest,assignment});
+ assert.equal(publicSessions[assignment].assignment.done,false);
+}
+assert.equal((await ownerGuests()).length,1,'Opening a public assignment should not add a submission');
+assert.equal(new Set(Object.values(publicSessions).map(s=>s.draftKey)).size,4);
+const shared=publicSessions[4];
+const submitPublic=(session,body)=>call('/api/participant-submit',{token:session.token,body});
+assert.equal((await submitPublic(shared,{...written,assignment:2})).status,403);
+assert.equal((await call('/api/participant-upload?assignment=3&action=start',{token:shared.token,body:{}})).status,403);
+assert.equal((await call('/api/participant-file?id='+grant.id,{token:shared.token})).status,404);
+assert.equal((await submitPublic(shared,written)).status,200);
+const normalized={...guest,assignment:4,name:'  NEW   visitor ',phone:'+91 (70000) 00077',email:''};
+const resumed=await publicEntry(normalized);
+assert.notEqual(resumed.token,shared.token);
+assert.equal(resumed.draftKey,shared.draftKey);
+assert.equal(resumed.assignment.submission.answers.q1,written.answers.q1);
+const separate=await publicEntry({...guest,assignment:4,resumeKey:crypto.randomUUID()});
+for(const visitor of [separate,
+ await publicEntry({...guest,assignment:4,resumeKey:undefined}),
+ await publicEntry({...guest,assignment:4,name:'Different Person'}),
+ await publicEntry({...guest,assignment:4,batch:'second'})]){
+ assert.equal(visitor.assignment.done,false);
+ assert.equal(visitor.assignment.submission,null);
+ assert.notEqual(visitor.draftKey,shared.draftKey);
+}
+assert.equal((await submitPublic(separate,{...written,answers:{q1:'Another device'}})).status,200);
+assert.equal((await call('/api/participant-state',{token:resumed.token})).data.assignments[0].submission.answers.q1,written.answers.q1);
+const byEmail={assignment:2,name:'Email Visitor',email:'Email-Only@example.test',resumeKey:crypto.randomUUID()};
+const emailSession=await publicEntry(byEmail);
+assert.equal((await submitPublic(emailSession,{...written,assignment:2})).status,200);
+assert.equal((await publicEntry({...byEmail,email:byEmail.email.toLowerCase()})).assignment.submission.answers.q1,written.answers.q1);
+assert.equal((await submitPublic(publicSessions[2],{...written,assignment:2})).status,200);
+
+// Photo-only public entries appear in the owner's queue before final submission.
+const photoGuest={assignment:3,name:'Notebook Visitor',phone:'7000000088',resumeKey:crypto.randomUUID()};
+const photoSession=await publicEntry(photoGuest);
+const photoFile=await call('/api/participant-upload',{token:photoSession.token,form:upload});
+assert.equal(photoFile.status,200);
+const publicPhoto={...photoPayload,files:[photoFile.data.id]};
+assert.equal((await submitPublic(photoSession,publicPhoto)).status,409);
+assert.equal((await submitPublic(photoSession,{...publicPhoto,requestReview:true})).data.reviewPending,true);
+const pending=(await ownerGuests()).find(p=>p.name===photoGuest.name);
+assert(pending?.publicEntry);
+assert.equal(pending.assignmentPhotoReviews[3].status,'pending');
+assert.equal(pending.assignments[2],false);
+const guestRecord='/api/submissions?contact='+encodeURIComponent(pending.id);
+const guestFile='/api/submission-file?id='+photoFile.data.id;
+assert([403,404].includes((await call(guestRecord,{uid:'head'})).status));
+assert([403,404].includes((await call(guestFile,{uid:'member'})).status));
+assert.equal((await call(guestFile,{uid:'owner'})).status,200);
+assert.equal((await call('/api/participant-file?id='+photoFile.data.id,{token:publicSessions[3].token})).status,404);
+assert.equal((await submitPublic(publicSessions[3],publicPhoto)).status,400);
+const pendingReview=(await call(guestRecord,{uid:'owner'})).data.photoReviews[0];
+const approve={...reviewPayload,contactId:pending.id,fileIds:publicPhoto.files,version:pendingReview.version,checked:['q1']};
+assert.equal((await call('/api/assignment-photo-review',{uid:'owner',body:approve})).status,200);
+const approved=await publicEntry(photoGuest);
+assert.equal(approved.assignment.photoReview.status,'approved');
+assert.equal((await submitPublic(approved,publicPhoto)).status,200);
+assert.equal((await call(guestRecord,{uid:'owner'})).data.submissions[0].files[0].id,photoFile.data.id);
+assert.equal((await submitPublic(publicSessions[3],{...written,assignment:3})).status,200);
 
 const profileBank=assignmentTemplates({})[0].content;
 for(const language of ['en','gu','hi','mr']){
@@ -218,12 +296,25 @@ for(const language of ['en','gu','hi','mr']){
   perfect:{strength:0,weakness:0,total:0},peaceful:{strength:0,weakness:20,total:20}
  });
 }
-const profileCredentials={...credentials,assignment:1};
-const mrProfile=await call('/api/participant-verify',{body:profileCredentials});
-assert.equal(mrProfile.status,200);
+const mrProfile=publicSessions[1];
 const marathi=profileBank.mr.questions;
 const marathiAnswers=Object.fromEntries(marathi.map(q=>[q.id,q.options.findIndex(o=>o.category==='powerful')]));
-assert.equal((await call('/api/participant-submit',{token:mrProfile.data.token,body:{assignment:1,language:'mr',answers:marathiAnswers}})).status,200);
-const scored=await call('/api/participant-state',{token:mrProfile.data.token});
+assert.equal((await call('/api/participant-submit',{token:mrProfile.token,body:{assignment:1,language:'mr',answers:marathiAnswers}})).status,200);
+const scored=await call('/api/participant-state',{token:mrProfile.token});
 assert.deepEqual(scored.data.assignments[0].submission.profileScore.powerful,{strength:20,weakness:20,total:40});
 assert.equal(Object.hasOwn(scored.data.assignments[0].submission.answers,'__personalityScore'),false);
+
+const submitted=(await ownerGuests()).find(person=>person.name===guest.name&&person.assignments[0]);
+assert(submitted?.publicEntry);
+assert.deepEqual(submitted.assignments,[true,true,true,true]);
+const publicReview=await call('/api/submissions?contact='+encodeURIComponent(submitted.id),{uid:'owner'});
+assert.equal(publicReview.status,200);
+assert.equal(publicReview.data.submissions.length,4);
+assert.equal(publicReview.data.submissions.find(sub=>sub.assignment===4).answers.q1,written.answers.q1);
+assert(!JSON.stringify(await ownerGuests()).includes(guest.resumeKey));
+assert.deepEqual((await call('/api/state',{uid:'owner'})).data.contacts.map(c=>c.id).sort(),['p','q']);
+assert.deepEqual((await call('/api/state',{uid:'other'})).data.contacts[0].assignments,[false,false,false,false]);
+db.prepare('UPDATE assignment_entry_sessions SET expires_at=1').run();
+assert.equal((await call('/api/participant-state',{token:resumed.token})).status,401);
+assert.equal((await publicEntry(normalized)).assignment.submission.answers.q1,written.answers.q1);
+console.log('Passed public assignments 1–4, private resumption, roster separation, owner-only review, approved photos and scoring.');

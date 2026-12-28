@@ -30,7 +30,7 @@ function simplifyHindiPage(){
 function scoreReportText(section){return section?.innerText?.trim()||''}
 function scoreWhatsAppNumber(value){const digits=String(value||'').replace(/\D/g,'');if(digits.length===10)return '91'+digits;if(digits.length>=8&&digits.length<=15)return digits;return ''}
 function downloadPersonalityScore(button){const section=button?.closest('.score-report');if(!section)return;const copy=section.cloneNode(true);copy.querySelector('.score-actions')?.remove();const html='<!doctype html><html><meta charset="utf-8"><title>PAW Personality Score</title><style>body{font:16px system-ui;color:#142136;padding:24px}table{border-collapse:collapse;width:100%;max-width:700px}th,td{border:1px solid #dce4ee;padding:9px;text-align:left}tfoot{background:#142136;color:#fff}</style>'+copy.outerHTML+'</html>';const blob=new Blob([html],{type:'text/html;charset=utf-8'}),url=URL.createObjectURL(blob),anchor=document.createElement('a');anchor.href=url;anchor.download='PAW-Personality-Score.html';anchor.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-function sharePersonalityScore(button){const section=button?.closest('.score-report'),number=scoreWhatsAppNumber(button?.dataset.phone);if(!section||!number){toast(at('રજિસ્ટર્ડ mobile number મળ્યો નથી.','पंजीकृत मोबाइल नंबर नहीं मिला।','Your registered mobile number was not found.'));return}const message=scoreReportText(section),url='https://wa.me/'+number+'?text='+encodeURIComponent(message);window.open(url,'_blank','noopener,noreferrer')}
+function sharePersonalityScore(button){const section=button?.closest('.score-report'),number=scoreWhatsAppNumber(button?.dataset.phone);if(!section||!number){toast(at('WhatsApp માટે મોબાઇલ નંબર જરૂરી છે.','WhatsApp के लिए मोबाइल नंबर चाहिए।','A mobile number is needed for WhatsApp.'));return}const message=scoreReportText(section),url='https://wa.me/'+number+'?text='+encodeURIComponent(message);window.open(url,'_blank','noopener,noreferrer')}
 let manualTeams=[];
 let teamBuildMode='manual',manualStep=1,manualLeader={name:'',phone:'',country:'India'},manualMembers=[],manualCount=1;
 const teamCountryCodes='AF AL DZ AS AD AO AI AQ AG AR AM AW AU AT AZ BS BH BD BB BY BE BZ BJ BM BT BO BA BW BR BN BG BF BI KH CM CA CV KY CF TD CL CN CO KM CG CD CR CI HR CU CY CZ DK DJ DM DO EC EG SV GQ ER EE ET FK FO FJ FI FR GF PF GA GM GE DE GH GI GR GL GD GP GU GT GN GW GY HT HN HK HU IS IN ID IR IQ IE IL IT JM JP JO KZ KE KI KP KR KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MQ MR MU YT MX FM MD MC MN ME MS MA MZ MM NA NR NP NL NC NZ NI NE NG NU NF MK MP NO OM PK PW PS PA PG PY PE PH PL PT PR QA RE RO RU RW KN LC VC WS SM ST SA SN RS SC SL SG SX SK SI SB SO ZA SS ES LK SD SR SZ SE CH SY TW TJ TZ TH TL TG TO TT TN TR TM TC TV UG UA AE GB US UY UZ VU VE VN VG VI YE ZM ZW'.split(' ');
@@ -578,7 +578,7 @@ function callingDataLockPanel(){
 function sharedAssignmentLinks(){
  const batch=activeBatch;
  return '<section class="card"><h2>'+at('કાયમી Assignment લિંક્સ','स्थायी Assignment लिंक','Permanent assignment links')+'</h2><p class="small">'+
-  esc(D.batchName||'PAW 29')+' · '+at('દરેક Assignmentની એક જ લિંક બધા નોંધાયેલા Participants માટે શેર કરો.','हर Assignment की एक ही लिंक सभी पंजीकृत Participants को भेजें।','Share the same link for each assignment with all registered participants.')+'</p>'+
+  esc(D.batchName||'PAW 29')+' · '+at('આ ચારેય લિંક બધા માટે હંમેશાં ખુલ્લી છે. વર્કશોપમાં અગાઉથી નોંધણી કરાવવી જરૂરી નથી.','ये चारों लिंक सभी के लिए हमेशा खुले हैं। पहले से वर्कशॉप में रजिस्ट्रेशन जरूरी नहीं है।','Anyone can use these four links at any time. No workshop registration is required.')+'</p>'+
   [1,2,3,4].map(id=>{
    const field='sharedAssignmentLink'+id,url=location.origin+'/assignments?'+new URLSearchParams({batch,assignment:id});
    return '<div class="toolbar"><label>Assignment '+id+'<input id="'+field+'" type="url" readonly value="'+esc(url)+'"></label>'+
@@ -590,23 +590,41 @@ async function copySharedAssignmentLink(id){
  try{await navigator.clipboard.writeText(field.value);toast(at('લિંક કૉપી થઈ.','लिंक कॉपी हुई।','Link copied.'))}
  catch{field.focus();field.select();toast(at('પસંદ કરેલી લિંક કૉપી કરો.','चुनी हुई लिंक कॉपी करें।','Copy the selected link.'))}
 }
+// Keep public submissions scoped to the current owner panel, outside all calling and registration lists.
+const publicAssignmentRosters=new WeakMap();
+function publicAssignmentParticipants(){
+  if(D?.me?.role!=='owner'||previewRole||view!=='assignmentSetup')return [];
+  const roster=publicAssignmentRosters.get($('assignmentParticipants'));
+  return roster?.batch===activeBatch?roster.people:[];
+}
 function participantAssignmentLanding(){
-  $('app').innerHTML='<section class="card"><h2>'+at('Assignmentની તારીખ અને પ્રશ્નો','Assignment की तारीखें और सवाल','Assignment dates and questions')+'</h2><div id="workshopAssignments"></div></section>'+
-    (owner()&&!previewRole?sharedAssignmentLinks():'')+'<section class="card"><div class="sectionhead"><h2>Participant assignments</h2></div>'+
-    '<p class="muted">Open a During PAW participant to manage their personal link and review submissions.</p>'+
-    '<label>Find participant<input id="assignmentParticipantSearch" type="search" placeholder="Name or phone" oninput="renderAssignmentParticipants(this.value)"></label>'+
+  $('app').innerHTML=(owner()&&!previewRole?sharedAssignmentLinks():'')+
+    '<section class="card"><h2>'+at('Assignmentના પ્રશ્નો અને વ્યક્તિગત લિંકનો સમય','Assignment के सवाल और निजी लिंक का समय','Assignment questions and personal link schedules')+'</h2>'+
+    '<p class="small">'+at('તારીખ, સેશન અને Publishની સેટિંગ્સ ફક્ત વ્યક્તિગત લિંક માટે છે. જાહેર લિંક હંમેશાં ખુલ્લી રહેશે.','तारीख, सेशन और Publish की सेटिंग केवल निजी लिंक पर लागू होती हैं। सार्वजनिक लिंक हमेशा खुले रहेंगे।','Dates, session limits and publishing apply only to personal links. Public links stay open.')+'</p>'+
+    '<div id="workshopAssignments"></div></section>'+
+    '<section class="card"><h2>'+at('સહભાગીઓનાં Assignment','प्रतिभागियों के Assignment','Participant assignments')+'</h2>'+
+    '<p class="muted">'+at('જાહેર લિંકના જવાબો અહીં દેખાય છે. એન્ટ્રી During PAWની કૉલિંગ યાદીમાં ઉમેરાતી નથી.','सार्वजनिक लिंक से आए जवाब यहाँ दिखेंगे। ये नाम During PAW की कॉलिंग सूची में नहीं जुड़ेंगे।','Public link entries appear here and stay separate from the During PAW calling list.')+'</p>'+
+    '<label>'+at('સહભાગી શોધો','प्रतिभागी खोजें','Find participant')+'<input id="assignmentParticipantSearch" type="search" placeholder="'+at('નામ, ફોન કે ઈમેલ','नाम, फोन या ईमेल','Name, phone or email')+'" oninput="renderAssignmentParticipants()"></label>'+
     '<div id="assignmentParticipants"></div></section>';
-  renderAssignmentParticipants('');
   loadWorkshopConfiguration();
 }
-function renderAssignmentParticipants(query){
-  const search=query.trim().toLowerCase();
+function renderAssignmentParticipants(query=$('assignmentParticipantSearch')?.value||'',page=0){
+  const host=$('assignmentParticipants');
+  if(!host||view!=='assignmentSetup'||D?.me?.role!=='owner')return;
+  const search=query.trim().toLowerCase(),size=30;
   const hasPending=c=>Object.values(c.assignmentPhotoReviews||{}).some(review=>review.status==='pending');
-  const matches=D.contacts.filter(c=>c.team==='during'&&(c.name+' '+(c.phone||'')).toLowerCase().includes(search)).sort((a,b)=>Number(hasPending(b))-Number(hasPending(a)));
-  $('assignmentParticipants').innerHTML=matches.length?'<div class="tablewrap"><table><thead><tr><th>Participant</th><th>A1</th><th>A2</th><th>A3</th><th>A4</th><th></th></tr></thead><tbody>'+
-    matches.slice(0,30).map(c=>'<tr><td>'+esc(c.name)+(hasPending(c)?'<br><span class="pill tone-amber">Photos to review</span>':'')+'</td>'+[1,2,3,4].map(n=>'<td>'+assignmentBadge(c,n)+'</td>').join('')+
-      '<td><button class="ghost" onclick="participantTools(decodeURIComponent(\''+encodeURIComponent(c.id).replace(/'/g,'%27')+'\'))">Open record</button></td></tr>').join('')+
-    '</tbody></table></div>'+(matches.length>30?'<p class="small">Showing 30 results. Search for a specific participant.</p>':''):'<p class="muted">No During PAW participants found.</p>';
+  const people=[...publicAssignmentParticipants(),...D.contacts.filter(c=>c.team==='during')];
+  const matches=people.filter(c=>[c.name,c.phone,c.email].join(' ').toLowerCase().includes(search)).sort((a,b)=>Number(hasPending(b))-Number(hasPending(a)));
+  const start=page*size;
+  host.innerHTML=matches.length?'<div class="tablewrap"><table><thead><tr><th>Participant</th><th>'+at('સ્ત્રોત','स्रोत','Source')+'</th><th>A1</th><th>A2</th><th>A3</th><th>A4</th><th></th></tr></thead><tbody>'+
+    matches.slice(start,start+size).map(c=>'<tr><td>'+esc(c.name)+
+      (c.publicEntry?'<br><span class="small">'+esc([c.phone,c.email].filter(Boolean).join(' · '))+'</span>':'')+
+      (hasPending(c)?'<br><span class="pill tone-amber">Photos to review</span>':'')+'</td><td>'+
+      (c.publicEntry?'<span class="pill tone-blue">'+at('જાહેર લિંક','सार्वजनिक लिंक','Public link')+'</span>':'During PAW')+'</td>'+
+      [1,2,3,4].map(n=>'<td>'+assignmentBadge(c,n)+'</td>').join('')+
+      '<td><button class="ghost" onclick="participantTools(decodeURIComponent(\''+encodeURIComponent(c.id).replace(/'/g,'%27')+'\'))">'+at('રેકૉર્ડ ખોલો','रिकॉर्ड खोलें','Open record')+'</button></td></tr>').join('')+
+    '</tbody></table></div>'+(matches.length>size?'<div class="toolbar"><button class="ghost" '+(!page?'disabled':'')+' onclick="renderAssignmentParticipants(undefined,'+(page-1)+')">←</button><span>'+(start+1)+'–'+Math.min(start+size,matches.length)+' / '+matches.length+'</span><button class="ghost" '+(start+size>=matches.length?'disabled':'')+' onclick="renderAssignmentParticipants(undefined,'+(page+1)+')">→</button></div>':''):
+    '<p class="muted">'+at('કોઈ સહભાગી મળ્યા નથી.','कोई प्रतिभागी नहीं मिला।','No matching participants.')+'</p>';
 }
 let assignmentDemo=false, assignmentDemoLinkOpened=false;
 function maybeOpenAssignmentDemo(){
@@ -614,44 +632,13 @@ function maybeOpenAssignmentDemo(){
      new URLSearchParams(window.location.search).get('assignmentDemo')!=='1')return false;
   assignmentDemoLinkOpened=true;
   view='assignmentSetup';
-  const sample={name:'Sample Participant',phone:'9000000000',email:'participant@example.com'};
-  const normalizePhone=value=>value.replace(/[\s()-]/g,'').replace(/^\+91(?=\d{10}$)/,'');
   authShell('Assignment 2 · Test link',
-    '<p>'+at('પરીક્ષણ માટે નીચેની નમૂનાની વિગતો વાપરો.','परीक्षण के लिए नीचे दिए गए नमूने के विवरण इस्तेमाल करें।','Use the sample registration details below to try the participant flow.')+'</p>'+
-    '<p>Sample Participant · 9000000000</p>'+
-    '<form id="assignmentDemoIdentity"><label>'+at('નામ','नाम','Name')+'<input name="name" required></label>'+
-    '<label>'+at('રજિસ્ટર્ડ ફોન નંબર','पंजीकृत फ़ोन नंबर','Registered phone')+'<input type="tel" name="phone" required></label>'+
-    '<label>'+at('રજિસ્ટર્ડ ઈમેલ','पंजीकृत ईमेल','Registered email')+'<input type="email" name="email" required></label>'+
-    '<div aria-live="polite"><button type="button" class="ghost" id="assignmentDemoEmail" style="display:none"></button></div>'+
+    '<p>'+at('અગાઉથી નોંધણી જરૂરી નથી. ડેમો માટે નમૂનાની વિગતો ભરો.','पहले से रजिस्ट्रेशन जरूरी नहीं है। डेमो के लिए नमूना जानकारी भरें।','No registration required. Enter sample details to try the assignment.')+'</p>'+
+    '<form id="assignmentDemoIdentity">'+sharedAssignmentFields()+
     '<p id="assignmentDemoError" role="alert"></p><button>'+at('આગળ વધો','आगे बढ़ें','Continue')+'</button></form>');
-  const form=$('assignmentDemoIdentity');
-  const phoneInput=form.elements.namedItem('phone');
-  const emailInput=form.elements.namedItem('email');
-  const suggestion=$('assignmentDemoEmail');
-  const updateSuggestion=()=>{
-    const available=normalizePhone(phoneInput.value)===sample.phone&&emailInput.value!==sample.email;
-    suggestion.style.display=available?'':'none';
-    suggestion.textContent=available?at('આ ઈમેલ વાપરો · ','यह ईमेल इस्तेमाल करें · ','Use ')+sample.email:'';
-  };
-  phoneInput.addEventListener('input',updateSuggestion);
-  emailInput.addEventListener('input',updateSuggestion);
-  suggestion.onclick=()=>{
-    if(normalizePhone(phoneInput.value)!==sample.phone)return;
-    emailInput.value=sample.email;
-    emailInput.focus();
-    updateSuggestion();
-  };
-  form.onsubmit=e=>{
+  $('assignmentDemoIdentity').onsubmit=e=>{
     e.preventDefault();
-    const fields=new FormData(e.currentTarget);
-    const name=fields.get('name').trim().replace(/\s+/g,' ').toLowerCase();
-    const phone=normalizePhone(fields.get('phone'));
-    const email=fields.get('email').trim().toLowerCase();
-    if(name!==sample.name.toLowerCase()||phone!==sample.phone||email!==sample.email){
-      $('assignmentDemoError').textContent=at('રજિસ્ટ્રેશન વખતે આપેલું નામ, ફોન નંબર અને ઈમેલ જ દાખલ કરો.','रजिस्ट्रेशन में जो नाम, फोन नंबर और ईमेल दिया था, वही भरें।','Enter the same name, phone, and email you used at registration.');
-      return;
-    }
-    startAssignmentDemo();
+    if(sharedAssignmentDetails(e.currentTarget,$('assignmentDemoError')))startAssignmentDemo();
   };
   return true;
 }
@@ -682,12 +669,23 @@ let workshopSettings=[],participantKey='',participantData=null,participantAssign
 function localIst(ts){return ts?new Date(ts+19800000).toISOString().slice(0,16):''}
 async function workshopManager(){if(!owner()){lockedScreen();return}$('app').innerHTML='<section class="card"><h2>'+at('ખાનગી PPT / Workshop Files','निजी PPT / Workshop Files','Private PPT / workshop files')+'</h2><p>'+at('ફક્ત Owner જોઈ અને Download કરી શકે છે.','सिर्फ Owner देख और Download कर सकता है।','Only the Owner can view and download these files.')+'</p><div class="material-upload"><input id="workshopMaterial" type="file" accept=".pdf,.ppt,.pptx,.jpg,.jpeg,.png,.webp"><button id="workshopUploadButton" onclick="uploadWorkshopMaterial()">Upload</button></div><p class="small">Up to 4 GB per file.</p><p id="workshopUploadProgress" role="status"></p><div id="workshopFiles"></div></section>';await loadWorkshopConfiguration()}
 async function loadWorkshopConfiguration(){
-  if(previewRole){workshopSettings=[];renderWorkshopAssignments();return}
   const batch=activeBatch,section=view,files=$('workshopFiles'),assignments=$('workshopAssignments');
+  const panel=section==='assignmentSetup'?$('assignmentParticipants'):null;
+  const roster={batch,people:[]};
+  if(panel){
+    publicAssignmentRosters.set(panel,roster);
+    renderAssignmentParticipants();
+  }
+  if(previewRole||D?.me?.role!=='owner'){workshopSettings=[];renderWorkshopAssignments();return}
   const host=files||assignments;
   const r=await fetch('/api/workshop-admin',{headers:{'X-Paw-Batch':batch}}),x=await r.json();
-  if(batch!==activeBatch||view!==section||!host?.isConnected)return;
+  if(batch!==activeBatch||view!==section||!host?.isConnected||previewRole||D?.me?.role!=='owner')return;
+  if(panel&&publicAssignmentRosters.get(panel)!==roster)return;
   if(!r.ok){toast(x.error);return}
+  if(panel){
+    roster.people=(x.publicParticipants||[]).filter(c=>c.publicEntry===true);
+    renderAssignmentParticipants();
+  }
   workshopSettings=x.settings||[];
   if(files)files.innerHTML=x.files.length?'<ul class="workshop-downloads">'+x.files.map(file=>
     '<li><span>'+esc(file.name)+'</span><a class="file-download" href="/api/workshop-file?id='+encodeURIComponent(file.id)+'&amp;batch='+encodeURIComponent(batch)+
@@ -695,7 +693,7 @@ async function loadWorkshopConfiguration(){
   ).join('')+'</ul>':'<p class="muted">'+at('હજુ કોઈ ફાઇલ અપલોડ થઈ નથી.','अभी कोई फ़ाइल अपलोड नहीं हुई।','No files uploaded yet.')+'</p>';
   renderWorkshopAssignments();
 }
-function renderWorkshopAssignments(){const host=$('workshopAssignments');if(!host)return;host.innerHTML=[1,2,3,4].map(id=>{const cfg=workshopSettings.find(x=>x.assignment===id)||{},content=templates().find(x=>x.id===id).content;return '<article class="assignment-settings"><h3>Assignment '+id+' · '+(id===1?'Personality Profile':'Written answers / notebook photos')+'</h3><p>'+Object.values(content).reduce((n,c)=>Math.max(n,c.questions?.length||0),0)+' '+at('પ્રશ્નો ઉમેર્યા','प्रश्न जोड़े','questions added')+'</p><button class="ghost" onclick="openAssignment('+id+')">'+at('પ્રશ્નો ઉમેરો / Edit','प्रश्न जोड़ें / Edit','Add / edit questions')+'</button> <button class="ghost" onclick="previewAssignment('+id+')">Preview</button><form id="assignmentSchedule'+id+'"><label>Starting date / time (IST)<input type="datetime-local" name="open" required value="'+localIst(cfg.opens_at)+'"></label><label>Ending date / time (IST)<input type="datetime-local" name="close" required value="'+localIst(cfg.closes_at||(Date.parse((D.workshop?.sessionEnds?.[3]||(D.workshop?.dates?.[3]?D.workshop.dates[3]+'T23:59':''))+'+05:30')+4*86400000))+'"></label><label>'+at('કયા Session પછી ખોલવું?','किस Session के बाद खोलें?','Open after which session?')+'<select name="after">'+[0,1,2,3,4].map(n=>'<option value="'+n+'" '+(n===(cfg.after_session??(id-1))?'selected':'')+'>'+(n?'Session '+n+' completed':at('Sessionની મર્યાદા વગર','Session की सीमा नहीं','No session gate'))+'</option>').join('')+'</select></label><label><input type="checkbox" name="published" '+(cfg.published?'checked':'')+'> '+at('Participants માટે Publish કરો','Participants के लिए Publish करें','Publish for participants')+'</label><button>'+at('Assignmentનો સમય સાચવો','Assignment का समय सेव करें','Save assignment schedule')+'</button></form></article>'}).join('');[1,2,3,4].forEach(id=>$('assignmentSchedule'+id).onsubmit=async e=>{e.preventDefault();if(previewRole){toast('Preview does not save changes.');return}const f=new FormData(e.target),r=await fetch('/api/workshop-admin',{method:'POST',headers:{'Content-Type':'application/json','X-Paw-Batch':activeBatch},body:JSON.stringify({assignment:id,opensAt:Date.parse(f.get('open')+'+05:30'),closesAt:Date.parse(f.get('close')+'+05:30'),afterSession:Number(f.get('after')),published:f.get('published')==='on'})}),x=await r.json();toast(r.ok?at('સમય સાચવ્યો','समय सेव किया','Schedule saved'):x.error);if(r.ok)loadWorkshopConfiguration()})}
+function renderWorkshopAssignments(){const host=$('workshopAssignments');if(!host)return;host.innerHTML=[1,2,3,4].map(id=>{const cfg=workshopSettings.find(x=>x.assignment===id)||{},content=templates().find(x=>x.id===id).content;return '<article class="assignment-settings"><h3>Assignment '+id+' · '+(id===1?'Personality Profile':'Written answers / notebook photos')+'</h3><p>'+Object.values(content).reduce((n,c)=>Math.max(n,c.questions?.length||0),0)+' '+at('પ્રશ્નો ઉમેર્યા','प्रश्न जोड़े','questions added')+'</p><button class="ghost" onclick="openAssignment('+id+')">'+at('પ્રશ્નો ઉમેરો / Edit','प्रश्न जोड़ें / Edit','Add / edit questions')+'</button> <button class="ghost" onclick="previewAssignment('+id+')">Preview</button><form id="assignmentSchedule'+id+'"><label>Starting date / time (IST)<input type="datetime-local" name="open" required value="'+localIst(cfg.opens_at)+'"></label><label>Ending date / time (IST)<input type="datetime-local" name="close" required value="'+localIst(cfg.closes_at||(Date.parse((D.workshop?.sessionEnds?.[3]||(D.workshop?.dates?.[3]?D.workshop.dates[3]+'T23:59':''))+'+05:30')+4*86400000))+'"></label><label>'+at('કયા Session પછી ખોલવું?','किस Session के बाद खोलें?','Open after which session?')+'<select name="after">'+[0,1,2,3,4].map(n=>'<option value="'+n+'" '+(n===(cfg.after_session??(id-1))?'selected':'')+'>'+(n?'Session '+n+' completed':at('Sessionની મર્યાદા વગર','Session की सीमा नहीं','No session gate'))+'</option>').join('')+'</select></label><label><input type="checkbox" name="published" '+(cfg.published?'checked':'')+'> '+at('વ્યક્તિગત લિંક માટે Publish કરો','निजी लिंक के लिए Publish करें','Publish for personal links')+'</label><button>'+at('Assignmentનો સમય સાચવો','Assignment का समय सेव करें','Save assignment schedule')+'</button></form></article>'}).join('');[1,2,3,4].forEach(id=>$('assignmentSchedule'+id).onsubmit=async e=>{e.preventDefault();if(previewRole){toast('Preview does not save changes.');return}const f=new FormData(e.target),r=await fetch('/api/workshop-admin',{method:'POST',headers:{'Content-Type':'application/json','X-Paw-Batch':activeBatch},body:JSON.stringify({assignment:id,opensAt:Date.parse(f.get('open')+'+05:30'),closesAt:Date.parse(f.get('close')+'+05:30'),afterSession:Number(f.get('after')),published:f.get('published')==='on'})}),x=await r.json();toast(r.ok?at('સમય સાચવ્યો','समय सेव किया','Schedule saved'):x.error);if(r.ok)loadWorkshopConfiguration()})}
 async function uploadFileInParts(file,endpoint,requestHeaders,scope,onProgress){
   let upload;
   async function send(action,body,part,retry=false){
@@ -773,29 +771,31 @@ async function downloadStaffFile(event,url){
 }
 async function participantTools(id){
   if(previewRole)return;
-  const contact=D.contacts.find(c=>c.id===id&&c.team==='during');
+  const contact=publicAssignmentParticipants().find(c=>c.id===id)||D.contacts.find(c=>c.id===id&&c.team==='during');
   if(!contact)return;
   const encodedId=encodeURIComponent(id).replace(/'/g,'%27');
-  modal('<h2>'+esc(contact.name)+' · Assignments</h2><p>'+
+  modal('<h2>'+esc(contact.name)+' · Assignments</h2>'+
+    (contact.publicEntry?'<p>'+at('જાહેર લિંક','सार्वजनिक लिंक','Public link')+' · '+esc([contact.phone,contact.email].filter(Boolean).join(' · '))+'</p>':'')+'<p>'+
     [1,2,3,4].map(n=>'A'+n+': '+(assignmentIsDone(contact,n)?'Done':'Not done')).join(' · ')+
     '</p><div id="participantLinkResult" role="status"></div><div id="submissionReview">Loading submissions…</div>');
   const host=$('submissionReview'),batch=activeBatch;
   try{
     const response=await fetch('/api/submissions?contact='+encodedId,{headers:{'X-Paw-Batch':batch}}),data=await response.json();
-    if(batch!==activeBatch||$('submissionReview')!==host)return;
+    if(batch!==activeBatch||$('submissionReview')!==host||previewRole)return;
+    if(contact.publicEntry&&!publicAssignmentParticipants().includes(contact))return;
     if(!response.ok)throw Error(data.error);
     const buttonText=data.linkActive?'Create new link':'Create personal assignment link';
-    $('participantLinkResult').innerHTML='<p>Link status: <b>'+(data.linkActive?'Active':'Not created')+
+    if(!contact.publicEntry)$('participantLinkResult').innerHTML='<p>Link status: <b>'+(data.linkActive?'Active':'Not created')+
       '</b></p><button onclick="makeParticipantLink(decodeURIComponent(\''+encodedId+'\'))">'+buttonText+'</button>'+
       (data.linkActive?'<p class="small">Creating a new link replaces the previous link.</p>':'');
     host.innerHTML=data.submissions.map(submission=>{
-      const until=data.reopenedUntil?.[submission.assignment];
+      const until=!contact.publicEntry&&data.reopenedUntil?.[submission.assignment];
       return '<details><summary>Assignment '+submission.assignment+' · '+(until?'Reopened':'Done')+
         '</summary><p>Submitted '+esc(new Date(submission.submitted_at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}))+' IST</p>'+
         personalityResult(submission.profileScore,submission.language)+Object.entries(submission.answers).map(([q,a])=>'<p>'+esc(q)+': '+esc(String(a))+'</p>').join('')+
         submission.files.map(file=>'<p><a href="/api/submission-file?id='+encodeURIComponent(file.id)+
           '" onclick="downloadStaffFile(event,this.href)">'+esc(file.name)+'</a></p>').join('')+
-        (owner()&&(!until||until<Date.now())?'<button class="ghost" onclick="reopenParticipantAssignment(decodeURIComponent(\''+encodedId+'\'),'+submission.assignment+')">Reopen for 24 hours</button>':'')+
+        (owner()&&!contact.publicEntry&&(!until||until<Date.now())?'<button class="ghost" onclick="reopenParticipantAssignment(decodeURIComponent(\''+encodedId+'\'),'+submission.assignment+')">Reopen for 24 hours</button>':'')+
         (until?'<p class="small">Reopened until '+esc(new Date(until).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}))+' IST</p>':'')+
         '</details>';
     }).join('')||'<p class="muted">No submissions yet.</p>';
@@ -815,19 +815,27 @@ async function participantTools(id){
           const r=await fetch('/api/assignment-photo-review',{method:'POST',headers:{'Content-Type':'application/json','X-Paw-Batch':batch},
             body:JSON.stringify({contactId:id,assignment:review.assignment,decision,checked,fileIds:review.files.map(f=>f.id),language:review.language,version:review.version})});
           const result=await r.json();if(!r.ok)throw Error(result.error);
-          if(batch===activeBatch&&$('submissionReview')===host)await participantTools(id);
+          if(batch!==activeBatch||$('submissionReview')!==host||previewRole)return;
+          if(contact.publicEntry){
+            if(!publicAssignmentParticipants().includes(contact))return;
+            const pending=contact.assignmentPhotoReviews?.[review.assignment];
+            if(pending)pending.status=decision;
+            renderAssignmentParticipants();
+          }
+          await participantTools(id);
         }catch(error){toast(error.message)}
       };
     }
     const previous=data.history.filter(old=>!data.submissions.some(current=>current.assignment===old.assignment&&current.revision===old.revision));
-    if(previous.length)host.innerHTML+='<details><summary>Previous submissions</summary>'+previous.map(old=>
+    if(previous.length)host.insertAdjacentHTML('beforeend','<details><summary>Previous submissions</summary>'+previous.map(old=>
       '<h3>Assignment '+old.assignment+'</h3><p>'+esc(new Date(old.submitted_at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}))+' IST</p>'+
       Object.entries(old.answers).map(([q,a])=>'<p>'+esc(q)+': '+esc(String(a))+'</p>').join('')+
       old.files.map(file=>'<p><a href="/api/submission-file?id='+encodeURIComponent(file.id)+'" onclick="downloadStaffFile(event,this.href)">'+esc(file.name)+'</a></p>').join('')
-    ).join('')+'</details>';
+    ).join('')+'</details>');
   }catch(error){if($('submissionReview')===host)host.textContent=error.message||'Could not load submissions.'}
 }
 async function makeParticipantLink(id){
+  if(previewRole||!D.contacts.some(c=>c.id===id&&c.team==='during'))return;
   const host=$('participantLinkResult'),batch=activeBatch;
   const response=await fetch('/api/participant-link',{method:'POST',headers:{'Content-Type':'application/json','X-Paw-Batch':batch},body:JSON.stringify({contactId:id})}),data=await response.json();
   if(batch!==activeBatch||$('participantLinkResult')!==host)return;
@@ -839,7 +847,7 @@ async function makeParticipantLink(id){
   };
 }
 async function reopenParticipantAssignment(id,assignment){
-  if(!owner()||previewRole)return;
+  if(!owner()||previewRole||!D.contacts.some(c=>c.id===id&&c.team==='during'))return;
   try{
     const response=await fetch('/api/assignment-reopen',{method:'POST',headers:{'Content-Type':'application/json','X-Paw-Batch':activeBatch},body:JSON.stringify({contactId:id,assignment})});
     const data=await response.json();
@@ -851,36 +859,60 @@ async function reopenParticipantAssignment(id,assignment){
 }
 async function draftDb(op,key,value){return new Promise(resolve=>{if(!globalThis.indexedDB){resolve(null);return}const open=indexedDB.open('paw-participant-drafts',1);open.onupgradeneeded=()=>open.result.createObjectStore('drafts');open.onerror=()=>resolve(null);open.onsuccess=()=>{const db=open.result,tx=db.transaction('drafts',op==='get'?'readonly':'readwrite'),store=tx.objectStore('drafts'),r=op==='get'?store.get(key):op==='delete'?store.delete(key):store.put(value,key);r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>resolve(null);tx.oncomplete=()=>db.close()}})}
 let sharedEntrySession=null;
+const assignmentDeviceKeys=new Map();
+function assignmentResumeKey(batch){
+ const storageKey='paw-assignment-device:'+batch;
+ if(assignmentDeviceKeys.has(batch))return assignmentDeviceKeys.get(batch);
+ let key;
+ try{key=localStorage.getItem(storageKey)}catch{}
+ if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(key)){
+  key=crypto.randomUUID();
+  try{localStorage.setItem(storageKey,key)}catch{}
+ }
+ assignmentDeviceKeys.set(batch,key);
+ return key;
+}
+function sharedAssignmentFields(){
+ return '<label>'+at('પૂરું નામ','पूरा नाम','Full name')+'<input name="name" autocomplete="name" required maxlength="100"></label>'+
+  '<label>'+at('મોબાઇલ નંબર','मोबाइल नंबर','Mobile number')+'<input type="tel" name="phone" autocomplete="tel" maxlength="35"></label>'+
+  '<label>'+at('અથવા ઈમેલ','या ईमेल','Or email')+'<input type="text" inputmode="email" name="email" autocomplete="email" maxlength="254"></label>';
+}
+function sharedAssignmentDetails(form,status){
+ const fields=new FormData(form);
+ const name=String(fields.get('name')||'').trim(),phone=String(fields.get('phone')||'').trim(),email=String(fields.get('email')||'').trim();
+ const validPhone=/^[+\d\s().-]+$/.test(phone)&&/^\d{7,15}$/.test(phone.replace(/\D/g,''));
+ const validEmail=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email);
+ if(!name||(!validPhone&&!validEmail)){
+  status.textContent=at('પૂરું નામ અને માન્ય મોબાઇલ નંબર અથવા ઈમેલ લખો.','पूरा नाम और सही मोबाइल नंबर या ईमेल भरें।','Enter your full name and a valid mobile number or email.');
+  return null;
+ }
+ return {name,phone:validPhone?phone:'',email:validEmail?email:''};
+}
 function showSharedAssignmentEntry(batch,id,message=''){
- const label=(h,e)=>lang==='hi'?h:e;
  authShell('Assignment '+id,
-  '<p>'+label('PAW में दर्ज नाम और पंजीकृत मोबाइल नंबर या ईमेल भरें। दोनों में से एक का मिलान पर्याप्त है।','Enter your registered name and mobile number or email. One matching contact detail is enough.')+'</p>'+
-  '<form id="sharedEntryForm"><label>'+label('पूरा नाम','Full name')+'<input name="name" autocomplete="name" required maxlength="100"></label>'+
-  '<label>'+label('पंजीकृत मोबाइल नंबर','Registered mobile number')+'<input type="tel" name="phone" autocomplete="tel" maxlength="35"></label>'+
-  '<label>'+label('पंजीकृत ईमेल','Registered email')+'<input type="text" inputmode="email" name="email" autocomplete="email" maxlength="254"></label>'+
-  '<p id="sharedEntryMessage" role="alert">'+esc(message)+'</p><button type="submit">'+label('आगे बढ़ें','Continue')+'</button></form>');
+  '<p>'+at('વર્કશોપમાં નોંધણી જરૂરી નથી. શરૂ કરવા માટે તમારું નામ અને મોબાઇલ નંબર અથવા ઈમેલ લખો.','वर्कशॉप में रजिस्ट्रेशन जरूरी नहीं है। शुरू करने के लिए अपना नाम और मोबाइल नंबर या ईमेल भरें।','No workshop registration required. Enter your name and either a mobile number or an email address.')+'</p>'+
+  '<form id="sharedEntryForm">'+sharedAssignmentFields()+
+  '<p class="small">'+at('પછીથી તમારું કામ ચાલુ રાખવા આ જ ડિવાઇસ અને બ્રાઉઝરમાં એ જ વિગતો ભરો.','बाद में अपना काम जारी रखने के लिए इसी डिवाइस और ब्राउज़र में वही जानकारी भरें।','To resume your work, use the same details in this browser on this device.')+'</p>'+
+  '<p id="sharedEntryMessage" role="alert">'+esc(message)+'</p><button type="submit">'+at('આગળ વધો','आगे बढ़ें','Continue')+'</button></form>');
  $('sharedEntryForm').onsubmit=async event=>{
   event.preventDefault();
   const form=event.currentTarget,button=form.querySelector('button'),status=$('sharedEntryMessage');
+  const entered=sharedAssignmentDetails(form,status);
+  if(!entered||button.disabled)return;
   button.disabled=true;status.textContent='';
   try{
-   const response=await fetch('/api/participant-verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({batch,assignment:id,...Object.fromEntries(new FormData(form))})});
+   const response=await fetch('/api/participant-verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({batch,assignment:id,...entered,resumeKey:assignmentResumeKey(batch)})});
    const result=await response.json();
-   if(!response.ok){
-    status.textContent=lang==='hi'&&[400,403].includes(response.status)?
-     'नाम, मोबाइल नंबर और ईमेल पंजीकरण से मेल खाने चाहिए। विवरण जांचें या अपने ICL Member से संपर्क करें।':result.error;
-    return;
-   }
-   const entered=Object.fromEntries(new FormData(form));
-   sharedEntrySession={batch,id,token:result.token,draftKey:result.draftKey,phone:entered.phone||''};
+   if(!response.ok){status.textContent=result.error;return}
+   sharedEntrySession={batch,id,token:result.token,draftKey:result.draftKey,phone:entered.phone};
    await participantPortal(true);
-  }catch{status.textContent=label('कनेक्शन नहीं मिला। फिर कोशिश करें।','Connection failed. Please try again.')}
+  }catch{status.textContent=at('કનેક્શન મળ્યું નથી. ફરી પ્રયત્ન કરો.','कनेक्शन नहीं मिला। फिर कोशिश करें।','Connection failed. Please try again.')}
   finally{button.disabled=false}
  };
 }
 async function participantPortal(openAfter=false){
  const hash=new URLSearchParams((location.hash||'').replace(/^#/,'')),params=new URLSearchParams(location.search||'');
- const batch=params.get('batch'),id=Number(params.get('assignment')),sharedLink=!!batch&&[1,2,3,4].includes(id);
+ const batch=params.get('batch'),id=Number(params.get('assignment')),sharedLink=!hash.get('key')&&!!batch&&[1,2,3,4].includes(id);
  participantKey=hash.get('key')||'';
  if(!participantKey&&sharedLink){
   if(sharedEntrySession?.batch!==batch||sharedEntrySession.id!==id){showSharedAssignmentEntry(batch,id);return}
@@ -888,7 +920,7 @@ async function participantPortal(openAfter=false){
  }
  authShell(at('તમારા PAW Assignments','आपके PAW Assignments','Your PAW assignments'),'<p id="participantMessage"></p>');
  if(!participantKey){
-  $('participantMessage').textContent=at('તમારા ICL Member પાસેથી Assignment લિંક લો.','अपने ICL Member से Assignment लिंक लें।','Ask your ICL Member for the assignment link.');
+  $('participantMessage').textContent=at('Assignment 1થી 4માંથી કોઈ એકની લિંક ખોલો.','Assignment 1 से 4 में से किसी एक का लिंक खोलें।','Open a link for Assignment 1, 2, 3 or 4.');
   return;
  }
  participantCacheKey=sharedLink?sharedEntrySession?.draftKey: null;
@@ -908,7 +940,7 @@ async function participantPortal(openAfter=false){
  }catch{
   participantData=sharedLink?null:await draftDb('get',participantCacheKey+':state');
   if(participantData){renderParticipantPortal();toast(at('Network નથી. સાચવેલો Draft જોઈ શકો છો.','Network नहीं है। Draft देख सकते हैं।','Offline: your draft is available.'))}
-  else if(sharedLink){sharedEntrySession=null;showSharedAssignmentEntry(batch,id,'Connection failed. Please try again.')}
+  else if(sharedLink){sharedEntrySession=null;showSharedAssignmentEntry(batch,id,at('કનેક્શન મળ્યું નથી. ફરી પ્રયત્ન કરો.','कनेक्शन नहीं मिला। फिर कोशिश करें।','Connection failed. Please try again.'))}
   else $('participantMessage').textContent='Connection failed. Please retry when online.';
  }
 }
@@ -1051,7 +1083,7 @@ function callingUploadFormat(phase,group){
    at('દરેક રેકોર્ડમાં Country આપો. UK અને Canadaના સ્થાનિક નંબર ચાલશે. બીજા દેશ માટે country code આપો. શીટનું શીર્ષક અને ટીમની વિગતો ઉપર રહી શકે.','हर रिकॉर्ड में Country दें। UK और Canada के स्थानीय नंबर चलेंगे। दूसरे देशों के लिए country code दें। शीर्षक और टीम की जानकारी ऊपर रख सकते हैं।','Include Country for each record. Local UK and Canadian numbers are accepted. For other countries, include the dialing code. The title and team details may appear above the headers.'):
    at('India માટે 10 અંકનો મોબાઇલ નંબર આપો.','India के लिए 10 अंकों का मोबाइल नंबर दें।','For India, use a 10-digit mobile number.'))+'</p>'+
   (during?'<p class="small"><strong>Gender</strong> · '+at('Male અથવા Female લખો. જૂની શીટમાં M કે F પણ ચાલશે.','Male या Female लिखें। पुरानी शीट में M या F भी चलेगा।','Enter Male or Female. M and F in older sheets are also accepted.')+'</p>':'')+
-  (during?'<p class="small">'+at('જૂની During શીટમાં email અને kind ન હોય તો પણ upload થઈ શકે. kind ખાલી હોય તો પ્રકાર નોંધાયો નથી દેખાશે. Assignment લિંક માટે નોંધણીનું ઈમેલ ઉમેરવું જરૂરી છે. જૂની Assignment કૉલમ અહીંથી import થતી નથી.','पुरानी During शीट email और kind के बिना भी अपलोड हो सकती है। kind खाली हो तो प्रकार दर्ज नहीं है दिखेगा। Assignment लिंक के लिए पंजीकरण का ईमेल जरूरी है। पुरानी Assignment कॉलम इंपोर्ट नहीं होंगी।','Older During sheets can be uploaded without email or kind. A blank kind appears as Type not recorded. Add the registered email for assignment access. Old Assignment columns are ignored.')+'</p>':'')+'</section>';
+  (during?'<p class="small">'+at('જૂની During શીટમાં email અને kind ન હોય તો પણ upload થઈ શકે. kind ખાલી હોય તો પ્રકાર નોંધાયો નથી દેખાશે. જાહેર Assignment લિંક માટે નોંધણી જરૂરી નથી. જૂની Assignment કૉલમ અહીંથી import થતી નથી.','पुरानी During शीट email और kind के बिना भी अपलोड हो सकती है। kind खाली हो तो प्रकार दर्ज नहीं है दिखेगा। सार्वजनिक Assignment लिंक के लिए रजिस्ट्रेशन जरूरी नहीं है। पुरानी Assignment कॉलम इंपोर्ट नहीं होंगी।','Older During sheets can be uploaded without email or kind. A blank kind appears as Type not recorded. Public assignment links need no registration. Old Assignment columns are ignored.')+'</p>':'')+'</section>';
 }
 function openCallingUpload(){
  if(!owner()||previewRole||view!=='masterData')return;
@@ -1151,7 +1183,7 @@ if(duplicates||rejected.length||receipt?.nameReview||receipt?.phoneReview){
   (receipt?'<p>'+receipt.stored+' '+at('રો સાચવાઈ','पंक्तियां सेव हुईं','rows saved')+'</p><p>'+at('નામની ચકાસણી','नाम की जांच','Name review')+' · '+receipt.nameReview+'<br>'+at('ફોનની ચકાસણી','फ़ोन की जांच','Phone review')+' · '+receipt.phoneReview+'</p>':'')+(duplicates?'<p>'+duplicates+' '+at('ડુપ્લિકેટ ફોન નંબર છોડ્યા','डुप्लिकेट फोन नंबर छोड़े गए','duplicate phone rows skipped')+'</p>':'')+details);
 }else toast(at('ડેટા Upload થયો. હજી કોઈને ફાળવ્યો નથી.','डेटा Upload हुआ। अभी किसी को आवंटित नहीं हुआ।','Uploaded. Data has not been automatically assigned.'))}catch(e){toast(e.message)}finally{button.disabled=false;input.disabled=false}}
 function connections(){if(!owner())return;$('app').innerHTML='<section class="card"><h2>'+at('ડેટા અને જોડાણો · ફક્ત Owner','डेटा और कनेक्शन · सिर्फ Owner','Data and connections · Owner only')+'</h2><p>'+at('CSV અપલોડ Master Dataમાં અને ફાળવણી Data Allocationમાં કરો. આ વિભાગ બહારના Registration Dashboardનું જોડાણ અને Export માટે છે.','CSV Master Data में अपलोड करें और Data Allocation में बाँटें। यह भाग Registration Dashboard कनेक्शन और Export के लिए है।','Upload files in Master Data and assign records in Data Allocation. This section is for the external registration connection and exports.')+'</p><h3>Registration Dashboard</h3><p>'+at('સીધું Auto-sync હજી જોડાયું નથી. હાલમાં CSV Uploadથી ડેટા લો.','सीधा Auto-sync अभी नहीं जुड़ा। फिलहाल CSV Upload करें।','Direct automatic sync is not connected yet. Use CSV uploads for now.')+'</p><a href="https://dashboard.coachforlife.in/register/r-07t8028" target="_blank" rel="noopener">Registration Dashboard</a><p><button class="ghost" onclick="exportData()">CSV Download</button></p><p>'+at('Assignment Submit આ સોફ્ટવેરમાં જ થશે; અલગ Google Form જરૂરી નહીં પડે.','Assignment इसी सॉफ्टवेयर में Submit होंगे; अलग Google Form की जरूरत नहीं।','Assignments are submitted in this app; no separate Google Form is needed.')+'</p></section>'}
-function guide(){const rows=[['Overview','Owner / Head / Leader','See registrations, calls and four assignment Done / Not done counts for your own scope.'],['Master Data','Owner only','Upload Excel or CSV records for India or International.'],['Data Allocation','Owner only','Create batch/team, allocate Leader → Member → count, and Lock/Unlock Mission/During.'],['ICL Calling Desk','Member calls; Head/Leader view only','Members see only their assigned sheet, search and call filters. Record outcome and remark before the next call. Done assignments need no reminder.'],['Team & roles','Owner edits; Head/Leader view scope','Head → Leader → Member. Move a member by editing their Leader; work follows the same member ID. Assigned work must transfer before removal.'],['Login','Owner creates/resets; each staff member uses their own ID','Owner-created Email/Login ID and Password. Use the same Password every time; no personal password setup is needed. Reset closes old sessions. Leader tags never replace passwords.'],['Materials','Owner only','Upload and download private workshop files.'],['Assignment Management','Owner only','Set assignment dates, edit questions, copy permanent links and review submissions.'],['Assignments','Participants with their personal link','A1: select options. A2–4: type answers or upload notebook photos. Drafts stay on this device; Done appears after successful Submit.'],['Next PAW & reminders','Owner / ICL Head','Announcement reminders run only from one calendar month before the announced PAW date.'],['Activity history','Owner only','Review who changed records. Historic allocations remain audit history.']];$('app').innerHTML='<section class="card"><h2>'+at('સરળ ઉપયોગ માર્ગદર્શિકા','सरल उपयोग मार्गदर्शिका','Simple usage guide')+'</h2><p>'+at('દરેક વિભાગમાં કોને પ્રવેશ છે તે Menu નીચે લખ્યું છે.','हर विभाग का प्रवेश Menu के नीचे लिखा है।','Each menu shows who can use it.')+'</p><div class="paw-guide-grid">'+rows.filter(r=>owner()||D.me.role==='member'&&['ICL Calling Desk','Login','Assignments'].includes(r[0])||['head','leader'].includes(D.me.role)&&['Overview','ICL Calling Desk','Team & roles','Login','Next PAW & reminders'].includes(r[0])).map(r=>'<article class="paw-guide-item"><h3>'+r[0]+'</h3><p><b>'+r[1]+'</b><br>'+guideDescription(r[0],r[2])+'</p></article>').join('')+'</div></section>'}
+function guide(){const rows=[['Overview','Owner / Head / Leader','See registrations, calls and four assignment Done / Not done counts for your own scope.'],['Master Data','Owner only','Upload Excel or CSV records for India or International.'],['Data Allocation','Owner only','Create batch/team, allocate Leader → Member → count, and Lock/Unlock Mission/During.'],['ICL Calling Desk','Member calls; Head/Leader view only','Members see only their assigned sheet, search and call filters. Record outcome and remark before the next call. Done assignments need no reminder.'],['Team & roles','Owner edits; Head/Leader view scope','Head → Leader → Member. Move a member by editing their Leader; work follows the same member ID. Assigned work must transfer before removal.'],['Login','Owner creates/resets; each staff member uses their own ID','Owner-created Email/Login ID and Password. Use the same Password every time; no personal password setup is needed. Reset closes old sessions. Leader tags never replace passwords.'],['Materials','Owner only','Upload and download private workshop files.'],['Assignment Management','Owner only','Edit questions, share public links and review submissions. Schedules apply only to personal links.'],['Assignments',at('લિંક ધરાવતી કોઈપણ વ્યક્તિ','लिंक वाला कोई भी व्यक्ति','Anyone with the public link'),'No workshop registration required. Select options for A1. Type answers or upload notebook photos for A2–4. Return in the same browser with the same details to resume.'],['Next PAW & reminders','Owner / ICL Head','Announcement reminders run only from one calendar month before the announced PAW date.'],['Activity history','Owner only','Review who changed records. Historic allocations remain audit history.']];$('app').innerHTML='<section class="card"><h2>'+at('સરળ ઉપયોગ માર્ગદર્શિકા','सरल उपयोग मार्गदर्शिका','Simple usage guide')+'</h2><p>'+at('દરેક વિભાગમાં કોને પ્રવેશ છે તે Menu નીચે લખ્યું છે.','हर विभाग का प्रवेश Menu के नीचे लिखा है।','Each menu shows who can use it.')+'</p><div class="paw-guide-grid">'+rows.filter(r=>owner()||D.me.role==='member'&&['ICL Calling Desk','Login','Assignments'].includes(r[0])||['head','leader'].includes(D.me.role)&&['Overview','ICL Calling Desk','Team & roles','Login','Next PAW & reminders'].includes(r[0])).map(r=>'<article class="paw-guide-item"><h3>'+r[0]+'</h3><p><b>'+r[1]+'</b><br>'+guideDescription(r[0],r[2])+'</p></article>').join('')+'</div></section>'}
 const restoredCallDrafts=new Set();
 function persistCallDraft(){if(previewRole||!D?.me.id||!callFormSession)return;draftDb('put','call:'+D.me.id+':'+callFormSession,callDraft[callFormSession])}
 function clearStoredCallDraft(id){if(D?.me.id&&!previewRole)draftDb('delete','call:'+D.me.id+':'+id)}
@@ -1161,7 +1193,7 @@ if(typeof addEventListener==='function'){addEventListener('offline',()=>toast(at
 function assignmentWindowLabel(reason){const labels={'Not published':['હજી Publish નથી','अभी Publish नहीं','Not published'],'Dates not set':['તારીખો નક્કી થવાની બાકી','तारीखें तय होनी बाकी','Dates not set'],'Not started':['હજી શરૂ નથી થયું','अभी शुरू नहीं हुआ','Not started'],'Closed':['સમય પૂરો થયો','समय समाप्त','Closed'],'Open':['ખુલ્લું છે','खुला है','Open']};if(labels[reason])return at(...labels[reason]);const m=reason.match(/session (\d)/);return m?at('Session '+m[1]+' પૂરો થયા પછી ખૂલશે','Session '+m[1]+' पूरा होने के बाद खुलेगा','Opens after session '+m[1]):reason}
 function eventsHome(){legacyEventsHome();if(D.events?.promotionActive===false)$('app').innerHTML='<div class="notice">'+at('Announcement Reminders શરૂ થશે: ','Announcement Reminders शुरू होंगे: ','Announcement reminders start: ')+esc(D.events.announcementStarts||'PAW date pending')+'</div>'+$('app').innerHTML}
 
-function guideDescription(key,fallback){const x={'Overview':['પોતાની જવાબદારી પ્રમાણે Registration, Calls અને ચારેય Assignmentના Done / Not done જુઓ.','अपनी जिम्मेदारी के Registration, Calls और चारों Assignment के Done / Not done देखें।'],'Data Allocation':['ફક્ત Owner: નવી Batch/ટીમ, India/International Upload, Leader → Member → Calls ફાળવણી અને Mission/During Lock–Unlock.','सिर्फ Owner: नई Batch/टीम, India/International Upload, Leader → Member → Calls आवंटन और Mission/During Lock–Unlock.'],'ICL Calling Desk':['Memberને ફક્ત પોતાની Sheet મળે. દરેક Call પછી પરિણામ અને Remark ભરવું જરૂરી છે. Done Assignment માટે Reminderની જરૂર નથી. Head અને Leader ફક્ત પોતાને સોંપાયેલું કામ જોઈ શકે.','Member को सिर्फ अपनी Sheet मिलेगी। हर Call के बाद परिणाम और Remark जरूरी हैं। Done Assignment का Reminder न दें। Head और Leader अपनी जिम्मेदारी का काम देखेंगे।'],'Team & roles':['Headની નીચે Leader અને તેમની નીચે Members છે. Memberનો Leader બદલશો તો તેનું કામ એ જ ID સાથે નવી ટીમમાં દેખાશે. દૂર કરતાં પહેલાં સોંપાયેલું કામ Transfer કરો.','Head के नीचे Leader और उनके Members हैं। Member का Leader बदलने पर काम उसी ID से नई टीम में दिखेगा। हटाने से पहले काम Transfer करें।'],'Login':['Owner અલગ Email/Password આપે છે. એ જ Passwordથી સીધી Sheet ખોલો; નવો Password બનાવવો જરૂરી નથી. Resetથી જૂની Sessions બંધ થશે. Leader Tag Password નથી.','Owner अलग Email/Password देगा। उसी Password से सीधे Sheet खोलें; नया Password बनाना जरूरी नहीं। Reset से पुराने Session बंद होंगे। Leader Tag Password नहीं है।'],'Assignment Management':['ફક્ત Owner: ખાનગી PPT/Files, ચાર Sessionના સમય, Assignment પ્રશ્નો અને શરૂઆત/છેલ્લી તારીખ. મૂળ પ્રશ્નો ઉમેર્યા પછી જ Publish કરો.','सिर्फ Owner: निजी PPT/Files, चार Session के समय, Assignment प्रश्न और शुरू/अंत तारीख। मूल प्रश्न जोड़ने के बाद ही Publish करें।'],'Assignments':['Participantની વ્યક્તિગત Link. A1માં વિકલ્પો પસંદ કરો; A2–4માં જવાબ લખો અથવા notebookના ફોટા નાખો. સફળ Submit પછી જ Done દેખાશે.','Participant की निजी Link। A1 में विकल्प चुनें; A2–4 में उत्तर लिखें या notebook के फोटो डालें। सफल Submit के बाद Done दिखेगा।'],'Next PAW & reminders':['જાહેર થયેલી PAW તારીખના એક મહિના પહેલાંથી જ Announcement Reminders શરૂ થશે.','घोषित PAW तारीख से एक माह पहले ही Announcement Reminders शुरू होंगे।'],'Activity history':['ફક્ત Owner: કોણે શું બદલ્યું તેની જૂની નોંધો. અગાઉની ફાળવણી ઇતિહાસ તરીકે સચવાય છે.','सिर्फ Owner: किसने क्या बदला उसका रिकॉर्ड। पुराने आवंटन इतिहास में सुरक्षित रहते हैं।']};return x[key]?at(x[key][0],x[key][1],fallback):fallback}
+function guideDescription(key,fallback){const x={'Overview':['પોતાની જવાબદારી પ્રમાણે Registration, Calls અને ચારેય Assignmentના Done / Not done જુઓ.','अपनी जिम्मेदारी के Registration, Calls और चारों Assignment के Done / Not done देखें।'],'Data Allocation':['ફક્ત Owner: નવી Batch/ટીમ, India/International Upload, Leader → Member → Calls ફાળવણી અને Mission/During Lock–Unlock.','सिर्फ Owner: नई Batch/टीम, India/International Upload, Leader → Member → Calls आवंटन और Mission/During Lock–Unlock.'],'ICL Calling Desk':['Memberને ફક્ત પોતાની Sheet મળે. દરેક Call પછી પરિણામ અને Remark ભરવું જરૂરી છે. Done Assignment માટે Reminderની જરૂર નથી. Head અને Leader ફક્ત પોતાને સોંપાયેલું કામ જોઈ શકે.','Member को सिर्फ अपनी Sheet मिलेगी। हर Call के बाद परिणाम और Remark जरूरी हैं। Done Assignment का Reminder न दें। Head और Leader अपनी जिम्मेदारी का काम देखेंगे।'],'Team & roles':['Headની નીચે Leader અને તેમની નીચે Members છે. Memberનો Leader બદલશો તો તેનું કામ એ જ ID સાથે નવી ટીમમાં દેખાશે. દૂર કરતાં પહેલાં સોંપાયેલું કામ Transfer કરો.','Head के नीचे Leader और उनके Members हैं। Member का Leader बदलने पर काम उसी ID से नई टीम में दिखेगा। हटाने से पहले काम Transfer करें।'],'Login':['Owner અલગ Email/Password આપે છે. એ જ Passwordથી સીધી Sheet ખોલો; નવો Password બનાવવો જરૂરી નથી. Resetથી જૂની Sessions બંધ થશે. Leader Tag Password નથી.','Owner अलग Email/Password देगा। उसी Password से सीधे Sheet खोलें; नया Password बनाना जरूरी नहीं। Reset से पुराने Session बंद होंगे। Leader Tag Password नहीं है।'],'Assignment Management':['પ્રશ્નો સુધારો, જાહેર લિંક શેર કરો અને જવાબો તપાસો. સમય ફક્ત વ્યક્તિગત લિંક માટે લાગુ પડે છે.','सवाल बदलें, सार्वजनिक लिंक शेयर करें और जवाब देखें। समय केवल निजी लिंक पर लागू होता है।'],'Assignments':['વર્કશોપમાં નોંધણી જરૂરી નથી. A1માં વિકલ્પો પસંદ કરો. A2–4માં જવાબ લખો અથવા નોટબુકના ફોટા અપલોડ કરો. કામ ચાલુ રાખવા એ જ બ્રાઉઝરમાં એ જ વિગતો ભરો.','वर्कशॉप में रजिस्ट्रेशन जरूरी नहीं है। A1 में विकल्प चुनें। A2–4 में उत्तर लिखें या नोटबुक के फोटो डालें। आगे काम करने के लिए उसी ब्राउज़र में वही जानकारी भरें।'],'Next PAW & reminders':['જાહેર થયેલી PAW તારીખના એક મહિના પહેલાંથી જ Announcement Reminders શરૂ થશે.','घोषित PAW तारीख से एक माह पहले ही Announcement Reminders शुरू होंगे।'],'Activity history':['ફક્ત Owner: કોણે શું બદલ્યું તેની જૂની નોંધો. અગાઉની ફાળવણી ઇતિહાસ તરીકે સચવાય છે.','सिर्फ Owner: किसने क्या बदला उसका रिकॉर्ड। पुराने आवंटन इतिहास में सुरक्षित रहते हैं।']};return x[key]?at(x[key][0],x[key][1],fallback):fallback}
 
 function showLoginChooser(){
  D=null;liveData=null;

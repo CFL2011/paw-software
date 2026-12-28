@@ -62,7 +62,7 @@ if (!existing) {
   }
 }
 db.exec('BEGIN IMMEDIATE');try{
- for(const migration of ['0012_state_revision_guard.sql','0013_calling_runtime.sql'])db.exec(readFileSync(join(root,'drizzle',migration),'utf8'));
+ for(const migration of ['0012_state_revision_guard.sql','0013_calling_runtime.sql','0014_public_assignments.sql'])db.exec(readFileSync(join(root,'drizzle',migration),'utf8'));
  const accessRow=db.prepare("SELECT value FROM app_state WHERE id='main' AND json_type(value,'$.batchMemberAccess') IS NOT 'object'").get();
  if(accessRow){const accessRoot=JSON.parse(accessRow.value);initializeBatchMemberAccess(accessRoot);db.prepare("UPDATE app_state SET value=?,revision=revision+1 WHERE id='main'").run(JSON.stringify(accessRoot));}
  db.exec('COMMIT');

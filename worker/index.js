@@ -76,7 +76,7 @@ async function purgeArchivedBatch(env,root,batchId,revision,actor,confirmation){
    record_json=json_set('{}','$.calls',CASE WHEN COALESCE(json_extract(record_json,'$.calls'),0)>0 OR COALESCE(json_extract(record_json,'$.lastCallAt'),'')<>'' OR EXISTS(
     SELECT 1 FROM json_each(json_extract(record_json,'$.callLog')) WHERE json_extract(value,'$.placed') IS NOT 0) THEN 1 ELSE 0 END,
     '$.earlierBatchIds',json_extract(record_json,'$.earlierBatchIds')) WHERE batch_id=?`,batchId),
-  ...['master_allocation_log','staff_roster_receipts','batch_team_passwords','batch_join_requests','team_join_sessions','participant_links','assignment_entry_sessions','assignment_settings','assignment_submissions','assignment_submission_history','workshop_files']
+  ...['master_allocation_log','staff_roster_receipts','batch_team_passwords','batch_join_requests','team_join_sessions','participant_links','assignment_entry_sessions','public_assignment_participants','assignment_settings','assignment_submissions','assignment_submission_history','workshop_files']
    .map(table=>cleanup('DELETE FROM '+table+' WHERE batch_id=?',batchId)),
  ];
  const queueId='batch-file-cleanup:'+batchId;

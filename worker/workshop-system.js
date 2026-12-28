@@ -157,19 +157,12 @@ const wJson=(x,status=200)=>new Response(JSON.stringify(x),{status,headers:{'Con
 function completeAssignmentContent(id,c){return !!c?.title&&!!c.questions?.length&&c.questions.every(q=>q.prompt&&String(q.prompt).trim()&&(id!==1||(q.options?.length===4&&q.options.every(o=>o.text&&String(o.text).trim()))))}
 export function assignmentWindow(s,setting,now=Date.now()){if(!setting?.published)return{open:false,reason:'Not published'};if(!setting.opens_at||!setting.closes_at)return{open:false,reason:'Dates not set'};const end=setting.after_session?Date.parse(s.workshop?.sessionEnds?.[setting.after_session-1]+'+05:30'):0;if(setting.after_session&&(!Number.isFinite(end)||now<end))return{open:false,reason:'Opens after session '+setting.after_session};if(now<setting.opens_at)return{open:false,reason:'Not started'};if(now>setting.closes_at)return{open:false,reason:'Closed'};return{open:true,reason:'Open'}}
 function participantAssignmentWindow(s,setting,contact,id){
+  if(contact.publicEntry||!setting)return {open:true,reason:'Open'};
   const until=contact.assignmentReopenedUntil?.[id];
   if(setting?.published&&until&&Date.now()<=until)return {open:true,reason:'Open'};
   return assignmentWindow(s,setting);
 }
 async function wRoot(env){const row=await env.DB.prepare('SELECT value,revision FROM app_state WHERE id=?').bind('main').first();if(!row)wFail('Workshop not available',404);return{row,root:await hydrateCallingRuntime(env,JSON.parse(row.value))}}
-function hasWorkshopRegistration(contact){
- return contact.status==='Registered' ||
-   contact.callLog?.some(call=>call.status==='Registered'&&call.placed!==false) ||
-   /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(contact.registrationEmail||'').trim());
-}
-function requireWorkshopRegistration(contact){
- if(!hasWorkshopRegistration(contact))wFail('This assignment requires a confirmed PAW Workshop registration for this batch.',403);
-}
 const entryName=value=>String(value||'').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
 const entryEmail=value=>String(value||'').trim().toLowerCase();
 function entryPhone(value,india){
@@ -180,39 +173,73 @@ function entryPhone(value,india){
 }
 function entryIsIndia(contact){return contact.region!=='international'&&(!contact.country||/^(india|bharat|भारत|ભારત)$/i.test(contact.country.trim()))}
 const registrationFingerprint=contact=>wHash(JSON.stringify([entryName(contact.name),entryPhone(contact.phone,entryIsIndia(contact)),entryEmail(contact.registrationEmail)]));
+const publicGrant='public-assignment-v1';
+function assignmentBatch(root,id){
+ const batch=id==='main'?root:Object.hasOwn(root.batches||{},id)?root.batches[id]:null;
+ return batch&&!batch.archivedAt?batch:null;
+}
+async function publicParticipant(env,batch,id){
+ if(!/^public-[a-f0-9]{64}$/.test(id))return null;
+ const row=await env.DB.prepare('SELECT * FROM public_assignment_participants WHERE batch_id=? AND contact_id=?').bind(batch,id).first();
+ return row?{id,name:row.name,publicEntry:true,writeToken:row.write_token,assignmentPhotoReviews:JSON.parse(row.reviews_json)}:null;
+}
+async function publicParticipantList(env,batch){
+ const rows=await env.DB.prepare(`SELECT p.contact_id,p.name,p.phone,p.email,p.reviews_json,group_concat(s.assignment) AS done
+   FROM public_assignment_participants p LEFT JOIN assignment_submissions s
+   ON s.batch_id=p.batch_id AND s.contact_id=p.contact_id
+   WHERE p.batch_id=? AND p.write_token<>'' GROUP BY p.contact_id ORDER BY p.updated_at DESC`).bind(batch).all();
+ return rows.results.map(row=>{
+  const done=(row.done||'').split(',').map(Number);
+  return {id:row.contact_id,name:row.name,phone:row.phone,email:row.email,publicEntry:true,
+    assignments:[1,2,3,4].map(id=>done.includes(id)),assignmentPhotoReviews:JSON.parse(row.reviews_json)};
+ });
+}
+// The same compare-and-swap protects photo reviews and final writes. Public
+// entries never write to the batch roster or advance the calling revision.
+function publicAssignmentUpdate(env,batch,contact,nonce){
+ return env.DB.prepare(`UPDATE public_assignment_participants SET reviews_json=?,write_token=?,updated_at=?
+   WHERE batch_id=? AND contact_id=? AND write_token=?`)
+   .bind(JSON.stringify(contact.assignmentPhotoReviews||{}),nonce,Date.now(),batch,contact.id,contact.writeToken);
+}
 async function verifyAssignmentEntry(req,env){
  if(req.method!=='POST')wFail('Method not allowed',405);
  if(Number(req.headers.get('Content-Length'))>4096)wFail('Request too large.',413);
- const {batch,assignment,name,phone,email}=await req.json(),id=Number(assignment);
- const invalid='Enter your registered name and either your registered mobile number or email for this PAW batch.';
+ const {batch,assignment,name,phone,email,resumeKey}=await req.json(),id=Number(assignment);
+ const invalid='Enter your name and a valid mobile number or email address.';
  const validPhone=typeof phone==='string'&&phone.length<=35&&/^[+\d\s().-]+$/.test(phone)&&/^\d{7,15}$/.test(entryPhone(phone,false));
  const validEmail=typeof email==='string'&&email.length<=254&&/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(entryEmail(email));
  if(typeof batch!=='string'||!/^[-a-zA-Z0-9_]{1,100}$/.test(batch)||![1,2,3,4].includes(id)||
   typeof name!=='string'||name.length>100||!entryName(name)||(!validPhone&&!validEmail))wFail(invalid,400);
- const now=Date.now(),windowMs=15*60*1000;
- const keys=[['ip',req.headers.get('CF-Connecting-IP')||'local']];
+ const now=Date.now(),windowMs=15*60*1000,ip=req.headers.get('CF-Connecting-IP');
+ // Hostinger strips forwarding headers. Keep a separate aggregate limit there.
+ const keys=[['ip',ip||'local']];
  if(validPhone)keys.push(['phone',batch+':'+entryPhone(phone,true)]);
  if(validEmail)keys.push(['email',batch+':'+entryEmail(email)]);
  const counters=await Promise.all(keys.map(async ([type,value])=>env.DB.prepare(`INSERT INTO member_auth_limits(key,attempts,window_start) VALUES(?,1,?)
    ON CONFLICT(key) DO UPDATE SET attempts=CASE WHEN window_start<=? THEN 1 ELSE attempts+1 END,
    window_start=CASE WHEN window_start<=? THEN excluded.window_start ELSE window_start END RETURNING attempts`)
    .bind(type+':assignment:'+await wHash(value),now,now-windowMs,now-windowMs).first()));
- if(counters[0].attempts>120||counters.slice(1).some(counter=>counter.attempts>12))wFail('Too many attempts. Try again in 15 minutes.',429);
- const {root}=await wRoot(env),s=batch==='main'?root:root.batches?.[batch];
- const matches=s&&!s.archivedAt?(s.contacts||[]).filter(contact=>{
-  if(contact.team!=='during'||entryName(contact.name)!==entryName(name)||!hasWorkshopRegistration(contact))return false;
-  const india=entryIsIndia(contact);
-  return (validEmail&&entryEmail(contact.registrationEmail)===entryEmail(email))||
-   (validPhone&&[contact.phone,contact.registrationPhoneOriginal].some(saved=>saved&&entryPhone(saved,india)===entryPhone(phone,india)));
- }):[];
- if(matches.length!==1)wFail(invalid,403);
- const [contact]=matches,token=wRandom();
+ if(counters[0].attempts>(ip?120:2400)||counters.slice(1).some(counter=>counter.attempts>12))wFail('Too many attempts. Try again in 15 minutes.',429);
+ const {root}=await wRoot(env);
+ if(!assignmentBatch(root,batch))wFail('This assignment link is unavailable. Check the batch link.',403);
+ // Matching a name/number must never give someone a workshop contact's answers.
+ // The private browser key groups all four assignments for this person only.
+ const secret=typeof resumeKey==='string'&&/^[\w-]{32,128}$/.test(resumeKey)?resumeKey:wRandom();
+ const primary=validPhone?'tel:'+entryPhone(phone,true):'email:'+entryEmail(email);
+ const cid='public-'+await wHash(JSON.stringify([publicGrant,secret,batch,entryName(name),primary]));
+ const token=wRandom();
  await env.DB.batch([
   env.DB.prepare('DELETE FROM assignment_entry_sessions WHERE expires_at<=?').bind(now),
+  env.DB.prepare(`DELETE FROM public_assignment_participants WHERE batch_id=? AND write_token='' AND updated_at<?
+   AND NOT EXISTS (SELECT 1 FROM workshop_files WHERE batch_id=? AND contact_id=public_assignment_participants.contact_id)`)
+   .bind(batch,now-24*60*60*1000,batch),
+  env.DB.prepare(`INSERT INTO public_assignment_participants(batch_id,contact_id,name,phone,email,updated_at) VALUES(?,?,?,?,?,?)
+    ON CONFLICT(batch_id,contact_id) DO UPDATE SET updated_at=excluded.updated_at WHERE write_token=''`)
+   .bind(batch,cid,name.trim().replace(/\s+/g,' '),validPhone?phone.trim():'',validEmail?entryEmail(email):'',now),
   env.DB.prepare('INSERT INTO assignment_entry_sessions VALUES(?,?,?,?,?,?)')
-   .bind(await wHash(token),batch,contact.id,id,await registrationFingerprint(contact),now+8*60*60*1000),
+   .bind(await wHash(token),batch,cid,id,publicGrant,now+8*60*60*1000),
  ]);
- return wJson({token,draftKey:await wHash('assignment-draft:'+batch+':'+contact.id+':'+id)});
+ return wJson({token,draftKey:await wHash('assignment-draft:'+batch+':'+cid+':'+id)});
 }
 async function participantAuth(req,env){
  const token=(req.headers.get('Authorization')||'').replace(/^Bearer /,'');
@@ -221,11 +248,12 @@ async function participantAuth(req,env){
  const shared=await env.DB.prepare('SELECT * FROM assignment_entry_sessions WHERE token_hash=? AND expires_at>?').bind(hash,Date.now()).first();
  const grant=shared||await env.DB.prepare('SELECT * FROM participant_links WHERE token_hash=?').bind(hash).first();
  if(!grant)wFail('This assignment session expired or its link was replaced. Open the link again.',401);
- const {root,row}=await wRoot(env),s=grant.batch_id==='main'?root:root.batches?.[grant.batch_id];
- const contact=s?.contacts?.find(c=>c.id===grant.contact_id&&c.team==='during');
- if(!contact||s.archivedAt)wFail('Participant not found',404);
- requireWorkshopRegistration(contact);
- if(shared&&shared.registration_hash!==await registrationFingerprint(contact))wFail('Registration details changed. Open the assignment link again.',401);
+ const {root,row}=await wRoot(env),s=assignmentBatch(root,grant.batch_id);
+ if(!s)wFail('Participant not found',404);
+ const isPublic=shared?.registration_hash===publicGrant;
+ const contact=isPublic?await publicParticipant(env,grant.batch_id,grant.contact_id):s.contacts?.find(c=>c.id===grant.contact_id&&c.team==='during');
+ if(!contact)wFail('Participant not found',404);
+ if(shared&&!isPublic&&shared.registration_hash!==await registrationFingerprint(contact))wFail('Registration details changed. Open the assignment link again.',401);
  return{root,row,s,contact,grant};
 }
 async function readSettings(env,batch){return(await env.DB.prepare('SELECT * FROM assignment_settings WHERE batch_id=? ORDER BY assignment').bind(batch).all()).results}
@@ -233,8 +261,8 @@ async function validPhoto(file){const b=new Uint8Array(await file.slice(0,16).ar
 function fileName(name){return String(name||'file').replace(/[^\p{L}\p{M}\p{N}._ -]/gu,'_').slice(0,140)}
 async function storeFile(env,file,{batch,cid=null,assignment=null,kind}){if(!env.FILES)wFail('File storage is not connected.',503);if(!file||typeof file.arrayBuffer!=='function')wFail('Choose a file.');const limit=kind==='material'?25*1024*1024:8*1024*1024;if(file.size<1||file.size>limit)wFail(kind==='material'?'File limit: 25 MB.':'Photo limit: 8 MB.');if(kind==='submission'&&!await validPhoto(file))wFail('Upload JPG, PNG, WebP notebook photos or a PDF of typed answers.');if(kind==='material'&&!['application/pdf','application/vnd.ms-powerpoint','application/vnd.openxmlformats-officedocument.presentationml.presentation','image/png','image/jpeg','image/webp'].includes(file.type))wFail('Use PDF, PPT/PPTX, JPG, PNG or WebP.');const id=crypto.randomUUID(),key=kind+'/'+batch+'/'+id,name=fileName(file.name),at=new Date().toISOString();await env.FILES.put(key,await file.arrayBuffer(),{httpMetadata:{contentType:file.type}});try{await env.DB.prepare('INSERT INTO workshop_files VALUES(?,?,?,?,?,?,?,?,?,?)').bind(id,batch,cid,assignment,kind,name,file.type,key,file.size,at).run()}catch(e){await env.FILES.delete(key);throw e}return{id,name,size:file.size}}
 async function downloadFile(env,file){if(!file)wFail('File not found',404);const object=await env.FILES?.get(file.object_key);if(!object)wFail('File unavailable',404);return new Response(object.body,{headers:{'Content-Type':file.mime,'Content-Disposition':"attachment; filename*=UTF-8''"+encodeURIComponent(file.name),'X-Content-Type-Options':'nosniff','Cache-Control':'private, no-store'}})}
-export async function participantApi(req,env){try{const url=new URL(req.url);if(req.method!=='GET'&&req.headers.get('Origin')!==url.origin)wFail('Invalid origin',403);if(url.pathname==='/api/participant-verify')return await verifyAssignmentEntry(req,env);const ctx=await participantAuth(req,env),{root,row,s,contact,grant}=ctx,settings=await readSettings(env,grant.batch_id);if(url.pathname==='/api/participant-file'){const file=await env.DB.prepare('SELECT * FROM workshop_files WHERE id=? AND batch_id=? AND contact_id=? AND kind=? AND (? IS NULL OR assignment=?)').bind(url.searchParams.get('id'),grant.batch_id,contact.id,'submission',grant.assignment??null,grant.assignment??null).first();return await downloadFile(env,file)}
-if(req.method==='GET'){const submissions=(await env.DB.prepare('SELECT assignment,language,answers_json,files_json,submitted_at FROM assignment_submissions WHERE batch_id=? AND contact_id=?').bind(grant.batch_id,contact.id).all()).results;return wJson({participant:{name:contact.name},batchName:s.batchName||'PAW 29',assignments:(grant.assignment?[grant.assignment]:[1,2,3,4]).map(id=>{const setting=settings.find(x=>x.assignment===id),template=assignmentTemplates(s)[id-1],submission=submissions.find(x=>x.assignment===id);return{id,type:id===1?'profile':'written',window:participantAssignmentWindow(s,setting,contact,id),opensAt:setting?.opens_at,closesAt:Math.max(setting?.closes_at||0,contact.assignmentReopenedUntil?.[id]||0),templateVersion:template?.updatedAt||null,content:setting?.published?Object.fromEntries(Object.entries(template?.content||{}).filter(([language,content])=>completeAssignmentContent(id,content))):{},photoReview:contact.assignmentPhotoReviews?.[id]||null,done:!contact.assignmentReopenedUntil?.[id]&&(!!submission||!!contact.assignments?.[id-1]),submission:submission?{language:submission.language,...unpackProfileAnswers(submission.answers_json),files:JSON.parse(submission.files_json),at:submission.submitted_at}:null}})})}
+export async function participantApi(req,env){try{const url=new URL(req.url);if(req.method!=='GET'&&req.headers.get('Origin')!==url.origin)wFail('Invalid origin',403);if(url.pathname==='/api/participant-verify')return await verifyAssignmentEntry(req,env);const ctx=await participantAuth(req,env),{root,row,s,contact,grant}=ctx,settings=contact.publicEntry?[]:await readSettings(env,grant.batch_id);if(url.pathname==='/api/participant-file'){const file=await env.DB.prepare('SELECT * FROM workshop_files WHERE id=? AND batch_id=? AND contact_id=? AND kind=? AND (? IS NULL OR assignment=?)').bind(url.searchParams.get('id'),grant.batch_id,contact.id,'submission',grant.assignment??null,grant.assignment??null).first();return await downloadFile(env,file)}
+if(req.method==='GET'){const submissions=(await env.DB.prepare('SELECT assignment,language,answers_json,files_json,submitted_at FROM assignment_submissions WHERE batch_id=? AND contact_id=?').bind(grant.batch_id,contact.id).all()).results;return wJson({participant:{name:contact.name},batchName:s.batchName||'PAW 29',assignments:(grant.assignment?[grant.assignment]:[1,2,3,4]).map(id=>{const setting=settings.find(x=>x.assignment===id),template=assignmentTemplates(s)[id-1],submission=submissions.find(x=>x.assignment===id);return{id,type:id===1?'profile':'written',window:participantAssignmentWindow(s,setting,contact,id),opensAt:setting?.opens_at,closesAt:Math.max(setting?.closes_at||0,contact.assignmentReopenedUntil?.[id]||0),templateVersion:template?.updatedAt||null,content:(!setting||setting.published)?Object.fromEntries(Object.entries(template?.content||{}).filter(([language,content])=>completeAssignmentContent(id,content))):{},photoReview:contact.assignmentPhotoReviews?.[id]||null,done:!contact.assignmentReopenedUntil?.[id]&&(!!submission||!!contact.assignments?.[id-1]),submission:submission?{language:submission.language,...unpackProfileAnswers(submission.answers_json),files:JSON.parse(submission.files_json),at:submission.submitted_at}:null}})})}
 if(req.method!=='POST')wFail('Method not allowed',405);if(url.pathname==='/api/participant-upload'){const action=url.searchParams.get('action');
 const f=action?null:await req.formData(),id=Number(action?url.searchParams.get('assignment'):f.get('assignment')),setting=settings.find(x=>x.assignment===id);if((grant.assignment&&grant.assignment!==id)||![2,3,4].includes(id)||!participantAssignmentWindow(s,setting,contact,id).open)wFail('Assignment is not open.',403);const count=await env.DB.prepare('SELECT COUNT(*) AS n FROM workshop_files WHERE batch_id=? AND contact_id=? AND assignment=?').bind(grant.batch_id,contact.id,id).first();if(count.n>=40&&(!action||action==='start'))wFail('Photo limit reached. Contact your ICL member.');if(action)return await workshopMultipart(req,env,grant.batch_id,url,action,{contactId:contact.id,assignment:id});return wJson(await storeFile(env,f.get('file'),{batch:grant.batch_id,cid:contact.id,assignment:id,kind:'submission'}))}
 const b=await req.json(),id=Number(b.assignment),setting=settings.find(x=>x.assignment===id),window=participantAssignmentWindow(s,setting,contact,id);if(grant.assignment&&grant.assignment!==id)wFail('Open the link for this assignment.',403);if(![1,2,3,4].includes(id)||!window.open)wFail(window.reason||'Assignment is closed.',403);if(!assignmentLanguageCodes(id).includes(b.language))wFail('Choose a language.');const template=assignmentTemplates(s)[id-1];if(b.templateVersion!==undefined&&b.templateVersion!==(template?.updatedAt||null))wFail('Assignment questions changed. Reopen the assignment before submitting.',409);const content=template?.content?.[b.language];if(!completeAssignmentContent(id,content))wFail('Assignment content is not ready in this language.');const answers=b.answers&&typeof b.answers==='object'&&!Array.isArray(b.answers)?b.answers:{},files=Array.isArray(b.files)?[...new Set(b.files)]:[];if(files.length>8)wFail('Upload up to 8 photos per submission.');if(id===1&&files.length)wFail('Assignment 1 requires selecting the options.');for(const q of content.questions){if(id===1){if(!Number.isInteger(answers[q.id])||answers[q.id]<0||answers[q.id]>3)wFail('Choose one option for every question.')}else if((!String(answers[q.id]||'').trim()&&!files.length)||String(answers[q.id]||'').length>10000)wFail('Answer every question, or attach your notebook photos.')}const savedFiles=[];for(const fid of files){const f=await env.DB.prepare('SELECT id,name,size FROM workshop_files WHERE id=? AND batch_id=? AND contact_id=? AND assignment=? AND kind=?').bind(fid,grant.batch_id,contact.id,id,'submission').first();if(!f)wFail('A photo does not belong to this assignment.');savedFiles.push(f)}const review=contact.assignmentPhotoReviews?.[id];
@@ -242,7 +270,8 @@ if(files.length){
   if(b.requestReview===true){
     if(review?.status==='approved'&&review.version===(template?.updatedAt||null)&&review.language===b.language&&JSON.stringify(review.files.map(f=>f.id))===JSON.stringify(files))wFail('These files are approved. Submit the assignment.');
     contact.assignmentPhotoReviews={...contact.assignmentPhotoReviews,[id]:{status:'pending',language:b.language,version:template?.updatedAt||null,files:savedFiles}};
-    const saved=await env.DB.prepare('UPDATE app_state SET value=?,revision=revision+1 WHERE id=? AND revision=?').bind(serializeCallingRoot(root),'main',row.revision).run();
+    const saved=contact.publicEntry?await publicAssignmentUpdate(env,grant.batch_id,contact,crypto.randomUUID()).run():
+      await env.DB.prepare('UPDATE app_state SET value=?,revision=revision+1 WHERE id=? AND revision=?').bind(serializeCallingRoot(root),'main',row.revision).run();
     if(!saved.meta.changes)wFail('Another update arrived. Retry sending for review.',409);
     return wJson({reviewPending:true});
   }
@@ -250,7 +279,31 @@ if(files.length){
      JSON.stringify(review.files.map(f=>f.id))!==JSON.stringify(files))wFail('Notebook photos must be approved before submission.',409);
 }else if(b.requestReview)wFail('Attach notebook photos for review.');
 if(contact.assignmentPhotoReviews)delete contact.assignmentPhotoReviews[id];
-const normalized=Object.fromEntries(content.questions.map(q=>[q.id,id===1?answers[q.id]:String(answers[q.id]||'').trim()])),at=new Date().toISOString(),nonce=crypto.randomUUID();const profileScore=id===1?tallyPersonalityProfile(content.questions,normalized):null;if(profileScore)normalized.__personalityScore=profileScore;contact.assignments=contact.assignments||[false,false,false,false];contact.assignments[id-1]=true;if(contact.assignmentReopenedUntil)delete contact.assignmentReopenedUntil[id];contact.assignmentUpdatedAt=at;root.submissionWriteToken=nonce;const rootUpdate=env.DB.prepare('UPDATE app_state SET value=?,revision=revision+1 WHERE id=? AND revision=?').bind(serializeCallingRoot(root),'main',row.revision),write=env.DB.prepare("INSERT INTO assignment_submissions(batch_id,contact_id,assignment,language,answers_json,files_json,submitted_at,revision) SELECT ?,?,?,?,?,?,?,1 WHERE EXISTS(SELECT 1 FROM app_state WHERE id='main' AND revision=? AND json_extract(value,'$.submissionWriteToken')=?) ON CONFLICT(batch_id,contact_id,assignment) DO UPDATE SET language=excluded.language,answers_json=excluded.answers_json,files_json=excluded.files_json,submitted_at=excluded.submitted_at,revision=assignment_submissions.revision+1").bind(grant.batch_id,contact.id,id,b.language,JSON.stringify(normalized),JSON.stringify(savedFiles),at,row.revision+1,nonce);const result=await env.DB.batch([rootUpdate,write]);if(!result[0].meta.changes||!result[1].meta.changes)wFail('Another update arrived. Retry Submit; your answers are still here.',409);return wJson({ok:true,done:true,submittedAt:at,...(profileScore&&{profileScore})})
+const normalized=Object.fromEntries(content.questions.map(q=>[q.id,id===1?answers[q.id]:String(answers[q.id]||'').trim()]));
+const at=new Date().toISOString(),nonce=crypto.randomUUID();
+const profileScore=id===1?tallyPersonalityProfile(content.questions,normalized):null;
+if(profileScore)normalized.__personalityScore=profileScore;
+let update,guard,guardArgs;
+if(contact.publicEntry){
+ update=publicAssignmentUpdate(env,grant.batch_id,contact,nonce);
+ guard='SELECT 1 FROM public_assignment_participants WHERE batch_id=? AND contact_id=? AND write_token=?';
+ guardArgs=[grant.batch_id,contact.id,nonce];
+}else{
+ contact.assignments=contact.assignments||[false,false,false,false];contact.assignments[id-1]=true;
+ if(contact.assignmentReopenedUntil)delete contact.assignmentReopenedUntil[id];
+ contact.assignmentUpdatedAt=at;root.submissionWriteToken=nonce;
+ update=env.DB.prepare('UPDATE app_state SET value=?,revision=revision+1 WHERE id=? AND revision=?').bind(serializeCallingRoot(root),'main',row.revision);
+ guard="SELECT 1 FROM app_state WHERE id='main' AND revision=? AND json_extract(value,'$.submissionWriteToken')=?";
+ guardArgs=[row.revision+1,nonce];
+}
+const write=env.DB.prepare(`INSERT INTO assignment_submissions(batch_id,contact_id,assignment,language,answers_json,files_json,submitted_at,revision)
+ SELECT ?,?,?,?,?,?,?,1 WHERE EXISTS(${guard})
+ ON CONFLICT(batch_id,contact_id,assignment) DO UPDATE SET language=excluded.language,answers_json=excluded.answers_json,
+ files_json=excluded.files_json,submitted_at=excluded.submitted_at,revision=assignment_submissions.revision+1`)
+ .bind(grant.batch_id,contact.id,id,b.language,JSON.stringify(normalized),JSON.stringify(savedFiles),at,...guardArgs);
+const result=await env.DB.batch([update,write]);
+if(!result[0].meta.changes||!result[1].meta.changes)wFail('Another update arrived. Retry Submit. Your answers are still here.',409);
+return wJson({ok:true,done:true,submittedAt:at,...(profileScore&&{profileScore})})
 }catch(e){return wJson({error:e.status?e.message:'Could not complete the assignment request.'},e.status||500)}}
 const workshopPartBytes = 8 * 1024 * 1024;
 const workshopMaxBytes = 4 * 1024 * 1024 * 1024;
@@ -319,10 +372,11 @@ async function workshopMultipart(req, env, batch, url, action, submission) {
     .bind(id,batch,submission?.contactId??null,submission?.assignment??null,submission?'submission':'material',name,mime,key,expected,new Date().toISOString()).run();
   return wJson({id,name,size:expected});
 }
-export async function workshopStaffApi(req,env,ctx){try{const{root,s,u,batchId,ownerAuthorized}=ctx,url=new URL(req.url);if(url.pathname==='/api/participant-link'){if(req.method!=='POST')wFail('Method not allowed',405);const b=await req.json(),c=ctx.visible.find(c=>c.id===b.contactId&&c.team==='during');if(!c)wFail('Participant not found',404);requireWorkshopRegistration(c);const token=wRandom(),hash=await wHash(token);await env.DB.prepare('INSERT INTO participant_links(token_hash,batch_id,contact_id,created_at) VALUES(?,?,?,?) ON CONFLICT(batch_id,contact_id) DO UPDATE SET token_hash=excluded.token_hash,created_at=excluded.created_at').bind(hash,batchId,c.id,new Date().toISOString()).run();return wJson({url:url.origin+'/assignments#key='+token,name:c.name})}
+export async function workshopStaffApi(req,env,ctx){try{const{root,s,u,batchId,ownerAuthorized}=ctx,url=new URL(req.url);if(url.pathname==='/api/participant-link'){if(req.method!=='POST')wFail('Method not allowed',405);const b=await req.json(),c=ctx.visible.find(c=>c.id===b.contactId&&c.team==='during');if(!c)wFail('Participant not found',404);const token=wRandom(),hash=await wHash(token);await env.DB.prepare('INSERT INTO participant_links(token_hash,batch_id,contact_id,created_at) VALUES(?,?,?,?) ON CONFLICT(batch_id,contact_id) DO UPDATE SET token_hash=excluded.token_hash,created_at=excluded.created_at').bind(hash,batchId,c.id,new Date().toISOString()).run();return wJson({url:url.origin+'/assignments#key='+token,name:c.name})}
 if(url.pathname==='/api/submissions'){
   const cid=url.searchParams.get('contact');
-  const contact=ctx.visible.find(c=>c.id===cid&&c.team==='during');
+  const contact=ctx.visible.find(c=>c.id===cid&&c.team==='during')||
+    (ownerAuthorized&&await publicParticipant(env,batchId,cid));
   if(!contact)wFail('Participant not found',404);
   const fields='assignment,language,answers_json,files_json,submitted_at,revision';
   const rows=(await env.DB.prepare('SELECT '+fields+' FROM assignment_submissions WHERE batch_id=? AND contact_id=? ORDER BY assignment').bind(batchId,cid).all()).results;
@@ -340,14 +394,17 @@ if(url.pathname==='/api/assignment-photo-review'){
   const {contactId,assignment,decision,checked,fileIds,language,version}=await req.json();
   if(![2,3,4].includes(assignment)||!['approved','changes'].includes(decision))wFail('Invalid review.');
   const fresh=await wRoot(env),batch=batchId==='main'?fresh.root:fresh.root.batches?.[batchId];
-  const contact=batch?.contacts.find(c=>c.id===contactId&&c.team==='during'),review=contact?.assignmentPhotoReviews?.[assignment];
+  if(!batch||batch.archivedAt)wFail('Batch unavailable.',404);
+  const contact=batch.contacts.find(c=>c.id===contactId&&c.team==='during')||await publicParticipant(env,batchId,contactId);
+  const review=contact?.assignmentPhotoReviews?.[assignment];
   if(!review||review.status!=='pending'||review.language!==language||review.version!==version||
      JSON.stringify(review.files.map(f=>f.id))!==JSON.stringify(fileIds))wFail('The review changed. Open the record again.',409);
   const template=assignmentTemplates(batch)[assignment-1],questions=template.content[review.language]?.questions||[];
   if(decision==='approved'&&((template.updatedAt||null)!==review.version||!questions.length||
       !Array.isArray(checked)||!questions.every(q=>checked.includes(q.id))))wFail('Check every current question before approving.');
   review.status=decision;
-  const saved=await env.DB.prepare('UPDATE app_state SET value=?,revision=revision+1 WHERE id=? AND revision=?').bind(serializeCallingRoot(fresh.root),'main',fresh.row.revision).run();
+  const saved=contact.publicEntry?await publicAssignmentUpdate(env,batchId,contact,crypto.randomUUID()).run():
+    await env.DB.prepare('UPDATE app_state SET value=?,revision=revision+1 WHERE id=? AND revision=?').bind(serializeCallingRoot(fresh.root),'main',fresh.row.revision).run();
   if(!saved.meta.changes)wFail('Another update arrived. Open the record and retry.',409);
   return wJson({ok:true});
 }
@@ -374,14 +431,14 @@ if(url.pathname==='/api/assignment-reopen'){
   if(!result[0].meta.changes)wFail('Another update arrived. Retry reopening.',409);
   return wJson({until});
 }
-if(url.pathname==='/api/submission-file'){const f=await env.DB.prepare('SELECT * FROM workshop_files WHERE id=? AND batch_id=? AND kind=?').bind(url.searchParams.get('id'),batchId,'submission').first();if(!f||!ctx.visible.some(c=>c.id===f.contact_id))wFail('File not found',404);return await downloadFile(env,f)}
+if(url.pathname==='/api/submission-file'){const f=await env.DB.prepare('SELECT * FROM workshop_files WHERE id=? AND batch_id=? AND kind=?').bind(url.searchParams.get('id'),batchId,'submission').first();if(!f||(!ctx.visible.some(c=>c.id===f.contact_id)&&!(ownerAuthorized&&await publicParticipant(env,batchId,f.contact_id))))wFail('File not found',404);return await downloadFile(env,f)}
 if(!ownerAuthorized)wFail('Owner only',403);if(url.pathname==='/api/workshop-file')return await downloadFile(env,await env.DB.prepare('SELECT * FROM workshop_files WHERE id=? AND batch_id=? AND kind=?').bind(url.searchParams.get('id'),batchId,'material').first());if(url.pathname==='/api/workshop-upload'){if(req.method!=='POST')wFail('Method not allowed',405);const action=url.searchParams.get('action');if(action)return await workshopMultipart(req,env,batchId,url,action);const f=await req.formData();return wJson(await storeFile(env,f.get('file'),{batch:batchId,kind:'material'}))}
 if(url.pathname==='/api/certificate-file')return await downloadFile(env,await env.DB.prepare('SELECT * FROM workshop_files WHERE id=? AND kind=?').bind(url.searchParams.get('id'),'certificate').first());
 if(url.pathname==='/api/certificate-upload'){if(req.method!=='POST')wFail('Method not allowed',405);const f=await req.formData(),file=f.get('file');if(!file||!['image/png','image/jpeg','image/webp'].includes(file.type)||!await validPhoto(file))wFail('Use a PNG, JPG or WebP image.');return wJson(await storeFile(env,file,{batch:batchId,kind:'certificate'}))}
 if(url.pathname==='/api/certificate-setup'){
 if(req.method==='GET')return wJson({facilitators:root.certificateFacilitators||[],setup:s.certificateSetup||{},workshopDates:s.workshop?.dates||[]});
 if(req.method!=='POST')wFail('Method not allowed',405);const b=await req.json();if(!Array.isArray(b.facilitators)||b.facilitators.length>5)wFail('Add up to five facilitators.');const clean=x=>String(x||'').trim().slice(0,140),facilitators=b.facilitators.filter(x=>clean(x.name)).map(x=>({id:clean(x.id)||crypto.randomUUID(),name:clean(x.name),signature:clean(x.signature)}));if(new Set(facilitators.map(x=>x.id)).size!==facilitators.length)wFail('Duplicate facilitator.');const setup={templates:{},facilitatorIds:[],message:String(b.setup?.message||'').slice(0,4000)};for(const kind of ['participant','mission','during'])setup.templates[kind]=clean(b.setup?.templates?.[kind]);if(!Array.isArray(b.setup?.facilitatorIds)||b.setup.facilitatorIds.length>2)wFail('Select up to two signatories.');setup.facilitatorIds=[...new Set(b.setup.facilitatorIds.filter(Boolean).map(clean))];if(setup.facilitatorIds.some(id=>!facilitators.some(f=>f.id===id)))wFail('Selected facilitator was removed.');for(const id of [...facilitators.map(f=>f.signature),...Object.values(setup.templates)].filter(Boolean)){const file=await env.DB.prepare('SELECT id FROM workshop_files WHERE id=? AND kind=?').bind(id,'certificate').first();if(!file)wFail('Upload the certificate or signature again.');}const fresh=await wRoot(env);if(Number(b.revision)!==fresh.row.revision)wFail('Another update arrived. Refresh and retry.',409);const target=batchId==='main'?fresh.root:fresh.root.batches?.[batchId];if(!target)wFail('Batch not found',404);fresh.root.certificateFacilitators=facilitators;target.certificateSetup={...setup,updatedAt:new Date().toISOString()};const saved=await env.DB.prepare('UPDATE app_state SET value=?,revision=revision+1 WHERE id=? AND revision=?').bind(serializeCallingRoot(fresh.root),'main',fresh.row.revision).run();if(!saved.meta.changes)wFail('Another update arrived. Refresh and retry.',409);return wJson({ok:true});}
-if(req.method==='GET'){const files=(await env.DB.prepare('SELECT id,name,size,created_at FROM workshop_files WHERE batch_id=? AND kind=? ORDER BY created_at DESC').bind(batchId,'material').all()).results;return wJson({settings:await readSettings(env,batchId),files})}if(req.method!=='POST')wFail('Method not allowed',405);const b=await req.json(),id=Number(b.assignment);if(![1,2,3,4].includes(id)||!Number.isInteger(b.afterSession)||b.afterSession<0||b.afterSession>4)wFail('Select an assignment and session.');const opens=Number(b.opensAt),closes=Number(b.closesAt);if(!Number.isFinite(opens)||!Number.isFinite(closes)||opens<=0||closes<=opens)wFail('Set valid start and end dates.');if(b.published&&!Object.values(assignmentTemplates(s)[id-1]?.content||{}).some(c=>completeAssignmentContent(id,c)))wFail('Complete the assignment questions and options before publishing.');await env.DB.prepare('INSERT INTO assignment_settings(batch_id,assignment,published,opens_at,closes_at,after_session) VALUES(?,?,?,?,?,?) ON CONFLICT(batch_id,assignment) DO UPDATE SET published=excluded.published,opens_at=excluded.opens_at,closes_at=excluded.closes_at,after_session=excluded.after_session').bind(batchId,id,b.published?1:0,opens,closes,b.afterSession).run();return wJson({ok:true})
+if(req.method==='GET'){const files=(await env.DB.prepare('SELECT id,name,size,created_at FROM workshop_files WHERE batch_id=? AND kind=? ORDER BY created_at DESC').bind(batchId,'material').all()).results;return wJson({settings:await readSettings(env,batchId),files,publicParticipants:await publicParticipantList(env,batchId)})}if(req.method!=='POST')wFail('Method not allowed',405);const b=await req.json(),id=Number(b.assignment);if(![1,2,3,4].includes(id)||!Number.isInteger(b.afterSession)||b.afterSession<0||b.afterSession>4)wFail('Select an assignment and session.');const opens=Number(b.opensAt),closes=Number(b.closesAt);if(!Number.isFinite(opens)||!Number.isFinite(closes)||opens<=0||closes<=opens)wFail('Set valid start and end dates.');if(b.published&&!Object.values(assignmentTemplates(s)[id-1]?.content||{}).some(c=>completeAssignmentContent(id,c)))wFail('Complete the assignment questions and options before publishing.');await env.DB.prepare('INSERT INTO assignment_settings(batch_id,assignment,published,opens_at,closes_at,after_session) VALUES(?,?,?,?,?,?) ON CONFLICT(batch_id,assignment) DO UPDATE SET published=excluded.published,opens_at=excluded.opens_at,closes_at=excluded.closes_at,after_session=excluded.after_session').bind(batchId,id,b.published?1:0,opens,closes,b.afterSession).run();return wJson({ok:true})
 }catch(e){return wJson({error:e.status?e.message:'Workshop request failed.'},e.status||500)}}
 
 export async function assignmentOneDemo(req,url){
