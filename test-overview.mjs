@@ -11,3 +11,20 @@ const wholeLeader=ctx.overviewSelection(rows,users,['mission'],'mission','l1',''
 console.log('Passed: every leader/member group and metric uses the same exact selection; locked phases excluded.');
 const partition=metrics([c('p1','m',1,'Registered'),c('p2','m',1,'Registered'),c('p3','m',1,'વાત થઈ'),c('p4','m',1,'ફરી કૉલ'),c('p5','m',1,'ફરી કૉલ'),c('p6','m',1,'જવાબ નથી')]);assert.equal(partition.called,6);assert.equal(partition.attended,3);assert.equal(partition.callbacks,2);assert.equal(partition.noanswer,1);assert.equal(partition.called,partition.attended+partition.callbacks+partition.noanswer+partition.outcomeMissing);assert.equal(metrics([c('legacy','m',1,'બાકી')]).outcomeMissing,1);assert.equal(metrics([c('pending','m',0,'બાકી',{remarkPending:true})]).remarksPending,1);assert(Array.from(ctx.overviewReasons(c('pending','m',0,'બાકી',{remarkPending:true}))).includes('remark'));
 console.log('Passed: exact 6 = 3 attended + 2 callback + 1 no answer, legacy missing outcomes and pending remarks.');
+
+// Simulate a stale filter from another team, including a participant with no member.
+{
+ const roster=[...users,{id:'m3',role:'member',team:'mission',leader:'l2',active:true}];
+ const data=[...rows,c('outside','m3',1)];
+ const scoped=(actor,l,m)=>ctx.overviewSelection(data,roster,['mission'],'mission',l,m,actor);
+ const own=scoped(users[0],'l2','m3');
+ assert.deepEqual(Array.from(own.selected,x=>x.id),['a','b','c','d']);
+ assert.deepEqual(Array.from(own.members,x=>x.id),['m1','m2']);
+ assert.equal(scoped(users[0],'','m2').metrics.total,2);
+ const mine=scoped(users[2],'l2','m3');
+ assert.deepEqual(Array.from(mine.selected,x=>x.id),['a','b']);
+ assert.equal(mine.metrics.called,1);
+ assert.equal(mine.metrics.attempts,2);
+ assert.equal(scoped({role:'head'},'','').metrics.total,6);
+ assert.equal(scoped({role:'head'},'l2','').metrics.total,1);
+}
