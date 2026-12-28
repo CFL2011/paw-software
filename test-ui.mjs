@@ -259,11 +259,19 @@ const c={D:{me:{role:'member',id:'m'},users:[{id:'m',name:'Old Member',role:'mem
   {id:'m1',name:'Member One',role:'member',leader:'l1',team:'mission'},
   {id:'m2',name:'Member Two',role:'member',leader:'l2',team:'mission'},
  ].map(user=>({...user,active:true}));
- const c=vm.createContext({D:{me:users[0],users,batchName:'PAW 30'},team:'mission',
+ let openSheet;
+ app.querySelectorAll=()=>[{dataset:{sheet:'m1'},addEventListener:(event,fn)=>{openSheet=fn}}];
+ const c=vm.createContext({activeBatch:'b',go:page=>{app.page=page},D:{me:users[0],users,batchName:'PAW 30'},team:'mission',
   $:()=>app,at:(_g,_h,e)=>e,esc:String,tn:()=> 'Mission PAW Calling Team'});
  vm.runInContext(script.slice(script.indexOf('function teamFlowHome(){'),script.indexOf('function callingDataLockPanel()')),c);
  c.teamFlowHome();
  assert.match(app.innerHTML,/Current Head/);
+ assert.match(app.innerHTML,/roles-you/);
+ assert.match(app.innerHTML,/data-sheet="m2"/);
+ openSheet();
+ assert.equal(c.headDeskLeader,'l1');
+ assert.equal(c.deskMember,'m1');
+ assert.equal(app.page,'desk');
  assert.match(app.innerHTML,/Leader One/);
  assert.match(app.innerHTML,/Leader Two/);
  assert.match(app.innerHTML,/Member Two/);

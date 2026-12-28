@@ -594,6 +594,8 @@ async function openMemberAccount(id,changeLogin=false,shareNow=false){
 }
 function navPurpose(v){const map={overview:[role[D.me.role],role[D.me.role],role[D.me.role]],masterData:['ફાઇલ અપલોડ','फ़ाइल अपलोड','Upload files'],contacts:['ટીમને ફાળવણી','टीम को आवंटन','Assign to team'],desk:['Member: Calls · Head/Leader: View','Member: Calls · Head/Leader: View','Member calls · Head/Leader view'],members:['Head → Leader → Member','Head → Leader → Member','Head → Leader → Member'],workshop:['ફક્ત Owner · Files અને Assignment Setup','सिर्फ Owner · Files और Assignment Setup','Owner only · Files and assignment setup'],assignmentSetup:['દરેક Assignmentની કાયમી લિંક','हर Assignment की स्थायी लिंक','Permanent assignment links'],guide:['તમારી જવાબદારી મુજબ મદદ','आपकी भूमिका अनुसार मदद','Help for your role'],events:['Owner / ICL Head · PAW પહેલાં ૧ મહિનો','Owner / ICL Head · PAW से १ माह पहले','Owner / ICL Head · one month before PAW'],history:['ફક્ત Owner · જૂની નોંધો','सिर्फ Owner · पुराने रिकॉर्ड','Owner only · audit history']};return map[v]?at(...map[v]):''}
 function teamFlowHome(){
+ const you=u=>u.id===D.me.id?' <span class="roles-you">'+at('તમે','आप','You')+'</span>':'';
+ const openLabel=at('કૉલ શીટ જુઓ','कॉल शीट देखें','View calling sheet');
  const visible=D.users.filter(u=>u.active&&(u.team===team||u.team==='both'));
  const isLeader=D.me.role==='leader';
  const heads=(D.callingHeads||visible.filter(u=>u.role==='head')).filter(u=>u.team===team||u.team==='both');
@@ -603,21 +605,37 @@ function teamFlowHome(){
  const unassigned=members.filter(u=>!leaderIds.has(u.leader));
  const renderMembers=people=>people.length?'<ul class="roles-member-list">'+people.map(member=>{
   const initials=esc(member.name.trim().split(/\s+/).slice(0,2).map(word=>word[0]).join('').toUpperCase());
-  return '<li><span class="roles-avatar" aria-hidden="true">'+initials+'</span><strong>'+esc(member.name)+'</strong></li>';
+  return '<li><span class="roles-avatar" aria-hidden="true">'+initials+'</span><strong><small>ICL Member</small>'+esc(member.name)+'</strong>'+
+   (leaderIds.has(member.leader)&&member.team===team?'<button type="button" class="ghost" data-sheet="'+esc(member.id)+'" aria-label="'+openLabel+' · '+esc(member.name)+'">'+openLabel+' →</button>':'')+'</li>';
  }).join('')+'</ul>':'<p class="roles-empty">'+at('હજુ કોઈ Member ઉમેરાયો નથી.','अभी कोई Member नहीं जोड़ा गया है।','No members added yet.')+'</p>';
  $('app').innerHTML='<section class="roles-page">'+
-  '<div class="roles-hero"><div><p>'+esc(D.batchName||'PAW 29')+' · '+esc(tn(team))+'</p><h2>'+
-  (isLeader?at('મારી ટીમ','मेरी टीम','My team'):at('તમારી Calling Team','आपकी Calling Team','Your calling team'))+'</h2></div>'+
+  '<div class="roles-hero"><div><h2>'+esc(D.batchName||'PAW')+' · '+esc(tn(team))+'</h2><p>'+
+  (isLeader?at('તમારી ટીમના મેમ્બર અહીં છે. કૉલ અને નોંધ જોવા નામની બાજુમાં કૉલ શીટ ખોલો.','यहाँ आपकी टीम के सदस्य हैं। कॉल और नोट देखने के लिए नाम के पास कॉल शीट खोलें।','My team lists the members you lead. Open a calling sheet to review calls and remarks.'):
+   at('દરેક લીડર નીચે તેમના મેમ્બર છે. કૉલ અને નોંધ જોવા મેમ્બરની કૉલ શીટ ખોલો.','हर लीडर के नीचे उनके सदस्य हैं। कॉल और नोट देखने के लिए सदस्य की कॉल शीट खोलें।','Each leader’s members are listed below their name. Open a member’s calling sheet to review calls and remarks.'))+'</p></div>'+
   '<div class="roles-counts"><span><strong>'+leaders.length+'</strong> ICL '+(leaders.length===1?'Leader':'Leaders')+'</span><span><strong>'+members.length+'</strong> ICL '+(members.length===1?'Member':'Members')+'</span></div></div>'+
   '<section class="roles-heads"><h3>'+('ICL '+(heads.length===1?'Head':'Heads'))+'</h3>'+
-  (heads.length?'<ul>'+heads.map(head=>'<li>'+esc(head.name)+'</li>').join('')+'</ul>':'<p>'+at('હજુ Head નક્કી નથી.','अभी Head तय नहीं है।','No head assigned yet.')+'</p>')+'</section>'+
+  (heads.length?'<ul>'+heads.map(head=>'<li>'+esc(head.name)+you(head)+'</li>').join('')+'</ul>':'<p>'+at('હજુ Head નક્કી નથી.','अभी Head तय नहीं है।','No head assigned yet.')+'</p>')+'</section>'+
   '<div class="roles-leaders">'+leaders.map(leader=>{
    const own=members.filter(member=>member.leader===leader.id);
-   return '<section class="roles-leader"><div class="roles-leader-title"><div><p>ICL Leader</p><h3>'+esc(leader.name)+'</h3></div><span>'+own.length+' '+(own.length===1?'Member':'Members')+'</span></div>'+
+   return '<section class="roles-leader"><div class="roles-leader-title"><div><p>ICL Leader</p><h3>'+esc(leader.name)+you(leader)+'</h3></div><span>'+own.length+' '+(own.length===1?'Member':'Members')+'</span></div>'+
     renderMembers(own)+'</section>';
   }).join('')+
   (unassigned.length?'<section class="roles-leader roles-unassigned"><div class="roles-leader-title"><h3>'+at('Leader નક્કી કરવાના બાકી','Leader तय करना बाकी','Leader not assigned')+'</h3></div>'+renderMembers(unassigned)+'</section>':'')+
-  '</div></section>';
+  '</div>'+
+  (!leaders.length&&!members.length?'<p class="roles-empty">'+at('આ ટીમમાં હજી કોઈ લીડર કે મેમ્બર નથી.','इस टीम में अभी कोई लीडर या सदस्य नहीं है।','No leaders or members in this team yet.')+'</p>':'')+
+  '<p class="small">'+at('ટીમની પ્રગતિ માટે Overview જુઓ. નામ કે લીડર બદલવા Ownerને જણાવો.','प्रगति के लिए Overview देखें। नाम या लीडर बदलने के लिए Owner से कहें।','For progress charts, open Overview. Ask the Owner to correct names or change a leader.')+'</p></section>';
+ for(const btn of $('app').querySelectorAll?.('[data-sheet]')||[]){
+  btn.addEventListener('click',()=>{
+   const person=members.find(m=>m.id===btn.dataset.sheet&&m.team===team);
+   if(!person||!leaderIds.has(person.leader))return;
+   if(D.me.role==='head'){
+    headDeskScope=JSON.stringify([D.me.id,activeBatch,team]);
+    headDeskLeader=person.leader;
+   }
+   deskMember=person.id;
+   go('desk');
+  });
+ }
 }
 
 function callingDataLockPanel(){
@@ -1265,7 +1283,7 @@ function guide(){
  const r=D.me.role, steps=[];
  const add=(page,title,gu,hi,en)=>steps.push({page,title,text:at(gu,hi,en)});
  const overviewLabel=at('કામનો સારાંશ','काम का सारांश','Overview');
- const teamLabel=at('ટીમ અને જવાબદારી','टीम और ज़िम्मेदारी','Team & roles');
+ const teamLabel=at('મારી ICL ટીમ','मेरी ICL टीम','My ICL team');
  const desk='ICL Calling Desk';
  if(r==='member'){
   add('overview',overviewLabel,'તમારા કરેલા અને બાકી કૉલનો ચાર્ટ જુઓ.','अपने किए और बाकी कॉल का चार्ट देखें।','Check your calling progress, callbacks and pending calls.');

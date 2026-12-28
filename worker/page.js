@@ -1400,6 +1400,20 @@ body:has(.session-summary) main > #home-shortcut { margin-block:var(--paw-gap) 0
  #modal { padding:14px; }
  #toast { max-width:calc(100vw - 24px); right:12px; }
 }
+#app .roles-page {gap:12px}
+#app .roles-hero {padding:16px;align-items:center;background:#fff!important;border:1px solid var(--line);color:#173956}
+#app .roles-hero h2,#app .roles-hero p {color:#173956!important}
+#app .roles-hero h2 {font-size:18px;margin:0 0 5px}
+#app .roles-hero p {margin:0;line-height:1.55}
+#app .roles-counts span {background:#edf4fb;color:#194368}
+#app .roles-heads {display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 16px}
+#app .roles-heads h3 {margin:0}
+#app .roles-leader-title h3 {font-size:17px}
+#app .roles-member-list button {font-size:13px;min-height:34px;padding:6px 10px}
+#app .roles-you {color:#056554;background:#dcf6ed;padding:3px 7px;border-radius:5px;font-size:12px}
+#app .roles-leaders {gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}
+#app .roles-member-list small {display:block;font-weight:500}
+body:has(.roles-page) #home-shortcut {display:none!important}
 </style><aside aria-label="PAW team"><div class="app-navigation"><div class="brand"><strong>PAW</strong> team</div><button type="button" class="nav-toggle" id="navToggle" aria-controls="nav" aria-expanded="false">Menu</button></div><div id="navigationLanguage"></div><div class="mobile-owner-nav" id="mobileOwnerNav" role="navigation" aria-label="Owner shortcuts"></div><nav class="nav is-collapsed" id="nav" aria-label="Main navigation"></nav><div class="asidefoot">Coach For Life<div id="sidebarSessionAction"></div></div></aside><div class="blessings-app-bar"><span class="blessings-app-brand">PAW Blessings</span><a href="/">Open PAW Team</a></div><main><header><div><div class="mobilebrand">PAW team</div><img class="page-cfl-logo" src="/coach-for-life-logo.png" alt="Coach For Life" width="512" height="140"><h1 id="title">કામનો સારાંશ</h1></div><div class="header-actions"><div id="headerLanguageSlot"></div><button type="button" class="ghost global-refresh" id="globalRefresh" onclick="refreshApp()" title="Reload and show the latest changes">↻ Refresh</button><div class="identity" id="identity">જોડાઈ રહ્યું છે…</div></div></header><div id="controls"></div><div id="teams" class="teams"></div><div id="app"><div class="card">ડેટા લોડ થઈ રહ્યો છે…</div></div><details class="card shortcut-guide" id="home-shortcut" hidden><summary id="home-shortcut-title"></summary><p id="home-shortcut-steps"></p><div class="shortcut-guide-controls"><button id="home-shortcut-add" type="button" hidden></button><button class="ghost" id="home-shortcut-close" type="button"></button></div></details><footer>PAW Team Hub · બધા સમય Asia/Kolkata પ્રમાણે · ફક્ત સોંપાયેલું કામ જ દેખાશે</footer></main><dialog id="modal"></dialog><div id="toast" role="status"></div><script src="/charts.js"></script><script>const navToggle = document.getElementById('navToggle');
 if (navToggle?.addEventListener) {
   const setNavigation = open => {
@@ -1523,7 +1537,7 @@ function go(v){view=D?.me.role==='member'&&!['blessings','dailyPosts','guide','o
  nav.push(['overview',tr('◫  કામનો સારાંશ')]);
  if(!previewRole)nav.push(['blessings','Blessings'],['dailyPosts',at('Daily Posts','रोज़ की पोस्ट','Daily Posts')]);
  if(isOwner)nav.push(['assignmentSetup','✎ Assignment Management'],['workshop','▦  Materials']);
- if(!isMember&&!isOwner)nav.push(['members',tr('♧  ટીમ અને જવાબદારી')]);
+ if(!isMember&&!isOwner)nav.push(['members',at('મારી ICL ટીમ','मेरी ICL टीम','My ICL team')]);
  if(cflRecipient())nav.push(['events',at('આગામી PAW અને Reminders','अगला PAW और Reminders','Next PAW & reminders')]);
  nav.push(['guide',tr('મદદ / દરેક Button')]);
  if(isOwner)nav.push(['owners',at('Owner ઍક્સેસ','Owner एक्सेस','Owner access')],['history',tr('◷  ફેરફારનો ઇતિહાસ')]);
