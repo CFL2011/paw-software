@@ -667,7 +667,18 @@ function showAssignmentDemoResult(){
 
 let workshopSettings=[],participantKey='',participantData=null,participantAssignment=0,participantLanguage='en',participantAnswers={},participantPhotos=[],participantCacheKey='';
 function localIst(ts){return ts?new Date(ts+19800000).toISOString().slice(0,16):''}
-async function workshopManager(){if(!owner()){lockedScreen();return}$('app').innerHTML='<section class="card"><h2>'+at('ખાનગી PPT / Workshop Files','निजी PPT / Workshop Files','Private PPT / workshop files')+'</h2><p>'+at('ફક્ત Owner જોઈ અને Download કરી શકે છે.','सिर्फ Owner देख और Download कर सकता है।','Only the Owner can view and download these files.')+'</p><div class="material-upload"><input id="workshopMaterial" type="file" accept=".pdf,.ppt,.pptx,.jpg,.jpeg,.png,.webp"><button id="workshopUploadButton" onclick="uploadWorkshopMaterial()">Upload</button></div><p class="small">Up to 4 GB per file.</p><p id="workshopUploadProgress" role="status"></p><div id="workshopFiles"></div></section>';await loadWorkshopConfiguration()}
+async function workshopManager(){if(!owner()){lockedScreen();return}$('app').innerHTML='<section class="card"><h2>'+at('ખાનગી PPT / Workshop Files','निजी PPT / Workshop Files','Private PPT / workshop files')+'</h2><p>'+at('ફક્ત Owner જોઈ અને Download કરી શકે છે.','सिर्फ Owner देख और Download कर सकता है।','Only the Owner can view and download these files.')+'</p><div class="material-upload"><input id="workshopMaterial" type="file" accept=".pdf,.ppt,.pptx,.jpg,.jpeg,.png,.webp"><button id="workshopUploadButton" disabled onclick="uploadWorkshopMaterial()">Upload</button></div><p id="workshopUploadLimit" class="small"></p><p id="workshopUploadProgress" role="status"></p><div id="workshopFiles"></div></section>';await loadWorkshopConfiguration().catch(()=>{if($('workshopUploadProgress'))$('workshopUploadProgress').textContent='Could not load Materials. Refresh to try again.'})}
+function showMaterialUploadLimit(limits){
+  const button=$('workshopUploadButton'),hint=$('workshopUploadLimit');
+  if(!button||!hint)return;
+  const {maxSize=0,chunkSize=0}=limits||{};
+  button.dataset.maxSize=String(maxSize);
+  button.dataset.chunkSize=String(chunkSize);
+  button.disabled=!maxSize;
+  hint.textContent=!maxSize?'Storage unavailable. Refresh to check again.':
+    chunkSize?at('ફાઇલ દીઠ 4 GB સુધી. મોટી ફાઇલ અપલોડ થાય ત્યાં સુધી આ પેજ ખુલ્લું રાખો.','हर फ़ाइल 4 GB तक। अपलोड पूरा होने तक यह पेज खुला रखें।','Up to 4 GB per file. Keep this page open during large uploads.'):
+    'Up to 25 MB per file. Large uploads are currently unavailable.';
+}
 async function loadWorkshopConfiguration(){
   const batch=activeBatch,section=view,files=$('workshopFiles'),assignments=$('workshopAssignments');
   const panel=section==='assignmentSetup'?$('assignmentParticipants'):null;
@@ -687,6 +698,7 @@ async function loadWorkshopConfiguration(){
     renderAssignmentParticipants();
   }
   workshopSettings=x.settings||[];
+  if(files)showMaterialUploadLimit(x.materialUpload);
   if(files)files.innerHTML=x.files.length?'<ul class="workshop-downloads">'+x.files.map(file=>
     '<li><span>'+esc(file.name)+'</span><a class="file-download" href="/api/workshop-file?id='+encodeURIComponent(file.id)+'&amp;batch='+encodeURIComponent(batch)+
     '">'+at('ડાઉનલોડ કરો','डाउनलोड करें','Download')+'</a></li>'
@@ -717,6 +729,7 @@ async function uploadFileInParts(file,endpoint,requestHeaders,scope,onProgress){
   }
   try{
       upload=await send('start',{name:file.name,mime:file.type,size:file.size});
+      if(!Number.isSafeInteger(upload.chunkSize)||upload.chunkSize<=0)throw Error('Invalid upload settings. Refresh and try again.');
       const parts=[];
       for(let offset=0;offset<file.size;offset+=upload.chunkSize){
         const end=Math.min(offset+upload.chunkSize,file.size);
@@ -732,27 +745,37 @@ async function uploadFileInParts(file,endpoint,requestHeaders,scope,onProgress){
 async function uploadWorkshopMaterial(){
   if(!owner()||previewRole)return;
   const input=$('workshopMaterial'),button=$('workshopUploadButton'),progress=$('workshopUploadProgress');
-  const file=input.files[0],batch=activeBatch;
-  if(!file||!file.size||file.size>4*1024*1024*1024){toast('Choose a file up to 4 GB.');return}
   if(button.disabled)return;
+  const file=input.files[0],batch=activeBatch,limit=Number(button.dataset.maxSize);
+  const chunkSize=Number(button.dataset.chunkSize);
+  if(!file||!file.size){progress.textContent='Choose a non-empty file.';return}
+  if(file.size>limit){progress.textContent=chunkSize?'Choose a file up to 4 GB.':'Choose a file up to 25 MB.';return}
   button.disabled=input.disabled=true;
   try{
     progress.textContent='Starting upload…';
-    if(file.size<=25*1024*1024){
+    if(!chunkSize||file.size<=chunkSize){
       const form=new FormData();form.append('file',file);
       const response=await fetch('/api/workshop-upload',{method:'POST',headers:{'X-Paw-Batch':batch},body:form});
-      if(!response.ok){const error=await response.json();throw Error(error.error||'Upload failed.')}
+      if(!response.ok){
+        const error=await response.json().catch(()=>({}));
+        throw Error(error.error||'Upload failed (HTTP '+response.status+').');
+      }
     }else{
-      await uploadFileInParts(file,'/api/workshop-upload',{'X-Paw-Batch':batch},{},percent=>{progress.textContent='Uploaded '+percent+'%'});
+      await uploadFileInParts(file,'/api/workshop-upload',{'X-Paw-Batch':batch},{},percent=>{
+        progress.textContent=percent===100?'Finishing upload…':'Uploaded '+percent+'%';
+      });
     }
     progress.textContent='Upload complete.';
     input.value='';
-    if(batch===activeBatch&&view==='workshop'&&input.isConnected)await loadWorkshopConfiguration();
     toast('Upload complete.');
+    if(batch===activeBatch&&view==='workshop'&&input.isConnected){
+      try{await loadWorkshopConfiguration()}
+      catch{progress.textContent='Upload complete. Refresh to see the file.'}
+    }
   }catch(error){
-    progress.textContent='Upload failed.';
-    toast(error.message||'Upload failed. Keep the file and retry.');
-  }finally{button.disabled=input.disabled=false}
+    progress.textContent=error.message||'Upload failed. Keep the file and retry.';
+    toast(progress.textContent);
+  }finally{button.disabled=!Number(button.dataset.maxSize);input.disabled=false}
 }
 async function downloadStaffFile(event,url){
   event.preventDefault();

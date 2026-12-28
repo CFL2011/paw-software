@@ -1,3 +1,4 @@
+import {createLocalFiles} from './local-files.mjs';
 import {initializeBatchMemberAccess} from '../worker/member-auth.js';
 import { readFileSync, readdirSync, mkdirSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -56,7 +57,6 @@ db.exec('BEGIN IMMEDIATE');try{
  if(accessRow){const accessRoot=JSON.parse(accessRow.value);initializeBatchMemberAccess(accessRoot);db.prepare("UPDATE app_state SET value=?,revision=revision+1 WHERE id='main'").run(JSON.stringify(accessRoot));}
  db.exec('COMMIT');
 }catch(error){if(db.isTransaction)db.exec('ROLLBACK');throw error;}
-db.exec('CREATE TABLE IF NOT EXISTS local_files (key TEXT PRIMARY KEY, body BLOB NOT NULL, uploaded TEXT NOT NULL)');
 db.exec('PRAGMA foreign_keys=ON');
 const saved = db.prepare("SELECT value FROM app_state WHERE id = 'main'").get();
 const owner = saved ? JSON.parse(saved.value).owner : 'local-owner';
@@ -95,26 +95,7 @@ const env = {
       }
     },
   },
-  FILES: {
-    async put(key, data) {
-      db.prepare('INSERT OR REPLACE INTO local_files VALUES (?, ?, ?)').run(
-        key, new Uint8Array(data), new Date().toISOString(),
-      );
-    },
-    async get(key) {
-      return db.prepare('SELECT body FROM local_files WHERE key = ?').get(key) ?? null;
-    },
-    async delete(key) {
-      db.prepare('DELETE FROM local_files WHERE key = ?').run(key);
-    },
-    async list({ limit, cursor }) {
-      const entries = db.prepare(
-        'SELECT key, length(body) AS size, uploaded FROM local_files WHERE key > ? ORDER BY key LIMIT ?',
-      ).all(cursor ?? '', limit + 1);
-      const objects = entries.slice(0, limit);
-      return { objects, truncated: entries.length > limit, cursor: objects.at(-1)?.key };
-    },
-  },
+  FILES: createLocalFiles(db, directory),
 };
 
 const port = Number(process.env.PAW_LOCAL_PORT ?? 4173);
@@ -153,7 +134,9 @@ const server = createServer(async (incoming, outgoing) => {
     if (cookies.length) responseHeaders['set-cookie'] = cookies;
     outgoing.writeHead(response.status, responseHeaders);
     if (response.body && incoming.method !== 'HEAD') {
-      Readable.fromWeb(response.body).on('error', () => outgoing.destroy()).pipe(outgoing);
+      const stream = Readable.fromWeb(response.body);
+      outgoing.once('close', () => stream.destroy());
+      stream.on('error', () => outgoing.destroy()).pipe(outgoing);
     } else {
       outgoing.end();
     }

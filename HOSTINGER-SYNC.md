@@ -27,7 +27,17 @@ Hostinger cron: every minute, run Node 24 using this site's environment file:
 Confirm actual paths in hosting before saving the cron. Test the configured
 persistent data directory by restarting/redeploying and verifying that owner
 login, workshop IDs and participant counts remain. Back up paw.sqlite using
-SQLite backup APIs, including uploaded local_files stored in that database.
+SQLite backup APIs. Include local_files, local_uploads, local_parts and
+workshop_files together. Keep the deployment's scripts/local-files.mjs alongside
+scripts/hosted.mjs. The app creates the extra SQLite tables at startup.
+
+Owner Materials accepts files through 4 GiB. The hosted client sends files
+over 4 MiB in 4 MiB parts. Keep the page open until upload completes.
+Retries of the same part are safe. Interrupted uploads that have been idle
+for 24 hours are cleared when a new multipart upload starts. SQLite may
+reuse the freed pages without shrinking its database file. Allow disk space
+for each file, the WAL, snapshots and normal app activity. Upload writes
+stop near the last 128 MiB of free space to protect other PAW operations.
 
 Verification: owner POST /api/cfl-sync, then GET /api/cfl-sync. First successful
 backfill must show PAW-30 with all 37 source registrations (or the current live

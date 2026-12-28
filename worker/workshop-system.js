@@ -259,8 +259,35 @@ async function participantAuth(req,env){
 async function readSettings(env,batch){return(await env.DB.prepare('SELECT * FROM assignment_settings WHERE batch_id=? ORDER BY assignment').bind(batch).all()).results}
 async function validPhoto(file){const b=new Uint8Array(await file.slice(0,16).arrayBuffer());return(file.type==='application/pdf'&&String.fromCharCode(...b.slice(0,5))==='%PDF-')||(b[0]===255&&b[1]===216&&b[2]===255&&file.type==='image/jpeg')||(b[0]===137&&b[1]===80&&b[2]===78&&b[3]===71&&file.type==='image/png')||(String.fromCharCode(...b.slice(0,4))==='RIFF'&&String.fromCharCode(...b.slice(8,12))==='WEBP'&&file.type==='image/webp')}
 function fileName(name){return String(name||'file').replace(/[^\p{L}\p{M}\p{N}._ -]/gu,'_').slice(0,140)}
-async function storeFile(env,file,{batch,cid=null,assignment=null,kind}){if(!env.FILES)wFail('File storage is not connected.',503);if(!file||typeof file.arrayBuffer!=='function')wFail('Choose a file.');const limit=kind==='material'?25*1024*1024:8*1024*1024;if(file.size<1||file.size>limit)wFail(kind==='material'?'File limit: 25 MB.':'Photo limit: 8 MB.');if(kind==='submission'&&!await validPhoto(file))wFail('Upload JPG, PNG, WebP notebook photos or a PDF of typed answers.');if(kind==='material'&&!['application/pdf','application/vnd.ms-powerpoint','application/vnd.openxmlformats-officedocument.presentationml.presentation','image/png','image/jpeg','image/webp'].includes(file.type))wFail('Use PDF, PPT/PPTX, JPG, PNG or WebP.');const id=crypto.randomUUID(),key=kind+'/'+batch+'/'+id,name=fileName(file.name),at=new Date().toISOString();await env.FILES.put(key,await file.arrayBuffer(),{httpMetadata:{contentType:file.type}});try{await env.DB.prepare('INSERT INTO workshop_files VALUES(?,?,?,?,?,?,?,?,?,?)').bind(id,batch,cid,assignment,kind,name,file.type,key,file.size,at).run()}catch(e){await env.FILES.delete(key);throw e}return{id,name,size:file.size}}
-async function downloadFile(env,file){if(!file)wFail('File not found',404);const object=await env.FILES?.get(file.object_key);if(!object)wFail('File unavailable',404);return new Response(object.body,{headers:{'Content-Type':file.mime,'Content-Disposition':"attachment; filename*=UTF-8''"+encodeURIComponent(file.name),'X-Content-Type-Options':'nosniff','Cache-Control':'private, no-store'}})}
+const materialTypes = {
+  pdf: 'application/pdf', ppt: 'application/vnd.ms-powerpoint',
+  pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp',
+};
+function materialMime(name, mime) {
+  // Some Windows file pickers send no type for PowerPoint files.
+  if (!mime || mime === 'application/octet-stream' || mime === 'application/zip') {
+    const extension = String(name).split('.').pop().toLowerCase();
+    mime = Object.hasOwn(materialTypes, extension) ? materialTypes[extension] : '';
+  }
+  if (!Object.values(materialTypes).includes(mime)) wFail('Use PDF, PPT/PPTX, JPG, PNG or WebP.');
+  return mime;
+}
+async function storeFile(env,file,{batch,cid=null,assignment=null,kind}) {
+  if(!env.FILES)wFail('File storage is not connected.',503);
+  if(!file||typeof file.arrayBuffer!=='function')wFail('Choose a file.');
+  const limit=kind==='material'?25*1024*1024:8*1024*1024;
+  if(file.size<1||file.size>limit)wFail(kind==='material'?'File limit: 25 MB.':'Photo limit: 8 MB.');
+  if(kind==='submission'&&!await validPhoto(file))wFail('Upload JPG, PNG, WebP notebook photos or a PDF of typed answers.');
+  const mime=kind==='material'?materialMime(file.name,file.type):file.type;
+  const id=crypto.randomUUID(),key=kind+'/'+batch+'/'+id,name=fileName(file.name),at=new Date().toISOString();
+  await env.FILES.put(key,await file.arrayBuffer(),{httpMetadata:{contentType:mime}});
+  try{
+    await env.DB.prepare('INSERT INTO workshop_files VALUES(?,?,?,?,?,?,?,?,?,?)').bind(id,batch,cid,assignment,kind,name,mime,key,file.size,at).run();
+  }catch(e){await env.FILES.delete(key);throw e}
+  return{id,name,size:file.size}
+}
+async function downloadFile(env,file){if(!file)wFail('File not found',404);const object=await env.FILES?.get(file.object_key);if(!object)wFail('File unavailable',404);return new Response(object.body,{headers:{'Content-Type':file.mime,'Content-Length':String(file.size),'Content-Disposition':"attachment; filename*=UTF-8''"+encodeURIComponent(file.name),'X-Content-Type-Options':'nosniff','Cache-Control':'private, no-store'}})}
 export async function participantApi(req,env){try{const url=new URL(req.url);if(req.method!=='GET'&&req.headers.get('Origin')!==url.origin)wFail('Invalid origin',403);if(url.pathname==='/api/participant-verify')return await verifyAssignmentEntry(req,env);const ctx=await participantAuth(req,env),{root,row,s,contact,grant}=ctx,settings=contact.publicEntry?[]:await readSettings(env,grant.batch_id);if(url.pathname==='/api/participant-file'){const file=await env.DB.prepare('SELECT * FROM workshop_files WHERE id=? AND batch_id=? AND contact_id=? AND kind=? AND (? IS NULL OR assignment=?)').bind(url.searchParams.get('id'),grant.batch_id,contact.id,'submission',grant.assignment??null,grant.assignment??null).first();return await downloadFile(env,file)}
 if(req.method==='GET'){const submissions=(await env.DB.prepare('SELECT assignment,language,answers_json,files_json,submitted_at FROM assignment_submissions WHERE batch_id=? AND contact_id=?').bind(grant.batch_id,contact.id).all()).results;return wJson({participant:{name:contact.name},batchName:s.batchName||'PAW 29',assignments:(grant.assignment?[grant.assignment]:[1,2,3,4]).map(id=>{const setting=settings.find(x=>x.assignment===id),template=assignmentTemplates(s)[id-1],submission=submissions.find(x=>x.assignment===id);return{id,type:id===1?'profile':'written',window:participantAssignmentWindow(s,setting,contact,id),opensAt:setting?.opens_at,closesAt:Math.max(setting?.closes_at||0,contact.assignmentReopenedUntil?.[id]||0),templateVersion:template?.updatedAt||null,content:(!setting||setting.published)?Object.fromEntries(Object.entries(template?.content||{}).filter(([language,content])=>completeAssignmentContent(id,content))):{},photoReview:contact.assignmentPhotoReviews?.[id]||null,done:!contact.assignmentReopenedUntil?.[id]&&(!!submission||!!contact.assignments?.[id-1]),submission:submission?{language:submission.language,...unpackProfileAnswers(submission.answers_json),files:JSON.parse(submission.files_json),at:submission.submitted_at}:null}})})}
 if(req.method!=='POST')wFail('Method not allowed',405);if(url.pathname==='/api/participant-upload'){const action=url.searchParams.get('action');
@@ -308,24 +335,30 @@ return wJson({ok:true,done:true,submittedAt:at,...(profileScore&&{profileScore})
 const workshopPartBytes = 8 * 1024 * 1024;
 const workshopMaxBytes = 4 * 1024 * 1024 * 1024;
 const assignmentPhotoMaxBytes = 500 * 1024 * 1024;
+function workshopUploadLimits(env) {
+  if (!env.FILES?.put) return {maxSize:0,chunkSize:0};
+  const multipart=env.FILES.createMultipartUpload && env.FILES.resumeMultipartUpload && env.FILES.head;
+  return multipart ? {maxSize:workshopMaxBytes,chunkSize:env.FILES.partSize || workshopPartBytes}
+                   : {maxSize:25*1024**2,chunkSize:0};
+}
 async function workshopMultipart(req, env, batch, url, action, submission) {
   const maxBytes=submission?assignmentPhotoMaxBytes:workshopMaxBytes;
-  const maxParts=Math.ceil(maxBytes/workshopPartBytes);
+  const {chunkSize}=workshopUploadLimits(env);
+  if (!chunkSize) wFail('Large-file storage is unavailable.', 503);
+  const maxParts=Math.ceil(maxBytes/chunkSize);
   const prefix=submission?'submission/'+batch+'/'+submission.contactId+'/'+submission.assignment:'material/'+batch;
-  if (!env.FILES?.createMultipartUpload) wFail('Large-file storage is unavailable.', 503);
   if (action === 'start') {
     const {name, mime, size} = await req.json();
     if (!Number.isSafeInteger(size) || size < 1 || size > maxBytes) wFail(submission?'Choose a file up to 500 MB.':'Choose a file up to 4 GB.');
     if(submission&&!['image/png','image/jpeg','image/webp','application/pdf'].includes(mime))wFail('Use JPG, PNG, WebP or PDF.');
     const originalName = fileName(name);
-    const contentType = typeof mime === 'string' && /^[a-z0-9!#$&^_.+-]+\/[a-z0-9!#$&^_.+-]+$/i.test(mime)
-      ? mime : 'application/octet-stream';
+    const contentType = submission ? mime : materialMime(name, mime);
     const id = crypto.randomUUID();
     const upload = await env.FILES.createMultipartUpload(prefix+'/'+id, {
       httpMetadata: {contentType},
       customMetadata: {name: originalName, size: String(size)},
     });
-    return wJson({id, uploadId: upload.uploadId, chunkSize: workshopPartBytes});
+    return wJson({id, uploadId: upload.uploadId, chunkSize});
   }
 
   const id = url.searchParams.get('id') || '';
@@ -335,11 +368,25 @@ async function workshopMultipart(req, env, batch, url, action, submission) {
   const upload = env.FILES.resumeMultipartUpload(key, uploadId);
   if (action === 'part') {
     const number = Number(url.searchParams.get('part'));
-    const bytes = Number(req.headers.get('Content-Length'));
-    if (!Number.isInteger(number) || number < 1 || number > maxParts ||
-        !Number.isInteger(bytes) || bytes < 1 || bytes > workshopPartBytes) wFail('Invalid upload part.');
-    const data = await req.arrayBuffer();
-    if (data.byteLength !== bytes) wFail('Upload part is incomplete.');
+    if (!Number.isInteger(number) || number < 1 || number > maxParts || !req.body) wFail('Invalid upload part.');
+    // A proxy may stream the request without Content-Length. Always enforce
+    // the part limit while reading, even when a length was supplied.
+    const length = req.headers.get('Content-Length');
+    if (length !== null && (!Number.isInteger(+length) || +length < 1 || +length > chunkSize)) wFail('Invalid upload part.');
+    const reader = req.body.getReader(), chunks = [];
+    let bytes = 0;
+    for (;;) {
+      const {value,done} = await reader.read();
+      if (done) break;
+      bytes += value.byteLength;
+      if (bytes > chunkSize) {
+        await reader.cancel();
+        wFail('Invalid upload part.');
+      }
+      chunks.push(value);
+    }
+    if (!bytes || (length !== null && bytes !== +length)) wFail('Upload part is incomplete.');
+    const data = await new Blob(chunks).arrayBuffer();
     return wJson(await upload.uploadPart(number, data));
   }
   if (action === 'abort') {
@@ -438,7 +485,7 @@ if(url.pathname==='/api/certificate-upload'){if(req.method!=='POST')wFail('Metho
 if(url.pathname==='/api/certificate-setup'){
 if(req.method==='GET')return wJson({facilitators:root.certificateFacilitators||[],setup:s.certificateSetup||{},workshopDates:s.workshop?.dates||[]});
 if(req.method!=='POST')wFail('Method not allowed',405);const b=await req.json();if(!Array.isArray(b.facilitators)||b.facilitators.length>5)wFail('Add up to five facilitators.');const clean=x=>String(x||'').trim().slice(0,140),facilitators=b.facilitators.filter(x=>clean(x.name)).map(x=>({id:clean(x.id)||crypto.randomUUID(),name:clean(x.name),signature:clean(x.signature)}));if(new Set(facilitators.map(x=>x.id)).size!==facilitators.length)wFail('Duplicate facilitator.');const setup={templates:{},facilitatorIds:[],message:String(b.setup?.message||'').slice(0,4000)};for(const kind of ['participant','mission','during'])setup.templates[kind]=clean(b.setup?.templates?.[kind]);if(!Array.isArray(b.setup?.facilitatorIds)||b.setup.facilitatorIds.length>2)wFail('Select up to two signatories.');setup.facilitatorIds=[...new Set(b.setup.facilitatorIds.filter(Boolean).map(clean))];if(setup.facilitatorIds.some(id=>!facilitators.some(f=>f.id===id)))wFail('Selected facilitator was removed.');for(const id of [...facilitators.map(f=>f.signature),...Object.values(setup.templates)].filter(Boolean)){const file=await env.DB.prepare('SELECT id FROM workshop_files WHERE id=? AND kind=?').bind(id,'certificate').first();if(!file)wFail('Upload the certificate or signature again.');}const fresh=await wRoot(env);if(Number(b.revision)!==fresh.row.revision)wFail('Another update arrived. Refresh and retry.',409);const target=batchId==='main'?fresh.root:fresh.root.batches?.[batchId];if(!target)wFail('Batch not found',404);fresh.root.certificateFacilitators=facilitators;target.certificateSetup={...setup,updatedAt:new Date().toISOString()};const saved=await env.DB.prepare('UPDATE app_state SET value=?,revision=revision+1 WHERE id=? AND revision=?').bind(serializeCallingRoot(fresh.root),'main',fresh.row.revision).run();if(!saved.meta.changes)wFail('Another update arrived. Refresh and retry.',409);return wJson({ok:true});}
-if(req.method==='GET'){const files=(await env.DB.prepare('SELECT id,name,size,created_at FROM workshop_files WHERE batch_id=? AND kind=? ORDER BY created_at DESC').bind(batchId,'material').all()).results;return wJson({settings:await readSettings(env,batchId),files,publicParticipants:await publicParticipantList(env,batchId)})}if(req.method!=='POST')wFail('Method not allowed',405);const b=await req.json(),id=Number(b.assignment);if(![1,2,3,4].includes(id)||!Number.isInteger(b.afterSession)||b.afterSession<0||b.afterSession>4)wFail('Select an assignment and session.');const opens=Number(b.opensAt),closes=Number(b.closesAt);if(!Number.isFinite(opens)||!Number.isFinite(closes)||opens<=0||closes<=opens)wFail('Set valid start and end dates.');if(b.published&&!Object.values(assignmentTemplates(s)[id-1]?.content||{}).some(c=>completeAssignmentContent(id,c)))wFail('Complete the assignment questions and options before publishing.');await env.DB.prepare('INSERT INTO assignment_settings(batch_id,assignment,published,opens_at,closes_at,after_session) VALUES(?,?,?,?,?,?) ON CONFLICT(batch_id,assignment) DO UPDATE SET published=excluded.published,opens_at=excluded.opens_at,closes_at=excluded.closes_at,after_session=excluded.after_session').bind(batchId,id,b.published?1:0,opens,closes,b.afterSession).run();return wJson({ok:true})
+if(req.method==='GET'){const files=(await env.DB.prepare('SELECT id,name,size,created_at FROM workshop_files WHERE batch_id=? AND kind=? ORDER BY created_at DESC').bind(batchId,'material').all()).results;return wJson({settings:await readSettings(env,batchId),files,materialUpload:workshopUploadLimits(env),publicParticipants:await publicParticipantList(env,batchId)})}if(req.method!=='POST')wFail('Method not allowed',405);const b=await req.json(),id=Number(b.assignment);if(![1,2,3,4].includes(id)||!Number.isInteger(b.afterSession)||b.afterSession<0||b.afterSession>4)wFail('Select an assignment and session.');const opens=Number(b.opensAt),closes=Number(b.closesAt);if(!Number.isFinite(opens)||!Number.isFinite(closes)||opens<=0||closes<=opens)wFail('Set valid start and end dates.');if(b.published&&!Object.values(assignmentTemplates(s)[id-1]?.content||{}).some(c=>completeAssignmentContent(id,c)))wFail('Complete the assignment questions and options before publishing.');await env.DB.prepare('INSERT INTO assignment_settings(batch_id,assignment,published,opens_at,closes_at,after_session) VALUES(?,?,?,?,?,?) ON CONFLICT(batch_id,assignment) DO UPDATE SET published=excluded.published,opens_at=excluded.opens_at,closes_at=excluded.closes_at,after_session=excluded.after_session').bind(batchId,id,b.published?1:0,opens,closes,b.afterSession).run();return wJson({ok:true})
 }catch(e){return wJson({error:e.status?e.message:'Workshop request failed.'},e.status||500)}}
 
 export async function assignmentOneDemo(req,url){
