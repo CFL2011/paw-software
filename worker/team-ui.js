@@ -1031,7 +1031,8 @@ function callingDataActions(upload){
    at('અપલોડ પહેલાં આ ટીમ Unlock કરો.','अपलोड से पहले टीम अनलॉक करें।','Unlock this team to upload data.'):
    allocationLockMessage(team);
   return '<section class="card data-actions" aria-label="Calling data actions">'+callingRegionControl()+
-   (locked?'<p class="small">'+lockMessage+'</p>':'<button onclick="'+action+'">'+label+'</button>')+'</section>';
+   (locked&&upload?'':'<button type="button" '+(locked?'disabled aria-describedby="allocationLockHint"':'onclick="'+action+'"')+'>'+label+'</button>')+
+   (locked?'<p class="small" id="allocationLockHint">'+lockMessage+'</p>':'')+'</section>';
 }
 function callingUploadFormat(phase,group){
  const international=group==='international',during=phase==='during';

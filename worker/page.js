@@ -1153,7 +1153,6 @@ body:has(.session-summary) #app .workspace-tabs [role=tab][aria-selected=true]{b
 .cfl-sync-compact>details>summary{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;cursor:pointer;padding:10px 0;color:#334155;font-size:13px}
 .cfl-sync-compact>details>summary>span{font-size:12px;color:#64748b}
 .cfl-sync-compact .sync-body{padding:0 0 10px}
-#allocation-participant-panel>.data-actions{display:flex;align-items:center;gap:12px;justify-content:flex-end;margin:0 0 12px}
 #savedTeamBoard .allocation-member-card .pill{padding:2px 7px}
 #savedTeamBoard .allocation-person-actions{justify-content:flex-end}
 #savedTeamBoard.card{padding:12px;box-shadow:none;border:1px solid #dfe5ec}
@@ -1270,6 +1269,12 @@ body:has(.session-summary) #app .cfl-sync-compact { padding:0 var(--paw-pad); }
 #app .cfl-sync-compact > details > summary::after { margin-left:auto; content:'▾'; }
 #app .cfl-sync-compact > details[open] > summary::after { content:'▴'; }
 #app .allocation-access-strip { gap:8px; padding:0; border:0; }
+#app .allocation-access-strip .workspace-tabs { margin-inline-end:auto; }
+body:has(.session-summary) #app .allocation-access-strip > .data-actions {
+ min-width:0; margin:0; padding:0; border:0; background:transparent; box-shadow:none;
+}
+#app .allocation-access-strip .data-actions p { flex-basis:100%; }
+#app .allocation-access-strip .data-actions:has(p) { flex-basis:100%; justify-content:flex-start; }
 #app .allocation-member-list { padding:0 0 0 20px; }
 #app .allocation-member-card { padding:8px 0; }
 #app :is(.allocation-head-row,.allocation-leader-actions,.allocation-head-heading,.saved-team>summary) { padding-inline:0; }
@@ -1307,6 +1312,7 @@ body:has(.session-summary) main > #home-shortcut { margin-block:var(--paw-gap) 0
 #modal h2 { min-height:var(--control-height); display:flex; align-items:center; }
 
 @container workspace (max-width:820px) {
+ #app .allocation-access-strip > .data-actions { flex-basis:100%; }
  #teams .master-command-bar { grid-template-columns:minmax(0,1fr); grid-template-areas:"batch" "actions" "phase"; }
  #teams .master-command-bar :is(.owner-command-actions,.batch-selection) { width:100%; }
  #teams .master-command-bar .owner-command-actions > button { flex:1; }
@@ -1892,7 +1898,9 @@ function contacts(){
  const tabs=accessTeams().map(phase=>'<button type="button" class="'+(phase===team?'active':'')+'" aria-pressed="'+(phase===team)+'" onclick="switchTeam(\''+phase+'\')">'+tn(phase)+(D.teamLocks?.[phase]?' 🔒':'')+'</button>').join('');
  $('teams').innerHTML='<div class="owner-command-bar allocation-command-bar">'+batchToolbar('selector')+'<div class="owner-command-actions allocation-batch-actions" role="group" aria-label="Batch and login actions"><details class="action-menu"><summary>⚙ '+at('બૅચ વિકલ્પો','बैच विकल्प','Batch options')+'</summary><div class="action-menu-items">'+batchToolbar('actions')+'</div></details></div><div class="owner-phase-switch" role="group" aria-label="Calling team">'+tabs+'</div></div>';
  const count=D.users.filter(u=>u.active&&u.role==='member'&&u.team===team).length;
- $('app').innerHTML=cflSyncPanel()+'<div class="allocation-access-strip"><div class="workspace-tabs" role="tablist" aria-label="Allocation workspace"><button role="tab" onkeydown="allocationTabKey(event)" tabindex="'+(allocationPanel==='team'?0:-1)+'" aria-selected="'+(allocationPanel==='team')+'" aria-controls="allocation-team-panel" onclick="selectAllocationPanel(\'team\')">'+at('ટીમ','टीम','Team')+' <span>'+count+'</span></button><button role="tab" onkeydown="allocationTabKey(event)" tabindex="'+(allocationPanel==='participants'?0:-1)+'" aria-selected="'+(allocationPanel==='participants')+'" aria-controls="allocation-participant-panel" onclick="selectAllocationPanel(\'participants\')">'+at('Participants','Participants','Participants')+'</button></div><details class="action-menu access-menu"><summary>'+at('ટીમ ઍક્સેસ','टीम का एक्सेस','Team access')+' · '+(D.teamLocks?.[team]?'🔒 Locked':'Open')+'</summary><div class="action-menu-items">'+callingDataLockPanel()+'</div></details></div><div class="allocation-workspace"><section id="allocation-team-panel" role="tabpanel" aria-label="Team" '+(allocationPanel==='team'?'':'hidden')+'><div class="allocation-roster"><div class="team-list-toolbar"><label>'+at('ટીમ શોધો','टीम खोजें','Find team')+'<input aria-label="Search team by name" placeholder="'+at('Leader કે Memberનું નામ','Leader या Member का नाम','Leader or member name')+'" value="'+esc(teamRosterQuery)+'" oninput="teamRosterQuery=this.value;refreshSavedTeams()"></label>'+teamCreationButton()+'</div>'+savedTeamBoard()+'</div></section><section id="allocation-participant-panel" role="tabpanel" aria-label="Participants" '+(allocationPanel==='participants'?'':'hidden')+'>'+callingDataActions(false)+allocationParticipantsPanel()+allocationLedgerPanel()+'</section></div>';
+ $('app').innerHTML=cflSyncPanel()+'<div class="allocation-access-strip"><div class="workspace-tabs" role="tablist" aria-label="Allocation workspace"><button role="tab" onkeydown="allocationTabKey(event)" tabindex="'+(allocationPanel==='team'?0:-1)+'" aria-selected="'+(allocationPanel==='team')+'" aria-controls="allocation-team-panel" onclick="selectAllocationPanel(\'team\')">'+at('ટીમ','टीम','Team')+' <span>'+count+'</span></button><button role="tab" onkeydown="allocationTabKey(event)" tabindex="'+(allocationPanel==='participants'?0:-1)+'" aria-selected="'+(allocationPanel==='participants')+'" aria-controls="allocation-participant-panel" onclick="selectAllocationPanel(\'participants\')">'+at('Participants','Participants','Participants')+'</button></div><details class="action-menu access-menu"><summary>'+at('ટીમ ઍક્સેસ','टीम का एक्सेस','Team access')+' · '+(D.teamLocks?.[team]?'🔒 Locked':'Open')+'</summary><div class="action-menu-items">'+callingDataLockPanel()+'</div></details>'+
+  callingDataActions(false)+'</div>'+
+  '<div class="allocation-workspace"><section id="allocation-team-panel" role="tabpanel" aria-label="Team" '+(allocationPanel==='team'?'':'hidden')+'><div class="allocation-roster"><div class="team-list-toolbar"><label>'+at('ટીમ શોધો','टीम खोजें','Find team')+'<input aria-label="Search team by name" placeholder="'+at('Leader કે Memberનું નામ','Leader या Member का नाम','Leader or member name')+'" value="'+esc(teamRosterQuery)+'" oninput="teamRosterQuery=this.value;refreshSavedTeams()"></label>'+teamCreationButton()+'</div>'+savedTeamBoard()+'</div></section><section id="allocation-participant-panel" role="tabpanel" aria-label="Participants" '+(allocationPanel==='participants'?'':'hidden')+'>'+allocationParticipantsPanel()+allocationLedgerPanel()+'</section></div>';
 }
 let interactiveCallingTrial=false;
 function isInteractiveCallingTrial(){return (interactiveCallingTrial||assignedMemberTrial)&&previewRole==='member'&&D?.me.role==='member'}
