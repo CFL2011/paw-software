@@ -256,7 +256,8 @@ if(url.pathname==='/api/blessings'){
   });
   const name=campaign?.batchName||'PAW 29';
   const link=profile?new URL(blessingReferralPath(currentId,profile),url).href:'';
-  return {current:campaign?{id:currentId,name,...(!memberView&&{url:data.url})}:null,leaderboard:ranked,personal:profile?{
+  const previous=memberView&&!campaign&&s.blessings?blessingStandings(s.blessings).find(p=>p.account===account):null;
+  return {...(previous&&{progress:{count:previous.count,points:previous.points}}),current:campaign?{id:currentId,name,...(!memberView&&{url:data.url})}:null,leaderboard:ranked,personal:profile?{
    link,message:blessingInvite(campaign,link,language),congratulations:blessingCongratulations(data,profile,link,language),points:profile.points,count:profile.count,referrals:data.registrations.filter(entry=>entry.ref===profile.id).map(entry=>entry.registrant).filter(Boolean),
    rank:profile.points?standings.findIndex(p=>p.points===profile.points)+1:null
   }:null};

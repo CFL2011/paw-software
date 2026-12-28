@@ -68,8 +68,9 @@ export async function masterSummary(env,root={},batchId){
  COALESCE(SUM(a.batch_id=? OR ? IN (SELECT value FROM json_each(json_extract(a.record_json,'$.earlierBatchIds')))),0) AS batchAllocated,
  COALESCE(SUM(a.batch_id=? AND length(a.member_id)>0),0) AS batchAssigned,
  COALESCE(SUM(a.batch_id=? AND ${calledMaster('a')}),0) AS batchCalled,
- COALESCE(SUM(${poolAvailable}),0) AS available
- FROM master_people p LEFT JOIN master_assignments a ON a.master_id=p.id`).bind(JSON.stringify(missionNumberUsage(root,true)),...Array(4).fill(batchId||''),...available).first();
+ COALESCE(SUM(${poolAvailable}),0) AS available,
+ COALESCE(SUM(p.region='india' AND ${poolAvailable}),0) AS availableIndia
+ FROM master_people p LEFT JOIN master_assignments a ON a.master_id=p.id`).bind(JSON.stringify(missionNumberUsage(root,true)),...Array(4).fill(batchId||''),...available,...available).first();
  const batch=batchId==='main'?root:root.batches?.[batchId];
  const legacy=(batch?.contacts||[]).filter(c=>c.team==='mission'&&!c.masterId);
  totals.batchAllocated+=legacy.filter(c=>c.member||c.assignedAt||c.assignmentHistory?.length||missionContactCalled(c)).length;
