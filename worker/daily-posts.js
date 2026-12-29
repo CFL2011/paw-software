@@ -1,6 +1,4 @@
 export const dailyPostsUI = String.raw`
-const dailyPostRegistration = 'https://dashboard.coachforlife.in/register/r-07t8028';
-
 const dailyPostSettings = {
   startDay: Date.UTC(2026, 0, 1) / 86400000,
   timeZone: 'Asia/Kolkata',
@@ -73,15 +71,6 @@ const dailyPostPrompts = [
   [['One question can start something', 'Bring an everyday situation you want to understand better.'], ['एक सवाल से शुरुआत करें', 'रोज़मर्रा की कोई स्थिति सोचें जिसे बेहतर समझना चाहते हैं।'], ['એક સવાલથી શરૂઆત કરો', 'રોજની એવી એક પરિસ્થિતિ વિચારો જેને વધુ સારી રીતે સમજવા માંગો છો.']],
 ];
 
-const dailyPostPalettes = [
-  ['#f1f8ff', '#ffdf5b', '#0b284f', '#a3222b'],
-  ['#eef7f3', '#cceba0', '#133e39', '#a32636'],
-  ['#fff3e8', '#ffd69a', '#452137', '#a31830'],
-  ['#fff0ee', '#ffde60', '#162d50', '#b31e32'],
-  ['#fff8e7', '#ffda54', '#0b3159', '#ae2e27'],
-  ['#f5f0ff', '#ded0ff', '#252049', '#a92845'],
-];
-
 const dailyPostLanguages = {
   en: {label: 'English', index: 0, font: '"Noto Sans", system-ui, sans-serif'},
   hi: {label: 'हिन्दी', index: 1, font: '"Noto Sans Devanagari", "Nirmala UI", sans-serif'},
@@ -119,7 +108,6 @@ function dailyPostEdition(now, language, refreshSet = 0) {
     posts.push({
       id, layout, scene: scene[translation], practice: practice[translation],
       heading, reflection,
-      palette: dailyPostPalettes[(day + layout * 2) % dailyPostPalettes.length],
     });
   }
   return {date, posts};
@@ -181,16 +169,18 @@ function loadDailyPostAssets(sheet) {
   return Promise.all([
     loadDailyPostImage('/coach-for-life-logo.png'),
     loadDailyPostImage(dailyPostPortraitSheets[sheet]),
-    loadDailyPostImage('/paw-30-registration-qr.png'),
   ]);
 }
 
-function drawDailyPost(canvas, post, language, [logo, portraits, registrationQr], tile) {
+function drawDailyPost(canvas, post, language, [logo, portraits], tile) {
   const width = canvas.width = 1080;
   const height = canvas.height = 1350;
   const context = canvas.getContext('2d');
   if (!context) throw new Error('Image rendering is unavailable.');
-  const [paper, highlight, ink, accent] = post.palette;
+  const split = post.layout === 1;
+  const circle = post.layout === 2;
+  const ink = '#1c242b', navy = '#0e3a5d', gold = '#c9b99b';
+  const paper = '#f4f0e6';
   const typography = dailyPostLanguages[language].font;
   const local = (en, hi, gu) => [en, hi, gu][dailyPostLanguages[language].index];
 
@@ -231,23 +221,35 @@ function drawDailyPost(canvas, post, language, [logo, portraits, registrationQr]
 
   context.fillStyle = paper;
   context.fillRect(0, 0, width, height);
-  panel(36, 30, 1008, 128, 31, '#ffffff');
-  const logoWidth = Math.min(374, 105 * logo.naturalWidth / logo.naturalHeight);
+  const logoWidth = Math.min(370, 118 * logo.naturalWidth / logo.naturalHeight);
   const logoHeight = logoWidth * logo.naturalHeight / logo.naturalWidth;
-  context.drawImage(logo, 61, 94 - logoHeight / 2, logoWidth, logoHeight);
-  panel(466, 61, 2, 67, 1, '#d6dfed');
-  textBlock('PAW', 495, 55, 150, 83, 65, 900, '#b81c2c', dailyPostLanguages.en.font);
-  textBlock('Personality Awareness Workshop', 660, 63, 340, 78, 27, 700, ink, dailyPostLanguages.en.font);
+  context.drawImage(logo, 56, 99 - logoHeight / 2, logoWidth, logoHeight);
+  context.textAlign = 'right';
+  textBlock('PAW', 1020, 30, 210, 82, 62, 900, '#6e141e', 'Georgia, serif');
+  textBlock('Personality Awareness Workshop', 1020, 105, 340, 76, 27, 700, navy, dailyPostLanguages.en.font);
+  panel(56, 194, 968, 2, 1, '#d5cbb8');
+  context.textAlign = 'center';
+  const center = circle ? 540 : 316;
+  panel(center - 260, 226, 520, 62, 31, '#e7dfcd');
+  textBlock(post.heading, center, 234, 480, 46, 33, 700, navy);
+  context.textAlign = circle ? 'center' : 'left';
+  const headlineFont = split ? local('Georgia, serif', '"Noto Serif Devanagari", serif', '"Noto Serif Gujarati", serif') : typography;
+  textBlock(post.scene, circle ? 540 : 56, 310, 968, circle ? 154 : 194, split ? 75 : 64, 700, ink, headlineFont);
 
-  panel(60, 193, 545, 61, 19, highlight);
-  textBlock(post.heading, 82, 202, 502, 44, 34, 800, ink);
-  const titleEnd = textBlock(post.scene, 61, 264, 952, 122, 65, 900, ink);
-  panel(63, titleEnd + 8, 160, 9, 5, accent);
-
-  const portraitX = post.layout === 1 ? 558 : 48;
-  const portraitY = 407;
-  const portraitWidth = 474;
-  const portraitHeight = 666;
+  const portraitWidth = circle ? 366 : 446;
+  const portraitHeight = circle ? 366 : split ? 446 : 594;
+  const portraitX = circle ? 357 : 56;
+  const portraitY = circle ? 487 : split ? 591 : 517;
+  if (circle) {
+    context.save();
+    context.shadowColor = '#30210b19';
+    context.shadowBlur = 30;
+    context.shadowOffsetY = 10;
+    panel(56, 797, 968, 370, 36, '#fff');
+    context.restore();
+    panel(343, 473, 394, 394, 197, gold);
+    panel(348, 478, 384, 384, 192, '#fff');
+  }
   const columns = 4;
   const rows = 3;
   const tileWidth = portraits.naturalWidth / columns;
@@ -257,7 +259,7 @@ function drawDailyPost(canvas, post, language, [logo, portraits, registrationQr]
   const cropHeight = portraitHeight / imageScale;
   context.save();
   context.beginPath();
-  context.roundRect(portraitX, portraitY, portraitWidth, portraitHeight, 38);
+  context.roundRect(portraitX, portraitY, portraitWidth, portraitHeight, circle ? 183 : split ? 36 : [223, 223, 10, 10]);
   context.clip();
   context.drawImage(portraits,
     (tile % columns) * tileWidth + (tileWidth - cropWidth) / 2,
@@ -265,36 +267,24 @@ function drawDailyPost(canvas, post, language, [logo, portraits, registrationQr]
     cropWidth, cropHeight, portraitX, portraitY, portraitWidth, portraitHeight);
   context.restore();
 
-  // Overlapping paper, binding rings, and highlighted reflection mirror the print references.
-  const noteX = post.layout === 1 ? 55 : 502;
-  const noteY = 446;
-  context.save();
-  context.shadowColor = '#0c22302e';
-  context.shadowBlur = 28;
-  context.shadowOffsetY = 12;
-  panel(noteX, noteY, 520, 589, 27, '#ffffff');
-  context.restore();
-  for (let i = 0; i < 6; i++) {
-    const x = noteX + 49 + 84 * i;
-    panel(x - 5, noteY - 13, 12, 38, 6, '#3b536b');
+  context.textAlign = 'left';
+  const x = circle ? 104 : 548;
+  const y = circle ? 878 : 564;
+  textBlock(local('What you’ll explore', 'वर्कशॉप में क्या समझेंगे?', 'વર્કશોપમાં શું સમજશો?'), x, y, circle ? 860 : 476, 69, 41, 700, navy);
+  let top = y + 80;
+  for (const point of [post.practice, post.reflection]) {
+    panel(x, top + 21, 13, 13, 7, '#8c7a5b');
+    top = textBlock(point, x + 32, top, circle ? 840 : 444, circle ? 89 : 206, circle ? 34 : 39, 500, '#374151') + (circle ? 12 : 28);
   }
 
-  const textX = noteX + 40;
-  panel(textX, 496, 440, 64, 13, highlight);
-  textBlock(local('What you’ll explore', 'वर्कशॉप में क्या समझेंगे?', 'વર્કશોપમાં શું સમજશો?'), textX + 19, 505, 405, 48, 34, 800, ink);
-  textBlock(post.practice, textX, 578, 436, 247, 44, 700, ink);
-  panel(textX, 830, 439, 3, 1, '#d9e3ed');
-  textBlock(post.reflection, textX, 855, 436, 155, 38, 700, accent);
-
-  panel(46, 1083, 988, 245, 27, '#102c51');
-  textBlock(local('Register for PAW', 'वर्कशॉप के लिए रजिस्टर करें', 'વર્કશોપ માટે રજિસ્ટર કરો'),
-    76, 1112, 675, 77, 55, 900, '#ffffff');
-  textBlock(local('Scan to open the PAW 30 registration form.', 'स्कैन करें और पंजीकरण फ़ॉर्म खोलें।', 'સ્કૅન કરો અને રજિસ્ટ્રેશન ફૉર્મ ખોલો.'),
-    78, 1194, 650, 45, 30, 700, '#ffdb67');
-  textBlock(dailyPostRegistration.slice('https://'.length), 78, 1247, 660, 70, 29, 700, '#ffffff', dailyPostLanguages.en.font);
-  context.imageSmoothingEnabled = false;
-  context.drawImage(registrationQr, 1011 - registrationQr.naturalWidth, 1093);
-  context.imageSmoothingEnabled = true;
+  context.textAlign = 'center';
+  if (split) {
+    panel(0, 1178, width, 172, 0, navy);
+    panel(0, 1178, width, 8, 0, gold);
+  } else panel(56, 1195, 968, 2, 1, '#d5cbb8');
+  textBlock(circle ? 'PAW 30 Workshop • Self-Awareness Journey' : split ? 'PAW 30 • Personality Awareness Workshop' : 'PAW 30 Workshop • Personality Awareness',
+    540, 1217, 964, 54, 38, 700, split ? '#fff' : ink, dailyPostLanguages.en.font);
+  textBlock('Coach For Life • Live the Life You Love', 540, 1277, 950, 49, 31, 500, split ? '#fff' : '#4b5563', dailyPostLanguages.en.font);
 }
 
 let dailyPostsTimer;
@@ -341,10 +331,8 @@ function dailyPostsHome(refresh = false) {
     timeZone: dailyPostSettings.timeZone, dateStyle: 'full',
   }).format(new Date(date + 'T12:00:00Z'));
   const title = '<div class="daily-posts-heading"><div><h2>' + local('Today’s posts', 'आज की पोस्ट', 'આજની પોસ્ટ') +
-    '</h2><p>' + local('Download a PAW invitation for WhatsApp or Instagram. Each poster links to workshop registration by QR.', 'WhatsApp या Instagram के लिए PAW का निमंत्रण डाउनलोड करें। हर पोस्ट का QR रजिस्ट्रेशन पेज खोलता है।', 'WhatsApp અથવા Instagram માટે PAWનું આમંત્રણ ડાઉનલોડ કરો. દરેક પોસ્ટનો QR રજિસ્ટ્રેશન પેજ ખોલે છે.') +
-    '</p><a class="daily-post-registration" href="' + dailyPostRegistration + '" target="_blank" rel="noopener noreferrer">' +
-    local('Open PAW 30 registration form', 'PAW 30 का पंजीकरण फ़ॉर्म खोलें', 'PAW 30નું રજિસ્ટ્રેશન ફૉર્મ ખોલો') +
-    '</a></div><div class="daily-posts-options"><time datetime="' + date + '">' + esc(friendlyDate) + '</time>' +
+    '</h2><p>' + local('Download a PAW invitation for WhatsApp or Instagram.', 'WhatsApp या Instagram के लिए PAW का निमंत्रण डाउनलोड करें।', 'WhatsApp અથવા Instagram માટે PAWનું આમંત્રણ ડાઉનલોડ કરો.') +
+    '</p></div><div class="daily-posts-options"><time datetime="' + date + '">' + esc(friendlyDate) + '</time>' +
     '<div class="daily-post-languages" role="group" aria-label="' + local('Post language', 'पोस्ट की भाषा', 'પોસ્ટની ભાષા') + '">' +
     Object.entries(dailyPostLanguages).map(([code, {label}]) =>
       '<button class="ghost" type="button" lang="' + code + '" data-post-language="' + code + '" aria-pressed="' +
@@ -356,7 +344,7 @@ function dailyPostsHome(refresh = false) {
       esc([post.scene, post.practice, post.reflection].join(' ')) + '"></canvas>' +
       '<div class="daily-post-card-body"><h3>' + esc(post.scene) + '</h3>' +
       '<div class="daily-post-actions">' +
-      '<button class="ghost" type="button" data-download disabled>' + local('Download PNG', 'PNG डाउनलोड करें', 'PNG ડાઉનલોડ કરો') + '</button>' +
+      '<button type="button" data-download disabled>' + local('Download PNG', 'PNG डाउनलोड करें', 'PNG ડાઉનલોડ કરો') + '</button>' +
       '</div><div class="small daily-post-message" role="status"></div></div></article>'
     ).join('') + '</div>'
     : '<div class="card">' + local('There are no posts for this date.', 'इस तारीख की कोई पोस्ट नहीं है।', 'આ તારીખ માટે કોઈ પોસ્ટ નથી.') + '</div>') + '</section>';
