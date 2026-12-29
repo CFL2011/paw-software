@@ -839,7 +839,6 @@ button.global-refresh { min-height: 46px; color: var(--cfl-blue-dark)!important;
 .daily-posts-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 20px; }
 .daily-posts-heading h2 { margin: 0; font-size: clamp(23px, 3vw, 32px); }
 .daily-posts-heading p { margin: 6px 0 0; color: #425673; }
-.daily-post-registration { display: inline-block; margin-top: 7px; font-weight: 700; text-underline-offset: 3px; }
 .daily-posts-heading time { color: #425673; font-size: .9rem; font-weight: 600; }
 .daily-posts-options { display: grid; justify-items: start; gap: 8px; }
 .daily-post-languages { display: flex; flex-wrap: wrap; gap: 5px; padding: 4px; border: 1px solid #c8d8e7; border-radius: 12px; background: #f6fbff; }
@@ -851,7 +850,8 @@ button.global-refresh { min-height: 46px; color: var(--cfl-blue-dark)!important;
 .daily-post-card-body { display: grid; row-gap: 10px; padding: 15px; }
 .daily-post-card-body h3 { margin: 0; }
 .daily-post-actions { display: flex; flex-wrap: wrap; gap: 6px; }
-.daily-post-actions button { min-height: 44px; }
+.daily-post-actions button[data-download] { min-height: 44px; width: 100%; background: #1976a5; color: white; }
+.daily-post-actions button[data-download]:hover { background: #0e3a5d; }
 .daily-post-message:empty { display: none; }
 /* PAW workspace theme based on the supplied redesign v2. */
 body:has(.session-summary) {
@@ -1038,7 +1038,7 @@ body:has(.session-summary) #app .daily-post-actions [data-download]:enabled {
  border-color: var(--cfl-blue) !important;
  color: #fff !important;
 }
-body:has(.session-summary) #app .daily-post-actions [data-download]:enabled:hover { background: var(--cfl-blue-dark); }
+body:has(.session-summary) #app .daily-post-actions [data-download]:enabled:hover { background: var(--cfl-blue-dark) !important; }
 body:has(.session-summary) #app .owner-operations {
  padding:var(--paw-pad); border-radius:var(--paw-radius); background:var(--surface);
  border-color: var(--line);
