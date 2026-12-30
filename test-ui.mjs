@@ -118,6 +118,13 @@ for(const lang of ['hi','en']){
  console.log(lang+': leader/member/participant hierarchy, Done badges and Not done-only filtering passed');
  
  assert(el('app').innerHTML.includes('tone-blue'));const member={id:'m-test',name:'Test member',role:'member',team:'mission',active:true};context.memberState={me:member,users:[member],contacts:[{id:'c-test',name:'Test participant',phone:'90000 00012',dialPhone:'+919000000012',team:'mission',member:'m-test',calls:1,status:'વાત થઈ',notes:'Old remark',next:'',welcome:false,assignments:[false,false,false,false]}],activeCall:{id:'s-test',contactId:'c-test',startedAt:'2026-11-18T00:00:00Z'},accessibleTeams:['mission'],teamLocks:{mission:false,during:true},revision:0};
+ for(const staffRole of ['leader','head','incharge']){
+  context.staffRole=staffRole;
+  vm.runInContext("D={...memberState,me:{...memberState.me,role:staffRole}};liveData=D;previewRole='';go('dailyPosts')",context);
+  assert.match(el('nav').innerHTML,/go\('dailyPosts'\)/);
+  assert.equal((el('app').innerHTML.match(/data-media=/g)||[]).length,2);
+  assert(!el('nav').innerHTML.includes("go('owners')"));
+ }
  vm.runInContext("D=memberState;liveData=D;previewRole='';go('dailyPosts')",context);
  assert.doesNotMatch(el('app').innerHTML,/<canvas|<video/);
  assert.equal((el('app').innerHTML.match(/data-media=/g)||[]).length,2);

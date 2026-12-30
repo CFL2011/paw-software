@@ -941,6 +941,12 @@ function dailyPostsHome() {
       '<div style="display:flex;justify-content:center;flex-wrap:wrap;gap:20px">'+dailyReels(date).map((src,i)=>
       '<article class="card" style="width:min(100%,320px);box-sizing:border-box"><video controls playsinline preload="metadata" width="540" height="960" style="width:100%;height:auto;display:block;border-radius:12px" aria-label="'+choices[1]+' '+(i+1)+'" src="'+src+'#t=0.2"></video><p>'+local('Hindi · 11 seconds · Music','हिन्दी · 11 सेकंड · संगीत के साथ','હિન્દી · 11 સેકન્ડ · સંગીત સાથે')+'</p><a style="display:block;padding:12px;border-radius:9px;background:#185782;color:white;font-weight:bold" href="'+src+'" download="PAW-'+date+'-'+(i+1)+'.mp4">'+local('Download video','वीडियो डाउनलोड करें','વિડિયો ડાઉનલોડ કરો')+'</a></article>'
       ).join('')+'</div></section>';
+    const players=app.querySelectorAll('video');
+    for(const player of players){
+      player.addEventListener('play',()=>{
+        for(const other of players)if(other!==player&&!other.paused)other.pause();
+      });
+    }
     for(const link of app.querySelectorAll('a[download]')){
       link.addEventListener('click',event=>{ if(!renderIfDayChanged()) event.preventDefault(); });
     }
