@@ -192,8 +192,10 @@ if(url.pathname==='/api/blessings'){
   const standings=profiles.filter(p=>p.points>0);
   const profile=profiles.find(p=>p.account===account);
   let rank=0;
-  const ranked=memberView?[]:standings.map((p,index)=>{
+  const ranked=standings.map((p,index)=>{
    if(p.points!==standings[index-1]?.points)rank=index+1;
+   // Keep other members' identities private on the member scoreboard.
+   if(memberView)return {name:p.account===account?p.name:'—',count:p.count,points:p.points,rank};
    return {name:p.name,count:p.count,points:p.points,rank};
   });
   const name=campaign?.batchName||'PAW 29';

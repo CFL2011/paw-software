@@ -230,11 +230,12 @@ function drawDailyPost(canvas, post, language, [logo, portraits], tile) {
   panel(56, 194, 968, 2, 1, '#d5cbb8');
   context.textAlign = 'center';
   const center = circle ? 540 : 316;
-  panel(center - 260, 226, 520, 62, 31, '#e7dfcd');
-  textBlock(post.heading, center, 234, 480, 46, 33, 700, navy);
+  const tagY = split ? 447 : 226;
+  panel(center - 260, tagY, 520, 62, 31, '#e7dfcd');
+  textBlock(post.heading, center, tagY + 8, 480, 46, 33, 700, navy);
   context.textAlign = circle ? 'center' : 'left';
   const headlineFont = split ? local('Georgia, serif', '"Noto Serif Devanagari", serif', '"Noto Serif Gujarati", serif') : typography;
-  textBlock(post.scene, circle ? 540 : 56, 310, 968, circle ? 154 : 194, split ? 75 : 64, 700, ink, headlineFont);
+  textBlock(post.scene, circle ? 540 : 56, split ? 222 : 310, 968, circle ? 154 : 194, split ? 75 : 64, 700, ink, headlineFont);
 
   const portraitWidth = circle ? 366 : 446;
   const portraitHeight = circle ? 366 : split ? 446 : 594;
@@ -249,6 +250,10 @@ function drawDailyPost(canvas, post, language, [logo, portraits], tile) {
     context.restore();
     panel(343, 473, 394, 394, 197, gold);
     panel(348, 478, 384, 384, 192, '#fff');
+  }
+  if (!circle && !split) {
+    panel(41, 502, 476, 624, [238,238,25,25], gold);
+    panel(45, 506, 468, 616, [234,234,21,21], '#fff');
   }
   const columns = 4;
   const rows = 3;
@@ -284,7 +289,29 @@ function drawDailyPost(canvas, post, language, [logo, portraits], tile) {
   } else panel(56, 1195, 968, 2, 1, '#d5cbb8');
   textBlock(circle ? 'PAW 30 Workshop • Self-Awareness Journey' : split ? 'PAW 30 • Personality Awareness Workshop' : 'PAW 30 Workshop • Personality Awareness',
     540, 1217, 964, 54, 38, 700, split ? '#fff' : ink, dailyPostLanguages.en.font);
-  textBlock('Coach For Life • Live the Life You Love', 540, 1277, 950, 49, 31, 500, split ? '#fff' : '#4b5563', dailyPostLanguages.en.font);
+  textBlock(split && post.collection === 'PAW30' ? 'Register to join • Coach For Life' : 'Coach For Life • Live the Life You Love', 540, 1277, 950, 49, 31, 500, split ? '#fff' : '#4b5563', dailyPostLanguages.en.font);
+}
+
+// The PAW 30 collection stays available independently of the daily rotation.
+let showPaw30 = false;
+function paw30Posts(language) {
+  const pick = (en, hi, gu) => [en, hi, gu][dailyPostLanguages[language].index];
+  const heading = pick('A closer look at you', 'खुद को करीब से जानें', 'પોતાને નજીકથી ઓળખો');
+  return [
+    {
+      scene: pick('Why do people hear the same words differently?', 'एक ही बात लोग अलग-अलग तरह से क्यों समझते हैं?', 'એક જ વાતને લોકો અલગ રીતે કેમ સમજે છે?'),
+      practice: pick('Understand personality differences at home and work.', 'घर और काम पर व्यक्तित्व के अंतर समझें।', 'ઘરે અને કામ પર સ્વભાવના તફાવતો સમજો.'),
+      reflection: pick('Discover your unique strengths & habits.', 'अपनी खूबियाँ और आदतें पहचानें।', 'તમારી ખાસ શક્તિઓ અને આદતો ઓળખો.'),
+    }, {
+      scene: pick('Which habit shows up in every conversation?', 'हर बातचीत में आपकी कौन-सी आदत झलकती है?', 'દરેક વાતચીતમાં તમારી કઈ આદત દેખાય છે?'),
+      practice: pick('Understand why certain situations spark strong reactions.', 'जानें कि कुछ हालात में तीखी प्रतिक्रिया क्यों होती है।', 'અમુક સંજોગોમાં તીવ્ર પ્રતિક્રિયા કેમ આવે છે તે સમજો.'),
+      reflection: pick('Recognize your key communication habits.', 'बातचीत की अपनी आदतें पहचानें।', 'વાતચીત કરવાની તમારી આદતો ઓળખો.'),
+    }, {
+      scene: pick('Do your expectations go unspoken?', 'क्या आपकी उम्मीदें अनकही रह जाती हैं?', 'શું તમારી અપેક્ષાઓ મનમાં જ રહી જાય છે?'),
+      practice: pick('Notice how tone & timing affect messages.', 'देखें कि बोलने का लहजा और समय बात पर कैसे असर डालते हैं।', 'બોલવાનો સૂર અને સમય વાત પર કેવી અસર કરે છે તે જુઓ.'),
+      reflection: pick('Build clearer, more meaningful connections.', 'स्पष्ट बातचीत से रिश्ते गहरे बनाएँ।', 'સ્પષ્ટ વાતચીતથી સંબંધો વધુ ગાઢ બનાવો.'),
+    },
+  ].map((post, layout) => ({...post, layout, collection: 'PAW30', heading: layout ? heading : heading.toUpperCase()}));
 }
 
 let dailyPostsTimer;
@@ -324,13 +351,13 @@ function dailyPostsHome(refresh = false) {
   const now = new Date();
   const date = dailyPostDate(now);
   const portraits = dailyPostPortraitSet(date, refresh || browserReload);
-  const {posts} = dailyPostEdition(now, language, portraits.set);
+  const posts = showPaw30 ? paw30Posts(language) : dailyPostEdition(now, language, portraits.set).posts;
   const app = $('app');
   const local = (en, hi, gu) => [en, hi, gu][dailyPostLanguages[language].index];
   const friendlyDate = new Intl.DateTimeFormat(language + '-IN', {
     timeZone: dailyPostSettings.timeZone, dateStyle: 'full',
   }).format(new Date(date + 'T12:00:00Z'));
-  const title = '<div class="daily-posts-heading"><div><h2>' + local('Today’s posts', 'आज की पोस्ट', 'આજની પોસ્ટ') +
+  const title = '<div class="daily-posts-heading"><div><h2>' + (showPaw30 ? 'PAW 30' : local('Today’s posts', 'आज की पोस्ट', 'આજની પોસ્ટ')) +
     '</h2><p>' + local('Download a PAW invitation for WhatsApp or Instagram.', 'WhatsApp या Instagram के लिए PAW का निमंत्रण डाउनलोड करें।', 'WhatsApp અથવા Instagram માટે PAWનું આમંત્રણ ડાઉનલોડ કરો.') +
     '</p></div><div class="daily-posts-options"><time datetime="' + date + '">' + esc(friendlyDate) + '</time>' +
     '<div class="daily-post-languages" role="group" aria-label="' + local('Post language', 'पोस्ट की भाषा', 'પોસ્ટની ભાષા') + '">' +
@@ -338,9 +365,18 @@ function dailyPostsHome(refresh = false) {
       '<button class="ghost" type="button" lang="' + code + '" data-post-language="' + code + '" aria-pressed="' +
       (code === language) + '" onclick="setDailyPostLanguage(this.dataset.postLanguage)">' + label + '</button>'
     ).join('') + '</div></div></div>';
-  app.innerHTML = '<section class="daily-posts" lang="' + language + '">' + title + (posts.length
+  app.innerHTML = '<section class="daily-posts" lang="' + language + '">' + title +
+    '<div class="daily-post-languages" style="margin-bottom:16px;flex-wrap:wrap" role="group" aria-label="PAW">' +
+    [local('Daily rotation','रोज़ की पोस्ट','રોજની પોસ્ટ'), local('PAW 30 designs','PAW 30 डिज़ाइन','PAW 30 ડિઝાઇન')].map((label, i) =>
+      '<button type="button" class="ghost" aria-pressed="' + (showPaw30 === Boolean(i)) + '" onclick="showPaw30=' + Boolean(i) + ';dailyPostsHome()">' + label + '</button>'
+    ).join('') + '</div>' + (posts.length
     ? '<div class="daily-posts-grid">' + posts.map(post =>
-      '<article class="card daily-post-card"><canvas width="1080" height="1350" role="img" aria-label="' +
+      '<article class="card daily-post-card">' +
+      '<div class="daily-design-label">' + (post.layout + 1) + ' · ' + [
+        local('Modern Arch','आधुनिक मेहराब','આધુનિક કમાન'),
+        local('Editorial Split','एडिटोरियल स्प्लिट','એડિટોરિયલ સ્પ્લિટ'),
+        local('Modern Circular','आधुनिक वृत्त','આધુનિક વર્તુળ')
+      ][post.layout] + '</div><canvas width="1080" height="1350" role="img" aria-label="' +
       esc([post.scene, post.practice, post.reflection].join(' ')) + '"></canvas>' +
       '<div class="daily-post-card-body"><h3>' + esc(post.scene) + '</h3>' +
       '<div class="daily-post-actions">' +
@@ -379,7 +415,7 @@ function dailyPostsHome(refresh = false) {
           message.textContent = imageError;
           return;
         }
-        imageFile = new File([blob], 'PAW-' + date + '-' + (index + 1) + '-' + language + '-photo-' + (portraits.set + 1) + '.png', {type: 'image/png'});
+        imageFile = new File([blob], (showPaw30 ? 'PAW-30-' : 'PAW-') + date + '-' + (index + 1) + '-' + language + '-photo-' + (portraits.set + 1) + '.png', {type: 'image/png'});
         download.disabled = false;
       }, 'image/png');
     }).catch(() => {

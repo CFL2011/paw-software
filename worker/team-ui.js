@@ -1,5 +1,24 @@
 import {personalityScoreCard} from './personality-result.js';
 export const teamUI=String.raw`${personalityScoreCard.toString()}
+// Validate imported login rows without creating accounts or granting permissions.
+function rosterEmailRows(rows,users,phase){
+ const key=value=>String(value??'').normalize('NFC').trim().replace(/\s+/g,' ').toLowerCase();
+ const seen=new Map();
+ return rows.map(row=>{
+  const name=key(row.name),email=key(row.email),role=key(row.role).replace(/^icl /,'');
+  const team=key(row.team||phase);
+  const invalid=error=>({...row,email,memberId:'',error});
+  if(!name||!['head','leader','member'].includes(role)||!['mission','during','both'].includes(team))return invalid('Check name, role and team');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return invalid('Invalid email');
+  const matches=users.filter(u=>u.active&&key(u.name)===name&&u.role===role&&(u.team==='both'||u.team===team));
+  if(matches.length!==1)return invalid('Expected one matching team member');
+  const user=matches[0];
+  if((user.email&&key(user.email)!==email)||users.some(u=>key(u.email)===email&&key(u.name)!==name))return invalid('Check the existing account');
+  if(seen.has(email)&&seen.get(email)!==name)return invalid('Email belongs to another person');
+  seen.set(email,name);
+  return {...row,email,role,team,memberId:user.id,error:''};
+ });
+}
 function easyHindi(value){
  let text=String(value??'');
  const replacements=[
