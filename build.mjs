@@ -12,6 +12,7 @@ const modules = [
   ['memberCallingSnapshot,callingSnapshotMetrics', 'calling-state'],
   ['persistCallWrite', 'call-writes'],
   ['mergeCflRegistrations,syncCflRegistrations,fetchCflFeed,connectCflBatch,cflBatchSummary,persistCflRoot,removeCflBatchData', 'cfl-sync'],
+  ['dailyVideo', 'daily-video'],
   ['coachForLifeLogo', 'coach-for-life-logo'],
   ['pawTeamHubLogo', 'paw-team-hub-logo'],
   ['homeShortcutAsset', 'home-shortcut'],

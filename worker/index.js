@@ -1,3 +1,4 @@
+import {dailyVideo} from './daily-video.js';
 import {hydrateCallingRuntime,serializeCallingRoot} from './calling-runtime.js';
 import {memberCallingSnapshot,callingSnapshotMetrics} from './calling-state.js';
 export {callingSnapshotMetrics};
@@ -195,7 +196,18 @@ async function receiveCflRegistration(req,env){
  const result=await env.DB.prepare('UPDATE app_state SET value=?,revision=revision+1 WHERE id=? AND revision=?').bind(JSON.stringify(root),'main',row.revision).run();
  return result.meta.changes?json({added:true},201):json({error:'Concurrent change, retry'},503);
 }
-export default {async fetch(req,env){const url=new URL(req.url);if(url.pathname==='/api/cfl/registration')return receiveCflRegistration(req,env);if(url.pathname==='/assignment-1-demo')return assignmentOneDemo(req,url);if(req.method==='GET'){if(url.pathname==='/coach-for-life-logo.png')return coachForLifeLogo();if(url.pathname==='/paw-team-hub-logo.png')return pawTeamHubLogo();const asset=homeShortcutAsset(url.pathname);if(asset)return asset;}const blessingPath=url.pathname.match(/^\/blessings\/(profile|join)\/([a-zA-Z0-9_-]+)\/(?:[^/]+\/)?([a-z0-9-]+)$/);if(blessingPath)return blessingPublic(req,env,blessingPath[2],blessingPath[3],blessingPath[1]==='join');if(url.pathname==='/owner')return memberLogoutResponse('/signin-with-chatgpt?return_to=%2F');const ocrPath=url.pathname.replace(/^\/ocr\/v2\//,'/ocr/');if(ocrAssets[ocrPath]){
+export default {async fetch(req,env){const url=new URL(req.url);
+ if(url.pathname==='/daily-pause.mp4' && ['GET','HEAD'].includes(req.method)){
+  const bytes=Uint8Array.from(atob(dailyVideo),c=>c.charCodeAt(0));
+  const headers={'Content-Type':'video/mp4','Cache-Control':'public, max-age=3600','Accept-Ranges':'bytes','Content-Length':String(bytes.length)};
+  if(req.method==='HEAD')return new Response(null,{headers});
+  const range=req.headers.get('range')?.match(/^bytes=(\d+)-(\d*)$/);
+  if(!range)return new Response(bytes,{headers});
+  const start=Number(range[1]),end=Math.min(bytes.length-1,range[2]?Number(range[2]):bytes.length-1);
+  if(start>end)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+bytes.length}});
+  return new Response(bytes.slice(start,end+1),{status:206,headers:{...headers,'Content-Length':String(end-start+1),'Content-Range':'bytes '+start+'-'+end+'/'+bytes.length}});
+ }
+ if(url.pathname==='/api/cfl/registration')return receiveCflRegistration(req,env);if(url.pathname==='/assignment-1-demo')return assignmentOneDemo(req,url);if(req.method==='GET'){if(url.pathname==='/coach-for-life-logo.png')return coachForLifeLogo();if(url.pathname==='/paw-team-hub-logo.png')return pawTeamHubLogo();const asset=homeShortcutAsset(url.pathname);if(asset)return asset;}const blessingPath=url.pathname.match(/^\/blessings\/(profile|join)\/([a-zA-Z0-9_-]+)\/(?:[^/]+\/)?([a-z0-9-]+)$/);if(blessingPath)return blessingPublic(req,env,blessingPath[2],blessingPath[3],blessingPath[1]==='join');if(url.pathname==='/owner')return memberLogoutResponse('/signin-with-chatgpt?return_to=%2F');const ocrPath=url.pathname.replace(/^\/ocr\/v2\//,'/ocr/');if(ocrAssets[ocrPath]){
  const asset=ocrAssets[ocrPath],bytes=Uint8Array.from(atob(asset.data),c=>c.charCodeAt(0));
  const body=asset.compressed?new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')):bytes;
  return new Response(body,{headers:{'Content-Type':asset.type,'Cache-Control':'private, max-age=86400','X-Content-Type-Options':'nosniff'}});

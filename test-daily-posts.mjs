@@ -130,3 +130,36 @@ test('refresh changes each headline and its supporting copy in all three languag
     }
   }
 });
+
+test('each card has a matching topic, action and example with three distinct topics per set',()=>{
+ const topics=vm.runInContext('postTopics',context);
+ for(const [i,language] of ['en','hi','gu'].entries()){
+  for(const topic of topics){
+   assert.equal(topic.titles.length,8);
+   assert.equal(topic.steps.length,12);
+   assert.equal(topic.examples.length,12);
+  }
+  const check=posts=>{
+   assert.equal(new Set(posts.map(p=>p.heading)).size,3);
+   for(const post of posts){
+    const topic=topics.find(t=>t.heading[i]===post.heading);
+    assert(topic.titles.some(row=>row[i]===post.scene));
+    assert(topic.steps.some(row=>row[i]===post.practice));
+    assert(topic.examples.some(row=>'“'+row[i]+'”'===post.reflection));
+   }
+  };
+  check(vm.runInContext('paw30Posts',context)(language));
+  for(let set=0;set<8;set++)check(edition(new Date('2026-12-30T00:00:00Z'),language,set).posts);
+ }
+});
+
+test('daily video supports playback, seeking and invalid ranges',async()=>{
+ const {default:worker}=await import('./worker/index.js');
+ const get=range=>worker.fetch(new Request('https://paw.test/daily-pause.mp4',{headers:range?{range}:{}}),{});
+ const file=await get();
+ assert.equal(file.headers.get('content-type'),'video/mp4');
+ assert.equal((await get('bytes=99999999-')).status,416);
+ const chunk=await get('bytes=4-7');
+ assert.equal(chunk.status,206);
+ assert.equal(await chunk.text(),'ftyp');
+});
