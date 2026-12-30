@@ -159,11 +159,31 @@ test('each card has a matching topic, two questions and a takeaway with three di
 
 test('daily video supports playback, seeking and invalid ranges',async()=>{
  const {default:worker}=await import('./worker/index.js');
- const get=range=>worker.fetch(new Request('https://paw.test/daily-pause.mp4',{headers:range?{range}:{}}),{});
+ const get=range=>worker.fetch(new Request('https://paw.test/paw-reel-v1-0.mp4',{headers:range?{range}:{}}),{});
  const file=await get();
  assert.equal(file.headers.get('content-type'),'video/mp4');
  assert.equal((await get('bytes=99999999-')).status,416);
  const chunk=await get('bytes=4-7');
  assert.equal(chunk.status,206);
  assert.equal(await chunk.text(),'ftyp');
+});
+
+test('two reels change at IST midnight and all 14 play in a week',async()=>{
+ const {default:worker}=await import('./worker/index.js');
+ const reels=vm.runInContext('dailyReels',context);
+ const date=vm.runInContext('dailyPostDate',context);
+ const start=Date.parse('2026-12-30T00:00:00+05:30');
+ const seen=new Set();
+ for(let i=0;i<7;i++){
+  const time=start+i*86400000;
+  const pair=reels(date(new Date(time)));
+  assert.equal(pair.length,2);
+  assert.deepEqual(pair,reels(date(new Date(time+86399999))));
+  for(const src of pair){
+   assert(!seen.has(src));seen.add(src);
+   const r=await worker.fetch(new Request('https://paw.test'+src,{headers:{Range:'bytes=4-7'}}),{});
+   assert.equal(await r.text(),'ftyp');
+  }
+ }
+ assert.equal(seen.size,14);
 });

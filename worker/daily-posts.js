@@ -683,7 +683,18 @@ const dailyPostPortraitSetSize = 3;
 const dailyPostPortraitKey = 'paw-daily-portraits-v2';
 const dailyPostPortraitSetCount = dailyPostPortraitSheets.length * dailyPostPortraitsPerSheet / dailyPostPortraitSetSize;
 let dailyPostPortraitState;
-let dailyPostReloadChecked = false;
+let dailyMedia = '';
+function selectDailyMedia(kind){
+  dailyMedia=kind;
+  showPaw30=false;
+  dailyPostsHome();
+}
+function dailyReels(date){
+  const day=Date.parse(date+'T00:00:00Z')/86400000;
+  const first=((day%7+7)%7)*2;
+  return [first,first+1].map(id=>'/paw-reel-v1-'+id+'.mp4');
+}
+
 
 function dailyPostPortraitSelection(date, previous, refresh = false) {
   const day = Date.parse(date + 'T00:00:00Z') / 86400000 - dailyPostSettings.startDay;
@@ -853,11 +864,8 @@ function drawDailyPost(canvas, post, language, [logo, portraits], tile) {
 
 // The PAW 30 collection stays available independently of the daily rotation.
 let showPaw30 = false;
-function paw30Posts(language) {
-  const tr = dailyPostLanguages[language]?.index ?? 0;
-  return [0,1,2].map((subject,layout) => ({
-    collection:'PAW30',layout,...reflectionCard(postTopics[subject],tr,0,subject === 0 ? 1 : 0,0)
-  }));
+function paw30Posts(language, now = new Date()) {
+  return dailyPostEdition(now, language, 8).posts.map(post=>({...post,collection:'PAW30'}));
 }
 
 let dailyPostsTimer;
@@ -886,23 +894,52 @@ function stopDailyPostsTimer() {
 }
 
 function refreshDailyPostPortraits() {
-  dailyPostsHome(true);
+  dailyPostsHome();
 }
 
-function dailyPostsHome(refresh = false) {
-  const browserReload = !dailyPostReloadChecked &&
-    globalThis.performance?.getEntriesByType?.('navigation')[0]?.type === 'reload';
-  dailyPostReloadChecked = true;
+function dailyPostsHome() {
   const language = getDailyPostLanguage();
   const now = new Date();
   const date = dailyPostDate(now);
-  const portraits = dailyPostPortraitSet(date, refresh || browserReload);
-  const posts = showPaw30 ? paw30Posts(language) : dailyPostEdition(now, language, portraits.set).posts;
+  const portraits = dailyMedia === "photo" && dailyPostPortraitSet(date, false);
+  const posts = portraits ? (showPaw30 ? paw30Posts(language,now) : dailyPostEdition(now, language).posts) : [];
   const app = $('app');
   const local = (en, hi, gu) => [en, hi, gu][dailyPostLanguages[language].index];
   const friendlyDate = new Intl.DateTimeFormat(language + '-IN', {
     timeZone: dailyPostSettings.timeZone, dateStyle: 'full',
   }).format(new Date(date + 'T12:00:00Z'));
+  function renderIfDayChanged() {
+    if (view !== 'dailyPosts' || !D) return false;
+    if (dailyPostDate(new Date()) === date) return true;
+    dailyPostsHome();
+    return false;
+  }
+
+  const nextMidnight = Date.parse(date+'T00:00:00+05:30') + 86400000;
+  function checkDate() {
+    if (renderIfDayChanged()) dailyPostsTimer = setTimeout(checkDate, Math.max(1,nextMidnight-Date.now()));
+  }
+  stopDailyPostsTimer();
+  dailyPostsTimer = setTimeout(checkDate, Math.max(1,nextMidnight-Date.now()));
+
+  const choices=[local('Photos','फ़ोटो','ફોટો'),local('Videos','वीडियो','વિડિયો')];
+  const picker='<div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:16px auto">'+choices.map((label,i)=>{
+    const kind=i?'video':'photo';
+    return '<button type="button" data-media="'+kind+'" aria-pressed="'+(dailyMedia===kind)+'" class="'+(dailyMedia===kind?'':'ghost')+'" style="min-width:125px;'+(dailyMedia?'':'width:230px;padding:34px 12px;font-size:21px;border-radius:18px;box-shadow:0 6px 20px #1137550d')+'" onclick="selectDailyMedia(this.dataset.media)">'+
+      (dailyMedia?'':'<svg aria-hidden="true" style="display:block;margin:0 auto 16px" width="54" height="54" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="4" y="6" width="40" height="36" rx="8"/>'+(i?'<path d="M19 15L33 24L19 33Z" fill="currentColor"/>':'<circle cx="16" cy="17" r="4"/><path d="M5 36L17 25L23 31L32 20L44 33"/>')+'</svg>')+label+'</button>';
+  }).join('')+'</div>';
+  const schedule=local('New photos and videos every midnight (IST)','हर रात 12 बजे नए फ़ोटो और वीडियो (भारतीय समय)','દરરોજ રાત્રે 12 વાગ્યે નવા ફોટા અને વિડિયો (ભારતીય સમય)');
+  if(!dailyMedia){
+    app.innerHTML='<section class="card" style="text-align:center;padding:48px 12px"><h2>'+local('What would you like to see?','आप क्या देखना चाहते हैं?','તમારે શું જોવું છે?')+'</h2>'+picker+'<p>'+schedule+'</p></section>';
+    return;
+  }
+  if(dailyMedia==='video'){
+    app.innerHTML=picker+'<section style="text-align:center"><h2>'+local('Today’s videos','आज के वीडियो','આજના વિડિયો')+'</h2><p>'+esc(friendlyDate)+' · '+schedule+'</p>'+
+      '<div style="display:flex;justify-content:center;flex-wrap:wrap;gap:20px">'+dailyReels(date).map((src,i)=>
+      '<article class="card" style="width:min(100%,320px);box-sizing:border-box"><video controls playsinline preload="metadata" width="540" height="960" style="width:100%;height:auto;display:block;border-radius:12px" aria-label="'+choices[1]+' '+(i+1)+'" src="'+src+'#t=0.2"></video><p>'+local('Hindi · 11 seconds · Silent','हिन्दी · 11 सेकंड · बिना आवाज़','હિન્દી · 11 સેકન્ડ · અવાજ વગર')+'</p><a style="display:block;padding:12px;border-radius:9px;background:#185782;color:white;font-weight:bold" href="'+src+'" download="PAW-'+date+'-'+(i+1)+'.mp4">'+local('Download video','वीडियो डाउनलोड करें','વિડિયો ડાઉનલોડ કરો')+'</a></article>'
+      ).join('')+'</div></section>';
+    return;
+  }
   const title = '<div class="daily-posts-heading"><div><h2>' + (showPaw30 ? 'PAW 30' : local('Today’s posts', 'आज की पोस्ट', 'આજની પોસ્ટ')) +
     '</h2><p>' + local('Download a post for WhatsApp or Instagram.', 'WhatsApp या Instagram के लिए पोस्ट डाउनलोड करें।', 'WhatsApp અથવા Instagram માટે પોસ્ટ ડાઉનલોડ કરો.') +
     '</p></div><div class="daily-posts-options"><time datetime="' + date + '">' + esc(friendlyDate) + '</time>' +
@@ -911,7 +948,7 @@ function dailyPostsHome(refresh = false) {
       '<button class="ghost" type="button" lang="' + code + '" data-post-language="' + code + '" aria-pressed="' +
       (code === language) + '" onclick="setDailyPostLanguage(this.dataset.postLanguage)">' + label + '</button>'
     ).join('') + '</div></div></div>';
-  app.innerHTML = '<section class="daily-posts" lang="' + language + '">' + title +
+  app.innerHTML = picker + '<section class="daily-posts" lang="' + language + '">' + title +
     '<div class="daily-post-languages" style="margin-bottom:16px;flex-wrap:wrap" role="group" aria-label="PAW">' +
     [local('Daily rotation','रोज़ की पोस्ट','રોજની પોસ્ટ'), local('PAW 30 designs','PAW 30 डिज़ाइन','PAW 30 ડિઝાઇન')].map((label, i) =>
       '<button type="button" class="ghost" aria-pressed="' + (showPaw30 === Boolean(i)) + '" onclick="showPaw30=' + Boolean(i) + ';dailyPostsHome()">' + label + '</button>'
@@ -930,25 +967,7 @@ function dailyPostsHome(refresh = false) {
       '</div><div class="small daily-post-message" role="status"></div></div></article>'
     ).join('') + '</div>'
     : '<div class="card">' + local('There are no posts for this date.', 'इस तारीख की कोई पोस्ट नहीं है।', 'આ તારીખ માટે કોઈ પોસ્ટ નથી.') + '</div>') +
-    '<article class="card" style="display:flex;align-items:center;flex-wrap:wrap;gap:20px;margin-top:18px">' +
-    '<video style="width:162px;max-width:100%;border-radius:12px" width="162" height="288" controls playsinline preload="metadata" aria-label="गुस्सा आया? थोड़ा रुकिए।" src="/daily-pause.mp4"></video>' +
-    '<div style="flex:1 1 210px"><h2>'+local('Pause before you reply','जवाब देने से पहले थोड़ा रुकिए','જવાબ આપતાં પહેલાં થોડું થોભો')+'</h2>'+
-    '<p>'+local('Hindi • 12 seconds • Silent','हिन्दी • 12 सेकंड • बिना आवाज़','હિન્દી • 12 સેકન્ડ • અવાજ વગર')+'</p>'+
-    '<a href="/daily-pause.mp4" download="PAW-Pause.mp4">'+local('Download video','वीडियो डाउनलोड करें','વિડિયો ડાઉનલોડ કરો')+'</a></div></article>' + '</section>';
-
-  function renderIfDayChanged() {
-    if (view !== 'dailyPosts' || !D || previewRole) return false;
-    if (dailyPostDate(new Date()) === date) return true;
-    dailyPostsHome();
-    return false;
-  }
-
-  function checkDate() {
-    if (renderIfDayChanged()) dailyPostsTimer = setTimeout(checkDate, 15000);
-  }
-  stopDailyPostsTimer();
-  dailyPostsTimer = setTimeout(checkDate, 15000);
-
+    '</section>';
   app.querySelectorAll('.daily-post-card').forEach((card, index) => {
     const post = posts[index];
     const canvas = card.querySelector('canvas');

@@ -60,6 +60,13 @@ for(const lang of ['hi','en']){
  assert.equal((el('app').innerHTML.match(/oninput="updateOverviewSearch/g)||[]).length,1);
  vm.runInContext("go('dailyPosts')",context);
  assert.match(el('nav').innerHTML,/go\('dailyPosts'\)/);
+ assert.doesNotMatch(el('app').innerHTML,/<canvas|<video/);
+ assert.equal((el('app').innerHTML.match(/data-media=/g)||[]).length,2);
+ vm.runInContext("selectDailyMedia('video')",context);
+ assert.equal((el('app').innerHTML.match(/<video/g)||[]).length,2);
+ assert.doesNotMatch(el('app').innerHTML,/<canvas/);
+ vm.runInContext("selectDailyMedia('photo')",context);
+ assert.doesNotMatch(el('app').innerHTML,/<video/);
  assert.equal((el('app').innerHTML.match(/<canvas/g)||[]).length,3);
  for (const language of ['en','hi','gu']) assert(el('app').innerHTML.includes('data-post-language="'+language+'"'));
  const initialPortraitSet=vm.runInContext('dailyPostPortraitState.set',context);
@@ -67,10 +74,10 @@ for(const lang of ['hi','en']){
  assert.equal(vm.runInContext('dailyPostPortraitState.set',context),initialPortraitSet);
  const quotesBeforeRefresh=Array.from(el('app').innerHTML.matchAll(/<h3>(.*?)<\/h3>/g),entry=>entry[1]);
  vm.runInContext("refreshApp()",context);
- assert.notEqual(vm.runInContext('dailyPostPortraitState.set',context),initialPortraitSet);
+ assert.equal(vm.runInContext('dailyPostPortraitState.set',context),initialPortraitSet);
  const quotesAfterRefresh=Array.from(el('app').innerHTML.matchAll(/<h3>(.*?)<\/h3>/g),entry=>entry[1]);
  assert.equal(quotesAfterRefresh.length,3);
- assert(quotesAfterRefresh.every(quote=>!quotesBeforeRefresh.includes(quote)));
+ assert(quotesAfterRefresh.every(quote=>quotesBeforeRefresh.includes(quote)));
  assert.match(el('app').innerHTML, /class="daily-posts" lang="gu"/);
  assert.match(el('app').innerHTML, /data-post-language="gu" aria-pressed="true"/);
  assert.match(el('app').innerHTML, /આજની પોસ્ટ/);
@@ -112,6 +119,13 @@ for(const lang of ['hi','en']){
  
  assert(el('app').innerHTML.includes('tone-blue'));const member={id:'m-test',name:'Test member',role:'member',team:'mission',active:true};context.memberState={me:member,users:[member],contacts:[{id:'c-test',name:'Test participant',phone:'90000 00012',dialPhone:'+919000000012',team:'mission',member:'m-test',calls:1,status:'વાત થઈ',notes:'Old remark',next:'',welcome:false,assignments:[false,false,false,false]}],activeCall:{id:'s-test',contactId:'c-test',startedAt:'2026-11-18T00:00:00Z'},accessibleTeams:['mission'],teamLocks:{mission:false,during:true},revision:0};
  vm.runInContext("D=memberState;liveData=D;previewRole='';go('dailyPosts')",context);
+ assert.doesNotMatch(el('app').innerHTML,/<canvas|<video/);
+ assert.equal((el('app').innerHTML.match(/data-media=/g)||[]).length,2);
+ vm.runInContext("selectDailyMedia('video')",context);
+ assert.equal((el('app').innerHTML.match(/<video/g)||[]).length,2);
+ assert.doesNotMatch(el('app').innerHTML,/<canvas/);
+ vm.runInContext("selectDailyMedia('photo')",context);
+ assert.doesNotMatch(el('app').innerHTML,/<video/);
  assert.equal((el('app').innerHTML.match(/<canvas/g)||[]).length,3);
  vm.runInContext("D.auth={kind:'member-password'};render()",context);
  assert.match(el('sidebarSessionAction').innerHTML,/cfl-logout-btn[\s\S]*logoutMember/);

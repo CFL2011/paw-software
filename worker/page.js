@@ -1531,7 +1531,7 @@ function renderMobileOwnerNav(){
   '<button class="'+(view===key?'active':'')+'" '+(view===key?'aria-current="page" ':'')+'onclick="go(\''+key+'\')">'+label+'</button>'
  ).join(''):'';
 }
-function go(v){view=D?.me.role==='member'&&!['blessings','dailyPosts','guide','overview'].includes(v)?'desk':v;query='';statusFilter='';render()}function switchTeam(t){if(!accessTeams().includes(t))return;team=t;if(view==='contacts'&&owner()&&!previewRole)teamCreationBatch=activeBatch;if(view==='overview')overviewScope=t;render()}function render(){stopDailyPostsTimer();controls();renderMobileOwnerNav();if(!accessTeams().includes(team)&&accessTeams().length)team=accessTeams()[0];const nav=[];
+function go(v){dailyMedia='';showPaw30=false;view=D?.me.role==='member'&&!['blessings','dailyPosts','guide','overview'].includes(v)?'desk':v;query='';statusFilter='';render()}function switchTeam(t){if(!accessTeams().includes(t))return;team=t;if(view==='contacts'&&owner()&&!previewRole)teamCreationBatch=activeBatch;if(view==='overview')overviewScope=t;render()}function render(){stopDailyPostsTimer();controls();renderMobileOwnerNav();if(!accessTeams().includes(team)&&accessTeams().length)team=accessTeams()[0];const nav=[];
  const isOwner=owner(), isMember=D.me.role==='member';
  if(isOwner)nav.push(['masterData','▤  Master Data'],['contacts','⇄  Data Allocation']);
  nav.push(['desk','☎  ICL Calling Desk']);
