@@ -59,29 +59,33 @@ test('feed artwork draws the official logo and each card’s portrait at 1080 ×
   const logo = {naturalWidth: 512, naturalHeight: 172};
   const portraits = {naturalWidth: 2048, naturalHeight: 1536};
   const {posts} = edition(new Date('2026-12-19T18:30:00Z'), 'gu');
-  const crops = new Set();
-  for (const [tile, post] of posts.entries()) {
-    const images = [];
-    const printed = [];
-    const graphics = {
-      beginPath() {}, roundRect() {}, fill() {}, clip() {},
-      fillRect() {}, save() {}, restore() {},
-      drawImage(image, ...geometry) { images.push({image, geometry}); },
-      measureText(text) { return {width: text.length * 16}; },
-      fillText(text) { printed.push(text); },
-    };
-    const canvas = {getContext: () => graphics};
-    render(canvas, post, 'gu', [logo, portraits], tile);
-    assert.equal(canvas.width, 1080);
-    assert.equal(canvas.height, 1350);
-    assert.equal(images[0].image, logo);
-    assert.equal(images[1].image, portraits);
-    assert.equal(images.length, 2);
-    crops.add(images[1].geometry.slice(0, 2).join(','));
-    assert.doesNotMatch(printed.join(" "), /રજિસ્ટર|https:|QR/);
-    assert(printed.join(' ').includes(post.scene));
+  const collection = vm.runInContext('paw30Posts', context);
+  for (const [language, cards] of [['gu', posts], ...['en','hi','gu'].map(code => [code, collection(code)])]) {
+    assert.equal(cards.length, 3);
+    const crops = new Set();
+    for (const [tile, post] of cards.entries()) {
+      const images = [];
+      const printed = [];
+      const graphics = {
+        beginPath() {}, roundRect() {}, fill() {}, clip() {},
+        fillRect() {}, save() {}, restore() {},
+        drawImage(image, ...geometry) { images.push({image, geometry}); },
+        measureText(text) { return {width: text.length * 16}; },
+        fillText(text) { printed.push(text); },
+      };
+      const canvas = {getContext: () => graphics};
+      render(canvas, post, language, [logo, portraits], tile);
+      assert.equal(canvas.width, 1080);
+      assert.equal(canvas.height, 1350);
+      assert.equal(images[0].image, logo);
+      assert.equal(images[1].image, portraits);
+      assert.equal(images.length, 2);
+      crops.add(images[1].geometry.slice(0, 2).join(','));
+      assert.doesNotMatch(printed.join(" "), /રજિસ્ટર|https:|QR/);
+      for (const line of [post.scene, post.practice, post.reflection]) assert(printed.join(' ').includes(line));
+    }
+    assert.equal(crops.size, 3);
   }
-  assert.equal(crops.size, 3);
 });
 
 test('portraits rotate on every refresh and on a new IST day without skipping on a language change', () => {

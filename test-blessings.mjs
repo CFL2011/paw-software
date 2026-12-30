@@ -53,7 +53,7 @@ for (const role of ['head', 'leader', 'member']) {
   if(role==='member'){
     assert.equal(result.current.url,undefined);
     assert.equal(result.personal,null);
-    assert.deepEqual(result.leaderboard,[]);
+    assert.deepEqual(result.leaderboard,[{name:'—',count:1,points:10,rank:1}]);
     assert.equal((await ownerRequest('/api/action','blessingsSetup',{url},'paw30','member')).status,403);
   }else assert.equal(result.current.url,url);
   assert.equal(result.profiles, undefined);
@@ -82,6 +82,9 @@ assert.equal((await ownerRequest('/api/action','blessingsCredit',memberCredit)).
 assert.equal((await ownerRequest('/api/action','blessingsCredit',memberCredit)).status,409);
 const memberView=await (await ownerRequest('/api/blessings',null,{},'paw30','member')).json();
 assert.equal(memberView.personal.count,1);
+assert.equal(memberView.leaderboard.length,2);
+assert.ok(memberView.leaderboard.every(row=>row.rank===1 && !row.phone && !row.account));
+assert.equal(memberView.leaderboard.filter(row=>row.name!=='—').length,1);
 assert.equal(memberView.personal.points,10);
 assert.doesNotMatch(JSON.stringify(memberView),/https:\/\/example\.com\/register/);
 assert.equal(memberView.invitePreview,undefined);

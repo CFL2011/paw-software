@@ -127,7 +127,7 @@ async function deleteDuringImport(env,root,batch,batchId,revision,actor,body){
  return json({ok:true,message:'Import and its calling records deleted.'});
 }
 function callingImportSummaries(batch){
- const files=(batch.callingImports||[]).filter(file=>!file.deleted).map(file=>({...file,india:0,international:0}));
+ const files=(batch.callingImports||[]).filter(file=>!file.deleted).map(({cflEvent,...file})=>({...file,india:0,international:0}));
  const byId=new Map(files.map(file=>[file.id,file]));
  for(const contact of batch.contacts||[]){
   const file=byId.get(contact.callingImportId),region=participantCallingRegion(contact);
@@ -147,7 +147,55 @@ async function batchLoginCredentials(env,batchId,passwords){
   return [role,credential];
  })));
 }
-export default {async fetch(req,env){const url=new URL(req.url);if(url.pathname==='/assignment-1-demo')return assignmentOneDemo(req,url);if(req.method==='GET'){if(url.pathname==='/coach-for-life-logo.png')return coachForLifeLogo();if(url.pathname==='/paw-team-hub-logo.png')return pawTeamHubLogo();const asset=homeShortcutAsset(url.pathname);if(asset)return asset;}const blessingPath=url.pathname.match(/^\/blessings\/(profile|join)\/([a-zA-Z0-9_-]+)\/(?:[^/]+\/)?([a-z0-9-]+)$/);if(blessingPath)return blessingPublic(req,env,blessingPath[2],blessingPath[3],blessingPath[1]==='join');if(url.pathname==='/owner')return memberLogoutResponse('/signin-with-chatgpt?return_to=%2F');const ocrPath=url.pathname.replace(/^\/ocr\/v2\//,'/ocr/');if(ocrAssets[ocrPath]){
+// Opt-in server-to-server adapter. The destination is never supplied by the sender.
+async function receiveCflRegistration(req,env){
+ const secret=env.CFL_WEBHOOK_SECRET, target=env.CFL_PAW_BATCH, source=env.CFL_EVENT_ID;
+ if(typeof secret!=='string'||secret.trim().length<32||!target||!source)return json({error:'Not configured'},503);
+ if(req.method!=='POST')return json({error:'POST required'},405);
+ if(req.headers.get('Authorization')!=='Bearer '+secret)return json({error:'Unauthorized'},401);
+ if(req.headers.get('Content-Type')?.split(';')[0].trim()!=='application/json')return json({error:'Expected JSON'},415);
+ if(!req.body)return json({error:'Missing body'},400);
+ const reader=req.body.getReader(),decoder=new TextDecoder();
+ let size=0,raw='',data;
+ for(;;){
+  const {done,value}=await reader.read();if(done)break;
+  size+=value.length;if(size>16384){await reader.cancel();return json({error:'Payload too large'},413)}
+  raw+=decoder.decode(value,{stream:true});
+ }
+ try{data=JSON.parse(raw+decoder.decode())}catch{return json({error:'Invalid JSON'},400)}
+ if(data?.eventId!==source||data?.type!=='registration.completed')return json({error:'Unexpected event'},422);
+ const field=(key,max=100)=>typeof data[key]==='string'&&data[key].trim().length<=max?data[key].trim():'';
+ const id=field('registrationId'),name=field('name'),phone=field('phone',35).replace(/[ ()+-]/g,''),email=field('email',254).toLowerCase();
+ const country=field('country'),region=field('region');
+ if(!id||!name||!/^\+?[0-9 ()-]+$/.test(field('phone',35))||!/^\d{7,15}$/.test(phone)||
+    (data.email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))||!['india','international'].includes(region))
+   return json({error:'Invalid registration fields'},422);
+ try{checkedRegion(region,country)}catch{return json({error:'Country and region disagree'},422)}
+ const row=await env.DB.prepare('SELECT value,revision FROM app_state WHERE id=?').bind('main').first();
+ if(!row)return json({error:'Workspace unavailable'},503);
+ const root=JSON.parse(row.value);
+ const batch=target==='main'?root:Object.hasOwn(root.batches||{},target)?root.batches[target]:null;
+ if(!batch||batch.archivedAt||teamLocks(batch).during)return json({error:'Batch unavailable or locked'},409);
+ const contacts=batch.contacts.filter(c=>c.team==='during');
+ const old=contacts.find(c=>c.cflEvent===source&&c.cflRegistration===id);
+ if(old)return callingPhoneKey(old)===callingPhoneKey({phone,region,country})?json({duplicate:true}):json({error:'Registration conflict'},409);
+ if(contacts.some(c=>callingPhoneKey(c)===callingPhoneKey({phone,region,country})))return json({error:'Existing number requires review'},409);
+ const at=new Date().toISOString(),day=at.slice(0,10);
+ batch.callingImports??=[];
+ let file=batch.callingImports.find(f=>!f.deleted&&f.cflEvent===source&&f.at.slice(0,10)===day);
+ if(!file){
+  file={id:'owner-'+crypto.randomUUID(),name:'CFL registrations '+day,count:0,at,cflEvent:source};
+  batch.callingImports.push(file);
+ }
+ batch.contacts.push({id:crypto.randomUUID(),name,phone,country,region,city:field('city'),state:field('state'),occupation:field('occupation'),gender:field('gender'),
+  ...(email?{registrationEmail:email}:{}),callingImportId:file.id,cflEvent:source,cflRegistration:id,
+  team:'during',kind:['first','repeater'].includes(data.kind)?data.kind:'unknown',member:'',status:'બાકી',welcome:false,
+  assignments:[false,false,false,false],notes:'',next:'',calls:0});
+ file.count++;
+ const result=await env.DB.prepare('UPDATE app_state SET value=?,revision=revision+1 WHERE id=? AND revision=?').bind(JSON.stringify(root),'main',row.revision).run();
+ return result.meta.changes?json({added:true},201):json({error:'Concurrent change, retry'},503);
+}
+export default {async fetch(req,env){const url=new URL(req.url);if(url.pathname==='/api/cfl/registration')return receiveCflRegistration(req,env);if(url.pathname==='/assignment-1-demo')return assignmentOneDemo(req,url);if(req.method==='GET'){if(url.pathname==='/coach-for-life-logo.png')return coachForLifeLogo();if(url.pathname==='/paw-team-hub-logo.png')return pawTeamHubLogo();const asset=homeShortcutAsset(url.pathname);if(asset)return asset;}const blessingPath=url.pathname.match(/^\/blessings\/(profile|join)\/([a-zA-Z0-9_-]+)\/(?:[^/]+\/)?([a-z0-9-]+)$/);if(blessingPath)return blessingPublic(req,env,blessingPath[2],blessingPath[3],blessingPath[1]==='join');if(url.pathname==='/owner')return memberLogoutResponse('/signin-with-chatgpt?return_to=%2F');const ocrPath=url.pathname.replace(/^\/ocr\/v2\//,'/ocr/');if(ocrAssets[ocrPath]){
  const asset=ocrAssets[ocrPath],bytes=Uint8Array.from(atob(asset.data),c=>c.charCodeAt(0));
  const body=asset.compressed?new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')):bytes;
  return new Response(body,{headers:{'Content-Type':asset.type,'Cache-Control':'private, max-age=86400','X-Content-Type-Options':'nosniff'}});
@@ -250,8 +298,10 @@ if(url.pathname==='/api/blessings'){
   const standings=profiles.filter(p=>p.points>0);
   const profile=profiles.find(p=>p.account===account);
   let rank=0;
-  const ranked=memberView?[]:standings.map((p,index)=>{
+  const ranked=standings.map((p,index)=>{
    if(p.points!==standings[index-1]?.points)rank=index+1;
+   // Keep other members' identities private on the member scoreboard.
+   if(memberView)return {name:p.account===account?p.name:'—',count:p.count,points:p.points,rank};
    return {name:p.name,count:p.count,points:p.points,rank};
   });
   const name=campaign?.batchName||'PAW 29';
@@ -287,12 +337,12 @@ if(req.method==='GET'&&u.role==='owner'&&uid===root.owner&&((batchId==='main'&&i
 }
 if(memberSession&&!['member','leader','head'].includes(u.role))return json({error:'Member account is inactive.',memberLogin:true},403);
 if(url.pathname==='/api/member-accounts')return memberAccountsOwner(req,env,root,batchId,ownerAuthorized);
-if(url.pathname==='/api/member-trial'){if(req.method!=='GET')return json({error:'Method not allowed'},405);if(!ownerAuthorized)return json({error:'Owner only'},403);const targetBatch=url.searchParams.get('batch')||batchId,trialState=targetBatch==='main'?root:root.batches?.[targetBatch];if(!trialState)return json({error:'Batch not found'},404);const member=trialState.users.find(x=>x.active&&x.role==='member'&&x.id===url.searchParams.get('member'));if(!member)return json({error:'Member not found'},404);const context=memberCallingContext(trialState,member,targetBatch),managedTrial=await masterManagedContacts(env,{root,s:trialState,u:member,batchId:targetBatch}),contacts=[...(trialState.contacts||[]).filter(c=>c.member===member.id&&c.team===member.team),...managedTrial];return json({trial:true,state:{me:member,batchId:targetBatch,batchName:trialState.batchName||'PAW 29',callingContext:context,callingHeads:context.heads,users:trialState.users.filter(x=>x.id===member.id||x.id===context.leader?.id),contacts:contacts.map(({registrationEmail,...c})=>({...c,remarkPending:false})),accessibleTeams:[member.team],teamLocks:teamLocks(trialState),trialLockBypassed:!canAccess(trialState,member,member.team),activeCall:null,revision:row.revision,batches:[{id:targetBatch,name:trialState.batchName||'PAW 29'}],masterSummary:null,allocationLedger:[],history:[],workshop:member.team==='during'?trialState.workshop:null,events:null,canManageLocks:false}})}
+if(url.pathname==='/api/member-trial'){if(req.method!=='GET')return json({error:'Method not allowed'},405);if(!ownerAuthorized)return json({error:'Owner only'},403);const targetBatch=url.searchParams.get('batch')||batchId,trialState=targetBatch==='main'?root:root.batches?.[targetBatch];if(!trialState)return json({error:'Batch not found'},404);const member=trialState.users.find(x=>x.active&&x.role==='member'&&x.id===url.searchParams.get('member'));if(!member)return json({error:'Member not found'},404);const context=memberCallingContext(trialState,member,targetBatch),managedTrial=await masterManagedContacts(env,{root,s:trialState,u:member,batchId:targetBatch}),contacts=[...(trialState.contacts||[]).filter(c=>c.member===member.id&&c.team===member.team),...managedTrial];return json({trial:true,state:{me:member,batchId:targetBatch,batchName:trialState.batchName||'PAW 29',callingContext:context,callingHeads:context.heads,users:trialState.users.filter(x=>x.id===member.id||x.id===context.leader?.id),contacts:contacts.map(({registrationEmail,cflEvent,cflRegistration,...c})=>({...c,remarkPending:false})),accessibleTeams:[member.team],teamLocks:teamLocks(trialState),trialLockBypassed:!canAccess(trialState,member,member.team),activeCall:null,revision:row.revision,batches:[{id:targetBatch,name:trialState.batchName||'PAW 29'}],masterSummary:null,allocationLedger:[],history:[],workshop:member.team==='during'?trialState.workshop:null,events:null,canManageLocks:false}})}
 if(url.pathname==='/api/calling-context'){if(req.method!=='GET')return json({error:'Method not allowed'},405);if(u.role!=='member')return json({error:'Member only'},403);return json({...env.LOCAL_MODE&&{localMode:true},sharedLoginPublic:env.SHARED_LOGIN_PUBLIC==='true',auth:memberSession?{kind:'member-password',username:memberSession.username}:null,callingContext:memberCallingContext(s,u,batchId),revision:row.revision})}
 if(url.pathname.startsWith('/api/master/'))return await masterOwnerApi(req,env,{root,s,u,batchId,revision:row.revision,regionForUser:memberCallingRegion,phoneKey:callingPhoneKey,locks:teamLocks(s)});
 const managed=await masterManagedContacts(env,{root,s,u,batchId}),managedBefore=new Map(managed.map(c=>[c.id,JSON.stringify(c)]));managedBefore.staff=new Map(s.users.map(x=>[x.id,JSON.stringify([x.name,x.leader,s.users.find(z=>z.id===x.leader)?.name])]));s.contacts=[...s.contacts,...managed];
 if(['/api/certificate-setup','/api/certificate-upload','/api/certificate-file','/api/workshop-admin','/api/workshop-upload','/api/workshop-file','/api/submissions','/api/assignment-reopen','/api/assignment-photo-review','/api/submission-file','/api/participant-link'].includes(url.pathname))return workshopStaffApi(req,env,{root,s,u,batchId,ownerAuthorized,visible:visible(s,u)});
-if(req.method==='GET'){let contacts=visible(s,u).map(({registrationEmail,_callRuntimeBatch,...c})=>({...c,region:participantCallingRegion(c),remarkPending:Object.values(s.activeCalls||{}).some(a=>a.contactId===c.id)})),userids=new Set(contacts.map(c=>c.member)),accessibleTeams=teams.filter(t=>canAccess(s,u,t));return json({...env.LOCAL_MODE&&{localMode:true},sharedLoginPublic:env.SHARED_LOGIN_PUBLIC==='true',auth:memberSession?{kind:'member-password',username:memberSession.username}:directOwner?{kind:'owner-password'}:null,callingContext:memberCallingContext(s,u,batchId),staffPlacements:memberSession?.scopedRole?await staffPlacementOptions(env,root,memberSession):undefined,masterSummary:u.role==='owner'?await masterSummary(env,root,batchId):null,cflIntegration:u.role==='owner'?cflBatchSummary(root,batchId):undefined,callingImports:u.role==='owner'?callingImportSummaries(s):undefined,allocationLedger:u.role==='owner'?[...(root.allocationHistory||[]),...await masterLedger(env)].sort((a,b)=>b.at.localeCompare(a.at)):[],callingHeads:s.users.filter(x=>x.active&&x.role==='head'&&(u.role==='owner'||accessibleTeams.some(t=>x.team==='both'||x.team===t))).map(x=>({id:x.id,name:x.name,phone:x.phone||'',team:x.team})),events:['owner','head'].includes(u.role)?cflEventBoard(await readCflCache(env),root.announcementPlans||{}):null,batchId,batchName:s.batchName||'PAW 29',removedBatches:u.role==='owner'?Object.entries({main:root,...root.batches}).filter(([id,b])=>b.archivedAt).map(([id,b])=>({id,name:b.batchName||'PAW 29',removedAt:b.archivedAt})):[],batches:Object.entries({main:root,...root.batches}).filter(([id,b])=>!b.archivedAt&&staffBatchAllowed(root,id,u.role,env.SHARED_LOGIN_PUBLIC==='true')&&(ownerAuthorized||b.users.some(x=>x.active&&(x.id===uid||(x.email&&x.email.toLowerCase()===email))))).map(([id,b])=>({id,name:b.batchName||'PAW 29',active:memberBatchActive(root,id)})),me:u,activeCall:u.role==='member'?(s.activeCalls?.[u.id]||null):null,revision:row.revision,teamLocks:teamLocks(s),accessibleTeams,canManageLocks:ownerAuthorized,canManageOwners:primaryOwner,memberLiveBatch:ownerAuthorized?liveMemberBatch(root):undefined,batchMemberAccess:ownerAuthorized?batchMemberAccess(root):undefined,
+if(req.method==='GET'){let contacts=visible(s,u).map(({registrationEmail,cflEvent,cflRegistration,_callRuntimeBatch,...c})=>({...c,region:participantCallingRegion(c),remarkPending:Object.values(s.activeCalls||{}).some(a=>a.contactId===c.id)})),userids=new Set(contacts.map(c=>c.member)),accessibleTeams=teams.filter(t=>canAccess(s,u,t));return json({...env.LOCAL_MODE&&{localMode:true},sharedLoginPublic:env.SHARED_LOGIN_PUBLIC==='true',auth:memberSession?{kind:'member-password',username:memberSession.username}:directOwner?{kind:'owner-password'}:null,callingContext:memberCallingContext(s,u,batchId),staffPlacements:memberSession?.scopedRole?await staffPlacementOptions(env,root,memberSession):undefined,masterSummary:u.role==='owner'?await masterSummary(env,root,batchId):null,cflIntegration:u.role==='owner'?cflBatchSummary(root,batchId):undefined,callingImports:u.role==='owner'?callingImportSummaries(s):undefined,allocationLedger:u.role==='owner'?[...(root.allocationHistory||[]),...await masterLedger(env)].sort((a,b)=>b.at.localeCompare(a.at)):[],callingHeads:s.users.filter(x=>x.active&&x.role==='head'&&(u.role==='owner'||accessibleTeams.some(t=>x.team==='both'||x.team===t))).map(x=>({id:x.id,name:x.name,phone:x.phone||'',team:x.team})),events:['owner','head'].includes(u.role)?cflEventBoard(await readCflCache(env),root.announcementPlans||{}):null,batchId,batchName:s.batchName||'PAW 29',removedBatches:u.role==='owner'?Object.entries({main:root,...root.batches}).filter(([id,b])=>b.archivedAt).map(([id,b])=>({id,name:b.batchName||'PAW 29',removedAt:b.archivedAt})):[],batches:Object.entries({main:root,...root.batches}).filter(([id,b])=>!b.archivedAt&&staffBatchAllowed(root,id,u.role,env.SHARED_LOGIN_PUBLIC==='true')&&(ownerAuthorized||b.users.some(x=>x.active&&(x.id===uid||(x.email&&x.email.toLowerCase()===email))))).map(([id,b])=>({id,name:b.batchName||'PAW 29',active:memberBatchActive(root,id)})),me:u,activeCall:u.role==='member'?(s.activeCalls?.[u.id]||null):null,revision:row.revision,teamLocks:teamLocks(s),accessibleTeams,canManageLocks:ownerAuthorized,canManageOwners:primaryOwner,memberLiveBatch:ownerAuthorized?liveMemberBatch(root):undefined,batchMemberAccess:ownerAuthorized?batchMemberAccess(root):undefined,
 ...(ownerAuthorized?{ownerEmails:[{name:primaryOwnerProfile?.name||'Owner',email:primaryOwnerProfile?.email||'',primary:true},...ownerEmails]}:{}),contacts,users:s.users.filter(x=>(x.id===u.id||u.role==='owner'||(['head','incharge'].includes(u.role)&&accessibleTeams.some(t=>x.team==='both'||x.team===t))||(u.role==='leader'&&x.leader===u.id&&accessibleTeams.includes(x.team))||(x.id===u.leader&&x.role==='leader'&&accessibleTeams.includes(x.team))||userids.has(x.id))).map(x=>({...x,region:memberCallingRegion(s,x)})),workshop:u.role==='owner'||accessibleTeams.includes('during')?s.workshop:null,history:u.role==='owner'?s.history.slice(-100).reverse():[],assignmentTemplates:u.role==='owner'?assignmentTemplates(s):[],assignmentSetup:accessibleTeams.includes('during'),connections:{registration:false,assignments:false}})}
 if(req.method!=='POST')return json({error:'Method not allowed'},405);const b=earlyCallingBody||await req.json();if(b.action==='teamRoster'){
  if(!ownerAuthorized)return json({error:'Owner only'},403);

@@ -146,7 +146,15 @@ const server = createServer(async (incoming, outgoing) => {
     outgoing.end();
   }
 });
-server.listen(port, '127.0.0.1', () => console.log('PAW Team Hub: ' + origin));
+server.listen(port, '127.0.0.1', async () => {
+  console.log('PAW Team Hub: ' + origin);
+  if (process.platform === 'win32') {
+    const { exec } = await import('node:child_process');
+    exec('start "" ' + origin, error => {
+      if (error) console.warn('Open this URL in your browser: ' + origin);
+    });
+  }
+});
 
 if (env.CFL_PAW_API_KEY) {
  const sync = () => syncCflRegistrations(env).then(r => console.log('CFL sync:', JSON.stringify(r.result))).catch(e => console.error('CFL sync:', e.message));
