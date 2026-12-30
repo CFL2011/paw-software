@@ -58,6 +58,17 @@ vm.runInContext(page.split('\n').find(l=>l.startsWith('function batchReportText(
  const state=await req('owner','main');assert(!state.batches.some(b=>b.id===id));assert(state.removedBatches.some(b=>b.id===id));
  const after=JSON.parse(db.prepare('SELECT value FROM app_state WHERE id=?').get('main').value);assert(after.batches[id].archivedAt);assert.equal(after.batches[id].users.length,before.batches[id].users.length);assert.equal(after.batches[id].contacts.length,before.batches[id].contacts.length);
  assert.equal((await req('member',id)).status,403);
+ const history=(uid,key=id)=>worker.fetch(new Request('https://paw.test/api/batch-history?id='+key,{headers:{'oai-authenticated-user-id':uid,'oai-authenticated-user-email':uid+'@test.in'}}),env);
+ const snapshot=()=>db.prepare('SELECT value,revision FROM app_state WHERE id=?').get('main');
+ const original=snapshot();
+ assert.equal((await history('member')).status,403);
+ assert.equal((await history('owner','missing')).status,404);
+ assert.equal((await history('owner','main')).status,200);
+ const report=await (await history('owner')).json();
+ assert.equal(report.contacts.length,after.batches[id].contacts.length);
+ assert(report.contacts.some(c=>c.callLog.some(l=>l.notes==='Finished')));
+ assert(!JSON.stringify(report).match(/password|sessionId|teamPassword/i));
+ assert.deepEqual(snapshot(),original);
  assert.equal((await req('owner','main','batchRestore',{id})).status,200);
  assert((await req('owner','main')).batches.some(b=>b.id===id));
  assert(!JSON.parse(db.prepare('SELECT value FROM app_state WHERE id=?').get('main').value).batches[id].archivedAt);

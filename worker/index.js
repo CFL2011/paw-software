@@ -234,6 +234,19 @@ const ownerEmails=[...new Map([...configuredOwners,...(root.ownerEmails||[])].ma
  .filter(entry=>entry.email!==primaryOwnerProfile?.email?.toLowerCase());
 const delegatedOwner=!memberSession&&email&&ownerEmails.find(account=>account.email===email);
 const ownerAuthorized=primaryOwner||!!delegatedOwner;
+if(url.pathname==='/api/batch-history'){
+ if(!ownerAuthorized)return json({error:'Owner only'},403);
+ if(req.method!=='GET')return json({error:'Read only'},405);
+ const id=url.searchParams.get('id');
+ const batch=id==='main'?root:id&&Object.hasOwn(root.batches||{},id)?root.batches[id]:null;
+ if(!batch)return json({error:'Batch not found'},404);
+ const pick=(r,fields)=>Object.fromEntries(fields.split(' ').map(k=>[k,r[k]]));
+ return json({dates:batch.workshop?.dates||[],archivedAt:batch.archivedAt,
+  users:batch.users.filter(u=>u.role!=='owner').map(u=>pick(u,'id name phone role leader team region active')),
+  contacts:batch.contacts.map(c=>({...pick(c,'id name phone team member calls status notes afterCallRemark registrationRemark next assignments city cflRegistrationId cflRegisteredAt registrationEmail region kind welcome'),
+   callLog:(c.callLog||[]).map(l=>pick(l,'memberName at placed status notes next'))}))});
+}
+
 if(['/api/cfl-sync','/api/cfl-sources','/api/cfl-connect','/api/cfl-remove-data'].includes(url.pathname)){
  if(!ownerAuthorized)return json({error:'Owner only'},403);
  if(url.pathname==='/api/cfl-sources'){

@@ -1415,7 +1415,7 @@ body:has(.session-summary) main > #home-shortcut { margin-block:var(--paw-gap) 0
 #app .roles-leaders {gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}
 #app .roles-member-list small {display:block;font-weight:500}
 body:has(.roles-page) #home-shortcut {display:none!important}
-</style><aside aria-label="PAW team"><div class="app-navigation"><div class="brand"><strong>PAW</strong> team</div><button type="button" class="nav-toggle" id="navToggle" aria-controls="nav" aria-expanded="false">Menu</button></div><div id="navigationLanguage"></div><div class="mobile-owner-nav" id="mobileOwnerNav" role="navigation" aria-label="Owner shortcuts"></div><nav class="nav is-collapsed" id="nav" aria-label="Main navigation"></nav><div class="asidefoot">Coach For Life<div id="sidebarSessionAction"></div></div></aside><div class="blessings-app-bar"><span class="blessings-app-brand">PAW Blessings</span><a href="/">Open PAW Team</a></div><main><header><div><div class="mobilebrand">PAW team</div><img class="page-cfl-logo" src="/coach-for-life-logo.png" alt="Coach For Life" width="512" height="140"><h1 id="title">કામનો સારાંશ</h1></div><div class="header-actions"><div id="headerLanguageSlot"></div><button type="button" class="ghost global-refresh" id="globalRefresh" onclick="refreshApp()" title="Reload and show the latest changes">↻ Refresh</button><div class="identity" id="identity">જોડાઈ રહ્યું છે…</div></div></header><div id="controls"></div><div id="teams" class="teams"></div><div id="app"><div class="card">ડેટા લોડ થઈ રહ્યો છે…</div></div><details class="card shortcut-guide" id="home-shortcut" hidden><summary id="home-shortcut-title"></summary><p id="home-shortcut-steps"></p><div class="shortcut-guide-controls"><button id="home-shortcut-add" type="button" hidden></button><button class="ghost" id="home-shortcut-close" type="button"></button></div></details><footer>PAW Team Hub · બધા સમય Asia/Kolkata પ્રમાણે · ફક્ત સોંપાયેલું કામ જ દેખાશે</footer></main><dialog id="modal"></dialog><div id="toast" role="status"></div><script src="/charts.js"></script><script>const navToggle = document.getElementById('navToggle');
+dialog#modal:has(#historyReport){width:min(1100px,95vw)!important;max-width:95vw!important}#historyReport .toolbar{flex-wrap:wrap}#historyReport .toolbar>*{width:auto;max-width:100%}</style><aside aria-label="PAW team"><div class="app-navigation"><div class="brand"><strong>PAW</strong> team</div><button type="button" class="nav-toggle" id="navToggle" aria-controls="nav" aria-expanded="false">Menu</button></div><div id="navigationLanguage"></div><div class="mobile-owner-nav" id="mobileOwnerNav" role="navigation" aria-label="Owner shortcuts"></div><nav class="nav is-collapsed" id="nav" aria-label="Main navigation"></nav><div class="asidefoot">Coach For Life<div id="sidebarSessionAction"></div></div></aside><div class="blessings-app-bar"><span class="blessings-app-brand">PAW Blessings</span><a href="/">Open PAW Team</a></div><main><header><div><div class="mobilebrand">PAW team</div><img class="page-cfl-logo" src="/coach-for-life-logo.png" alt="Coach For Life" width="512" height="140"><h1 id="title">કામનો સારાંશ</h1></div><div class="header-actions"><div id="headerLanguageSlot"></div><button type="button" class="ghost global-refresh" id="globalRefresh" onclick="refreshApp()" title="Reload and show the latest changes">↻ Refresh</button><div class="identity" id="identity">જોડાઈ રહ્યું છે…</div></div></header><div id="controls"></div><div id="teams" class="teams"></div><div id="app"><div class="card">ડેટા લોડ થઈ રહ્યો છે…</div></div><details class="card shortcut-guide" id="home-shortcut" hidden><summary id="home-shortcut-title"></summary><p id="home-shortcut-steps"></p><div class="shortcut-guide-controls"><button id="home-shortcut-add" type="button" hidden></button><button class="ghost" id="home-shortcut-close" type="button"></button></div></details><footer>PAW Team Hub · બધા સમય Asia/Kolkata પ્રમાણે · ફક્ત સોંપાયેલું કામ જ દેખાશે</footer></main><dialog id="modal"></dialog><div id="toast" role="status"></div><script src="/charts.js"></script><script>const navToggle = document.getElementById('navToggle');
 if (navToggle?.addEventListener) {
   const setNavigation = open => {
     document.getElementById('nav').classList.toggle('is-collapsed', !open);
@@ -2199,7 +2199,7 @@ function batchToolbar(part){if(!D||D.me.role==='member'||view==='desk')return ''
    (b.id===selected?'selected':'')+'>'+esc(b.name)+(canSwitch&&b.id!==selected?' · '+(isActive(b.id)?activeLabel:offLabel):'')+'</option>').join('')+'</select></label>'+
   (canSwitch?'<button type="button" class="ghost batch-access-toggle'+statusClass+'" onclick="setLiveMemberBatch(\''+id+'\','+active+',this)" aria-label="'+
    esc((active?activeLabel:offLabel)+' · '+actionLabel)+'"><strong>'+(active?activeLabel:offLabel)+'</strong><span>'+actionLabel+'</span></button>':'')+'</div>';
- const actions=owner()&&view==='contacts'?'<button type="button" onclick="showBatchLoginLinks()">'+at('લૉગિન લિંક અને પાસવર્ડ','लॉगिन लिंक और पासवर्ड','Login link &amp; passwords')+'</button><button class="ghost" onclick="newBatchForm()">'+at('નવી બૅચ','नया बैच','New batch')+'</button><button class="ghost" onclick="manageBatchesForm()">'+at('બૅચ સંભાળો','बैच प्रबंधित करें','Manage batches')+'</button>':'';
+ const actions=owner()&&view==='contacts'?'<button type="button" onclick="showBatchLoginLinks()">'+at('લૉગિન લિંક અને પાસવર્ડ','लॉगिन लिंक और पासवर्ड','Login link &amp; passwords')+'</button><button class="ghost" onclick="newBatchForm()">'+at('નવી બૅચ','नया बैच','New batch')+'</button><button class="ghost" onclick="batchHistory()">'+at('બૅચ ઇતિહાસ','बैच इतिहास','Batch history')+'</button><button class="ghost" onclick="manageBatchesForm()">'+at('બૅચ સંભાળો','बैच प्रबंधित करें','Manage batches')+'</button>':'';
  if(part==='selector')return selector;
  if(part==='actions')return actions;
  return '<div class="card batch-toolbar">'+selector+(actions?'<div class="batch-actions">'+actions+'</div>':'')+'</div>';
@@ -2369,6 +2369,47 @@ async function copyBatchLoginLink(){
  try{await navigator.clipboard.writeText(field.value);toast(at('લિંક કૉપી થઈ.','लिंक कॉपी हुई।','Link copied.'))}
  catch{field.focus();field.select();toast(at('પસંદ કરેલી લિંક કૉપી કરો.','चुनी हुई लिंक कॉपी करें।','Copy the selected link.'))}
 }
+function batchHistory(selected=activeBatch){
+ if(!owner()||previewRole)return;
+ const batches=[...D.batches,...(D.removedBatches||[]).map(b=>({...b,removed:true}))];
+ modal('<h2>'+at('બૅચ ઇતિહાસ','बैच इतिहास','Batch history')+'</h2><p>'+at('ફક્ત જોવા માટે. બૅચ રિસ્ટોર કે ચાલુ નહીં થાય.','केवल देखने के लिए। बैच वापस या चालू नहीं होगा।','Read only. Viewing a batch does not restore or activate it.')+'</p>'+
+ '<select aria-label="History batch" id="historyBatch">'+batches.map(b=>'<option value="'+esc(b.id)+'" '+(b.id===selected?'selected':'')+'>'+esc(b.name)+' · '+(b.removed?'Deleted':(D.batchMemberAccess?.[b.id]??b.active)?'Active':'Off')+'</option>').join('')+'</select><div id="historyReport"></div>');
+ const picker=$('historyBatch'),report=$('historyReport');
+ let request=0;
+ picker.onchange=async()=>{
+  const token=++request;
+  report.textContent='Loading…';
+  try{
+   const res=await fetch('/api/batch-history?id='+encodeURIComponent(picker.value),{cache:'no-store'});
+   if(!res.ok)throw Error();
+   const data=await res.json();
+   if(report.isConnected&&token===request)renderHistory(report,data);
+  }catch{if(token===request)report.textContent='Cannot load this batch. Close and try again.'}
+ };
+ picker.onchange();
+}
+function renderHistory(report,data){
+ const date=v=>v&&Number.isFinite(Date.parse(v))?new Date(v).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}):v||'—';
+ const people=new Map(data.users.map(u=>[u.id,u.name]));
+ report.innerHTML='<p>'+esc((data.dates||[]).join(' · '))+(data.archivedAt?' · Deleted '+esc(date(data.archivedAt))+' IST':'')+'</p>'+
+ '<div class="toolbar"><select aria-label="Phase"><option value="">Mission + During</option><option value="mission">Mission</option><option value="during">During</option></select><select aria-label="Show records"><option>Participants</option><option>Team</option><option>Call history</option></select><input type="search" placeholder="Search name, phone, remark"></div><p></p><div style="overflow:auto;max-height:47vh"></div><div class="toolbar"><button>Previous</button><span></span><button>Next</button></div>';
+ const [phase,mode]=report.querySelectorAll('select'),search=report.querySelector('input'),[prev,next]=report.querySelectorAll('button');
+ let page=0;
+ function draw(){
+  const match=r=>!phase.value||r.team===phase.value||r.team==='both';
+  const contacts=data.contacts.filter(match),users=data.users.filter(match);
+  const team=mode.selectedIndex===1,log=mode.selectedIndex===2;
+  const headers=team?['Name','Phone','Role','Leader','Team','Region','Access']:log?['Participant','Phone','Team','Member','Time (IST)','Status','Remark','Follow-up']:['Participant','Phone','Team','Member','Calls','Status','Remark','Next','Assignments done','City','Registration ID','Registered (IST)','Email','Region','Type','Welcome'];
+  const rows=team?users.map(u=>[u.name,u.phone,u.role,people.get(u.leader),u.team,u.region,u.active?'Active':'Off']):log?contacts.flatMap(c=>c.callLog.map(l=>[c.name,c.phone,c.team,l.memberName,date(l.at),l.placed===false?'Not placed':l.status,l.notes,l.next])):contacts.map(c=>[c.name,c.phone,c.team,people.get(c.member),c.calls||0,c.status,[c.notes,c.afterCallRemark,c.registrationRemark].filter(Boolean).join(' · '),c.next,[1,2,3,4].filter(n=>c.assignments?.[n-1]).join(', '),c.city,c.cflRegistrationId,date(c.cflRegisteredAt),c.registrationEmail,c.region,c.kind,c.team==='during'?(c.welcome?'Yes':'No'):'']);
+  const q=search.value.trim().toLowerCase(),hits=rows.filter(r=>!q||r.join(' ').toLowerCase().includes(q));
+  report.querySelectorAll('p')[1].textContent=contacts.length+' records · '+registrationCohort(contacts).length+' registrations · '+contacts.filter(c=>c.member).length+' assigned · '+contacts.reduce((n,c)=>n+(Number(c.calls)||0),0)+' calls · '+users.length+' staff';
+  report.querySelector('div[style]').innerHTML=hits.length?'<table style="white-space:nowrap"><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+hits.slice(page*40,page*40+40).map(r=>'<tr>'+r.map(v=>'<td style="min-width:100px;max-width:280px;white-space:normal;overflow-wrap:anywhere">'+esc(String(v??'')||'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table>':'No matching records';
+  prev.disabled=!page;next.disabled=(page+1)*40>=hits.length;
+  report.querySelector('span').textContent=hits.length+' results · '+(page+1)+' / '+Math.max(1,Math.ceil(hits.length/40));
+ }
+ phase.onchange=mode.onchange=search.oninput=()=>{page=0;draw()};
+ prev.onclick=()=>{page--;draw()};next.onclick=()=>{page++;draw()};draw();
+}
 function manageBatchesForm(){
  if(!owner()||previewRole)return;
  const rows=[...(D.batches||[]).map(b=>({...b,removed:false})),...(D.removedBatches||[]).map(b=>({...b,removed:true}))];
@@ -2377,7 +2418,7 @@ function manageBatchesForm(){
    const id=encodeURIComponent(b.id).replace(/'/g,'%27');
    return '<article class="batch-manager-row"><div><b>'+
     esc(b.name)+'</b>'+(b.removed?'<small>'+at('કાઢેલી','हटाया गया','Deleted')+'</small>':'')+
-    '</div><div class="toolbar">'+(b.removed?'':'<button class="ghost" onclick="showBatchLoginLinks(\''+id+'\')">'+
+    '</div><div class="toolbar"><button data-id="'+id+'" onclick="batchHistory(decodeURIComponent(this.dataset.id))">'+at('વિગતો જુઓ','विवरण देखें','View details')+'</button>'+(b.removed?'':'<button class="ghost" onclick="showBatchLoginLinks(\''+id+'\')">'+
       at('લૉગિન લિંક્સ','लॉगिन लिंक','Login links')+'</button>')+
     '<button class="ghost" onclick="'+(b.removed?'restoreListedBatch':'deleteListedBatch')+'(\''+esc(b.id)+'\')">' +(b.removed?'Restore':'Delete')+'</button>'+
     (b.removed&&b.id!=='main'?'<button class="ghost" onclick="purgeListedBatch(\''+id+'\')">'+at('કાયમ માટે ડિલીટ કરો','हमेशा के लिए हटाएँ','Permanently delete')+'</button>':'')+'</div></article>';
