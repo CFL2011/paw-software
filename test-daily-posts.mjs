@@ -187,3 +187,48 @@ test('two reels change at IST midnight and all 14 play in a week',async()=>{
  }
  assert.equal(seen.size,14);
 });
+
+test('same IST day selects the same portraits on a fresh device and after skipped days',()=>{
+ const select=vm.runInContext('dailyPostPortraitSelection',context);
+ for(let day=1;day<=14;day++){
+  const date='2026-12-'+String(day).padStart(2,'0');
+  for(let set=0;set<8;set++)for(const old of ['2026-11-28','2026-11-30']){
+   assert.equal(select(date,{date:old,set}).set,select(date,null).set);
+  }
+ }
+});
+test('all reel downloads include audio and video tracks and support tail seeks',async()=>{
+ const {default:worker}=await import('./worker/index.js');
+ for(let i=0;i<14;i++){
+  const get=(headers={})=>worker.fetch(new Request('https://paw.test/paw-reel-v2-'+i+'.mp4',{headers}),{});
+  const file=await get(),bytes=Buffer.from(await file.arrayBuffer());
+  assert.equal(bytes.length,Number(file.headers.get('content-length')));
+  for(const atom of ['vide','soun','mp4a','avc1'])assert(bytes.includes(atom));
+  const tail=await get({Range:'bytes=-32'});
+  assert.equal(tail.status,206);
+  assert.deepEqual(Buffer.from(await tail.arrayBuffer()),bytes.subarray(-32));
+ }
+});
+
+test('open Daily Posts rotates at IST midnight and reconciles a suspended tab',()=>{
+ let time=Date.parse('2026-12-30T18:29:59.000Z'),tick,delay,resume;
+ const app={querySelectorAll:()=>[]};
+ const ctx=vm.createContext({D:{},view:'dailyPosts',lang:'en',esc:String,$:()=>app,
+  Date:class extends Date{constructor(...args){super(...(args.length?args:[time]))}static now(){return time}},
+  setTimeout(fn,ms){tick=fn;delay=ms;return 1},clearTimeout(){},
+  window:{addEventListener(){},removeEventListener(){}},
+  document:{addEventListener(k,fn){resume=fn},removeEventListener(){resume=null}}});
+ vm.runInContext(dailyPostsUI,ctx);
+ for(const kind of ['video','photo']){
+  time=Date.parse('2026-12-30T18:29:59.000Z');
+  ctx.selectDailyMedia(kind);
+  const before=app.innerHTML;
+  assert.equal(delay,1000);
+  time+=1000;tick();
+  assert.notEqual(app.innerHTML,before);
+  const after=app.innerHTML;
+  ctx.dailyPostsHome();assert.equal(app.innerHTML,after);
+  time+=86400000;resume();assert.notEqual(app.innerHTML,after);
+  ctx.stopDailyPostsTimer();assert.equal(resume,null);
+ }
+});

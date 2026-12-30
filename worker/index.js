@@ -202,9 +202,10 @@ export default {async fetch(req,env){const url=new URL(req.url);
   const bytes=Uint8Array.from(atob(dailyVideo[Number(reel[1])]),c=>c.charCodeAt(0));
   const headers={'Content-Type':'video/mp4','Cache-Control':'public, max-age=3600','Accept-Ranges':'bytes','Content-Length':String(bytes.length)};
   if(req.method==='HEAD')return new Response(null,{headers});
-  const range=req.headers.get('range')?.match(/^bytes=(\d+)-(\d*)$/);
-  if(!range)return new Response(bytes,{headers});
-  const start=Number(range[1]),end=Math.min(bytes.length-1,range[2]?Number(range[2]):bytes.length-1);
+  const range=req.headers.get('range')?.match(/^bytes=(\d*)-(\d*)$/i);
+  if(!range||(!range[1]&&!range[2]))return new Response(bytes,{headers});
+  const start=range[1]?Number(range[1]):Math.max(0,bytes.length-Number(range[2]));
+  const end=range[1]&&range[2]?Math.min(bytes.length-1,Number(range[2])):bytes.length-1;
   if(start>end)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+bytes.length}});
   return new Response(bytes.slice(start,end+1),{status:206,headers:{...headers,'Content-Length':String(end-start+1),'Content-Range':'bytes '+start+'-'+end+'/'+bytes.length}});
  }

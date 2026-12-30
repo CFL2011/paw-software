@@ -680,7 +680,6 @@ const dailyPostPortraitSheets = [
 ];
 const dailyPostPortraitsPerSheet = 12;
 const dailyPostPortraitSetSize = 3;
-const dailyPostPortraitKey = 'paw-daily-portraits-v2';
 const dailyPostPortraitSetCount = dailyPostPortraitSheets.length * dailyPostPortraitsPerSheet / dailyPostPortraitSetSize;
 let dailyPostPortraitState;
 let dailyMedia = '';
@@ -699,21 +698,14 @@ function dailyReels(date){
 function dailyPostPortraitSelection(date, previous, refresh = false) {
   const day = Date.parse(date + 'T00:00:00Z') / 86400000 - dailyPostSettings.startDay;
   const valid = previous && Number.isInteger(previous.set) && previous.set >= 0 && previous.set < dailyPostPortraitSetCount;
-  const set = valid
-    ? (previous.set + Number(previous.date !== date || refresh)) % dailyPostPortraitSetCount
-    : (Math.max(0, day) + Number(refresh)) % (dailyPostPortraitsPerSheet / dailyPostPortraitSetSize);
+  // The daily picture set must not depend on when this device last visited.
+  const base = Math.max(0,day) % dailyPostPortraitSetCount;
+  const set = ((valid && previous.date === date ? previous.set : base) + Number(refresh)) % dailyPostPortraitSetCount;
   return {date, set};
 }
 
 function dailyPostPortraitSet(date, refresh) {
-  let previous = dailyPostPortraitState;
-  if (!previous) {
-    try { previous = JSON.parse(localStorage.getItem(dailyPostPortraitKey)); } catch {}
-  }
-  const selected = dailyPostPortraitSelection(date, previous, refresh);
-  if (previous?.date !== selected.date || previous?.set !== selected.set) {
-    try { localStorage.setItem(dailyPostPortraitKey, JSON.stringify(selected)); } catch {}
-  }
+  const selected = dailyPostPortraitSelection(date, dailyPostPortraitState, refresh);
   dailyPostPortraitState = selected;
   const setsPerSheet = dailyPostPortraitsPerSheet / dailyPostPortraitSetSize;
   const sheet = Math.floor(selected.set / setsPerSheet);
@@ -868,7 +860,8 @@ function paw30Posts(language, now = new Date()) {
   return dailyPostEdition(now, language, 8).posts.map(post=>({...post,collection:'PAW30'}));
 }
 
-let dailyPostsTimer;
+let dailyPostsTimer, dailyResume;
+
 let dailyPostLanguage;
 
 function getDailyPostLanguage() {
@@ -891,6 +884,11 @@ function setDailyPostLanguage(language) {
 function stopDailyPostsTimer() {
   if (dailyPostsTimer !== undefined) clearTimeout(dailyPostsTimer);
   dailyPostsTimer = undefined;
+  if (dailyResume) {
+    document.removeEventListener('visibilitychange',dailyResume);
+    window.removeEventListener('pageshow',dailyResume);
+    dailyResume = undefined;
+  }
 }
 
 function refreshDailyPostPortraits() {
@@ -920,6 +918,11 @@ function dailyPostsHome() {
     if (renderIfDayChanged()) dailyPostsTimer = setTimeout(checkDate, Math.max(1,nextMidnight-Date.now()));
   }
   stopDailyPostsTimer();
+  if (typeof window !== 'undefined' && window.addEventListener && document.addEventListener) {
+    dailyResume = () => { if (!document.hidden) renderIfDayChanged(); };
+    document.addEventListener('visibilitychange',dailyResume);
+    window.addEventListener('pageshow',dailyResume);
+  }
   dailyPostsTimer = setTimeout(checkDate, Math.max(1,nextMidnight-Date.now()));
 
   const choices=[local('Photos','फ़ोटो','ફોટો'),local('Videos','वीडियो','વિડિયો')];
@@ -938,6 +941,9 @@ function dailyPostsHome() {
       '<div style="display:flex;justify-content:center;flex-wrap:wrap;gap:20px">'+dailyReels(date).map((src,i)=>
       '<article class="card" style="width:min(100%,320px);box-sizing:border-box"><video controls playsinline preload="metadata" width="540" height="960" style="width:100%;height:auto;display:block;border-radius:12px" aria-label="'+choices[1]+' '+(i+1)+'" src="'+src+'#t=0.2"></video><p>'+local('Hindi · 11 seconds · Music','हिन्दी · 11 सेकंड · संगीत के साथ','હિન્દી · 11 સેકન્ડ · સંગીત સાથે')+'</p><a style="display:block;padding:12px;border-radius:9px;background:#185782;color:white;font-weight:bold" href="'+src+'" download="PAW-'+date+'-'+(i+1)+'.mp4">'+local('Download video','वीडियो डाउनलोड करें','વિડિયો ડાઉનલોડ કરો')+'</a></article>'
       ).join('')+'</div></section>';
+    for(const link of app.querySelectorAll('a[download]')){
+      link.addEventListener('click',event=>{ if(!renderIfDayChanged()) event.preventDefault(); });
+    }
     return;
   }
   const title = '<div class="daily-posts-heading"><div><h2>' + (showPaw30 ? 'PAW 30' : local('Today’s posts', 'आज की पोस्ट', 'આજની પોસ્ટ')) +
