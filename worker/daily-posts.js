@@ -4,169 +4,639 @@ const dailyPostSettings = {
   timeZone: 'Asia/Kolkata',
 };
 
-// Each topic owns its headlines, practical steps and example replies.
 const postTopics = [
-  { heading: ["Saying no", "ना कहना", "ના કહેવી"],
-    titles: [
-      ["You can say no kindly.", "प्यार से भी ना कह सकते हैं।", "પ્રેમથી પણ ના કહી શકાય."],
-      ["Do you say yes just to be polite?", "मन नहीं है, फिर भी हाँ कहते हैं?", "મન નથી છતાં હા કહો છો?"],
-      ["Your time matters too.", "आपका समय भी कीमती है।", "તમારો સમય પણ કિંમતી છે."],
-      ["It’s okay to turn down a request.", "हर काम के लिए हाँ ज़रूरी नहीं।", "દરેક કામ માટે હા જરૂરી નથી."],
-      ["Do you feel guilty saying no?", "ना कहने पर बुरा लगता है?", "ના કહ્યા પછી ખરાબ લાગે છે?"],
-      ["You can’t do it all today.", "आज सब कुछ करना ज़रूरी नहीं।", "આજે બધું કરવું જરૂરી નથી."],
-      ["Is your day already full?", "आज और काम की जगह है?", "આજે વધુ કામ માટે સમય છે?"],
-      ["One more favour? Check your plans.", "एक और काम? पहले समय देखिए।", "બીજું કામ? પહેલાં સમય જુઓ."],
+  {
+    "heading": [
+      "My path",
+      "मेरी राह",
+      "મારો રસ્તો"
     ],
-    steps: [
-      ["Check your plans before you agree.", "हाँ कहने से पहले अपना समय देखें।", "હા કહેતાં પહેલાં તમારો સમય જુઓ."],
-      ["Give a short, honest answer.", "अपनी बात सीधे और प्यार से कहें।", "સીધી અને પ્રેમથી વાત કરો."],
-      ["You can keep your reason private.", "हर वजह बताना ज़रूरी नहीं है।", "દરેક કારણ જણાવવું જરૂરી નથી."],
-      ["Say what you can manage today.", "आज जितना कर सकते हैं, उतना ही कहें।", "આજે જેટલું કરી શકો એટલું જ કહો."],
-      ["Take a moment before you answer.", "जवाब देने से पहले थोड़ा सोचें।", "જવાબ આપતાં પહેલાં થોડું વિચારો."],
-      ["Keep time for your own work.", "अपने काम के लिए भी समय रखें।", "તમારા કામ માટે પણ સમય રાખો."],
-      ["Be clear about your answer.", "अपना जवाब साफ़ रखें।", "તમારો જવાબ સ્પષ્ટ રાખો."],
-      ["You can be firm and kind.", "अपनी बात पर कायम रहें, लहजा नरम रखें।", "મક્કમ રહો, પણ અવાજ નરમ રાખો."],
-      ["Give yourself time to rest.", "आराम के लिए भी समय बचाएँ।", "આરામ માટે પણ સમય બચાવો."],
-      ["Only promise what you can do.", "उतना ही वादा करें जितना निभा सकें।", "પાળી શકો એટલું જ વચન આપો."],
-      ["Listen to the request first.", "पहले अनुरोध पूरा सुनें।", "પહેલાં આખી વાત સાંભળો."],
-      ["If you mean no, say it clearly.", "अगर जवाब ना है तो साफ़ कहें।", "જવાબ ના હોય તો સ્પષ્ટ કહો."],
+    "titles": [
+      [
+        "Live with purpose.",
+        "सिर्फ़ जीना नहीं… सोचकर जीना सीखिए!",
+        "જીવનને સમજીને જીવીએ!"
+      ],
+      [
+        "Your dreams matter.",
+        "अपने सपनों की भी सुनिए।",
+        "તમારાં સપનાંને પણ સાંભળો."
+      ],
+      [
+        "Life has no single timetable.",
+        "सबकी अपनी रफ़्तार है।",
+        "દરેકની પોતાની ગતિ છે."
+      ],
+      [
+        "Make room for your dreams.",
+        "सपनों के लिए भी वक़्त रखिए।",
+        "સપનાં માટે પણ સમય રાખો."
+      ],
+      [
+        "A new start can be small.",
+        "शुरुआत छोटी भी हो सकती है।",
+        "શરૂઆત નાની પણ હોઈ શકે."
+      ],
+      [
+        "It’s okay to change direction.",
+        "रास्ता बदलना भी ठीक है।",
+        "રસ્તો બદલવો પણ ઠીક છે."
+      ],
+      [
+        "Busy days fly by.",
+        "भागदौड़ में दिन निकल जाता है।",
+        "દોડધામમાં દિવસ નીકળી જાય છે."
+      ],
+      [
+        "Take a moment for yourself.",
+        "एक पल अपने लिए भी।",
+        "એક પળ પોતાના માટે પણ."
+      ]
     ],
-    examples: [
-      ["I can’t do that today.", "आज मुझसे यह नहीं हो पाएगा।", "આજે મારાથી એ નહીં થાય."],
-      ["I can’t take on more work today.", "आज और काम लेना मुश्किल है।", "આજે વધુ કામ લઈ શકું એમ નથી."],
-      ["I’m busy this evening.", "आज शाम मैं व्यस्त हूँ।", "આજે સાંજે હું વ્યસ્ત છું."],
-      ["I’ll have to say no this time.", "इस बार मेरा जवाब ना है।", "આ વખતે મારો જવાબ ના છે."],
-      ["I don’t have time for this today.", "आज मेरे पास इसके लिए समय नहीं है।", "આજે મારી પાસે એ માટે સમય નથી."],
-      ["I can’t help with this one.", "इस काम में मदद करना मेरे लिए मुश्किल है।", "આ કામમાં મદદ કરવી મારા માટે મુશ્કેલ છે."],
-      ["I need this evening to myself.", "आज शाम मुझे अपने लिए वक़्त चाहिए।", "આજની સાંજ મારે મારા માટે રાખવી છે."],
-      ["I already have plans today.", "आज मेरा एक और काम तय है।", "આજે મારું બીજું કામ નક્કી છે."],
-      ["I can’t stay late today.", "आज देर तक रुकना मुमकिन नहीं है।", "આજે મોડે સુધી રોકાઈ શકું એમ નથી."],
-      ["I have to finish my own work first.", "पहले मुझे अपना काम पूरा करना है।", "પહેલાં મારે મારું કામ પૂરું કરવું છે."],
-      ["Count me out for today.", "आज मेरा आना मुमकिन नहीं है।", "આજે મારાથી આવી નહીં શકાય."],
-      ["I can’t promise that right now.", "अभी यह वादा करना मुश्किल है।", "હમણાં એ વચન આપી શકું એમ નથી."],
+    "questions": [
+      [
+        "What do I want?",
+        "मैं क्या चाहता या चाहती हूँ?",
+        "મારે શું જોઈએ છે?"
+      ],
+      [
+        "What is my goal in life?",
+        "मेरे जीवन का लक्ष्य क्या है?",
+        "મારા જીવનનું લક્ષ્ય શું છે?"
+      ],
+      [
+        "Am I happy?",
+        "क्या मैं खुश हूँ?",
+        "શું હું ખુશ છું?"
+      ],
+      [
+        "Am I heading the right way?",
+        "क्या मेरी दिशा सही है?",
+        "શું મારી દિશા સાચી છે?"
+      ],
+      [
+        "What matters most to me?",
+        "मेरे लिए सबसे ज़रूरी क्या है?",
+        "મારા માટે સૌથી અગત્યનું શું છે?"
+      ],
+      [
+        "Which dream do I keep putting off?",
+        "कौन सा सपना अधूरा है?",
+        "કયું સપનું અધૂરું છે?"
+      ],
+      [
+        "What would I like to learn?",
+        "मुझे क्या सीखना है?",
+        "મારે શું શીખવું છે?"
+      ],
+      [
+        "What can I start today?",
+        "आज क्या शुरू करूँ?",
+        "આજે શું શરૂ કરું?"
+      ],
+      [
+        "What gives me a sense of purpose?",
+        "किस काम में मेरा मन लगता है?",
+        "કયા કામમાં મારું મન લાગે છે?"
+      ],
+      [
+        "Is this my choice?",
+        "क्या ये मेरी पसंद है?",
+        "શું આ મારી પસંદગી છે?"
+      ],
+      [
+        "What would I like to change?",
+        "मैं क्या बदलना चाहूँगा या चाहूँगी?",
+        "મારે શું બદલવું છે?"
+      ],
+      [
+        "What makes me proud?",
+        "मुझे किस बात पर गर्व है?",
+        "મને શેનો ગર્વ છે?"
+      ],
+      [
+        "Where do I see myself next year?",
+        "अगले साल मैं कहाँ होना चाहूँगा या चाहूँगी?",
+        "આવતા વર્ષે હું ક્યાં હોઉં એવું ઇચ્છું છું?"
+      ]
     ],
+    "closing": [
+      [
+        "Knowing yourself helps you choose your path.",
+        "खुद को समझना ही बेहतर जीवन की कुंजी है।",
+        "જાતને સમજવી એ સારા જીવનની ચાવી છે."
+      ],
+      [
+        "Small steps count too.",
+        "छोटे कदम भी आगे ले जाते हैं।",
+        "નાનાં પગલાં પણ આગળ લઈ જાય છે."
+      ],
+      [
+        "Your time is yours to spend.",
+        "आपके वक़्त पर आपका भी हक़ है।",
+        "તમારા સમય પર તમારો પણ હક છે."
+      ],
+      [
+        "Your path can be different.",
+        "आपकी राह अलग हो सकती है।",
+        "તમારી રાહ અલગ હોઈ શકે."
+      ],
+      [
+        "Give yourself time to decide.",
+        "फ़ैसले के लिए खुद को वक़्त दीजिए।",
+        "નિર્ણય માટે પોતાને સમય આપો."
+      ],
+      [
+        "There’s no age limit on a fresh start.",
+        "नई शुरुआत की कोई उम्र नहीं होती।",
+        "નવી શરૂઆત માટે ઉંમર નડતી નથી."
+      ],
+      [
+        "A quiet moment can bring clarity.",
+        "कभी रुकने से रास्ता दिखता है।",
+        "ક્યારેક થોભવાથી રસ્તો દેખાય છે."
+      ],
+      [
+        "Your wishes deserve a place in your plans.",
+        "अपनी पसंद को भी जगह दीजिए।",
+        "પોતાની પસંદને પણ જગ્યા આપો."
+      ],
+      [
+        "A dream needs time on your calendar.",
+        "सपने के लिए रोज़ थोड़ा वक़्त निकालिए।",
+        "સપના માટે રોજ થોડો સમય કાઢો."
+      ],
+      [
+        "You can take your time.",
+        "जल्दी ज़रूरी नहीं है।",
+        "ઉતાવળ જરૂરી નથી."
+      ],
+      [
+        "Your next step is up to you.",
+        "अगला कदम आपका है।",
+        "આગલું પગલું તમારું છે."
+      ],
+      [
+        "Listen to your own voice too.",
+        "अपने मन की भी सुनिए।",
+        "તમારા મનની પણ સાંભળો."
+      ]
+    ]
   },
-  { heading: ["A little pause", "थोड़ा ठहरें", "થોડું થોભો"],
-    titles: [
-      ["Angry? Pause before you reply.", "गुस्सा आया? थोड़ा रुकिए।", "ગુસ્સો આવ્યો? થોડું થોભો."],
-      ["Is your voice getting louder?", "आवाज़ ऊँची हो रही है?", "અવાજ ઊંચો થઈ રહ્યો છે?"],
-      ["Give yourself a minute.", "खुद को एक मिनट दीजिए।", "પોતાને એક મિનિટ આપો."],
-      ["Do you regret what you say in anger?", "गुस्से में कुछ ज़्यादा बोल जाते हैं?", "ગુસ્સામાં વધારે બોલાઈ જાય છે?"],
-      ["When a small talk turns into a fight", "छोटी सी बात पर झगड़ा होने लगा?", "નાની વાતમાં ઝઘડો થવા લાગ્યો?"],
-      ["Wait before you hit send.", "गुस्से में मैसेज भेजने की जल्दी है?", "ગુસ્સામાં મેસેજ મોકલવાની ઉતાવળ છે?"],
-      ["Not every reply has to be instant.", "हर जवाब तुरंत देना ज़रूरी नहीं।", "દરેક જવાબ તરત આપવો જરૂરી નથી."],
-      ["Is the argument going in circles?", "एक ही बात पर बहस हो रही है?", "એક જ વાત પર દલીલ ચાલે છે?"],
+  {
+    "heading": [
+      "Time together",
+      "अपनों का साथ",
+      "અપનાનો સાથ"
     ],
-    steps: [
-      ["Take one slow breath.", "एक लंबी साँस लें।", "એક ઊંડો શ્વાસ લો."],
-      ["Notice your tone.", "अपनी आवाज़ पर ध्यान दें।", "તમારા અવાજ પર ધ્યાન આપો."],
-      ["Let your shoulders relax.", "अपने कंधे ढीले छोड़ें।", "ખભા ઢીલા છોડો."],
-      ["Count slowly to five.", "धीरे से पाँच तक गिनें।", "ધીમે ધીમે પાંચ સુધી ગણો."],
-      ["Give the conversation a break.", "बातचीत को थोड़ा विराम दें।", "વાતચીતમાં થોડો વિરામ લો."],
-      ["Choose your next words carefully.", "अगले शब्द सोचकर चुनें।", "આગળ શું બોલવું એ વિચારો."],
-      ["Notice what upset you.", "सोचें, किस बात का बुरा लगा।", "વિચારો, કઈ વાતનું ખોટું લાગ્યું?"],
-      ["Leave the blame out of it.", "दोष देने के बजाय अपनी बात कहें।", "દોષ આપ્યા વિના તમારી વાત કહો."],
-      ["Slow down when you feel rushed.", "जल्दी महसूस हो तो रुक जाएँ।", "ઉતાવળ લાગે ત્યારે થોભો."],
-      ["Take a sip of water.", "एक घूँट पानी पिएँ।", "એક ઘૂંટ પાણી પીઓ."],
-      ["Notice if your jaw feels tight.", "देखें, कहीं दाँत तो नहीं भींच रहे।", "તમે દાંત ભીંસી રહ્યા છો કે નહીં એ જુઓ."],
-      ["Think about what will help right now.", "सोचें, अभी किससे बात सँभलेगी।", "વિચારો, અત્યારે વાત કેવી રીતે સુધરે?"],
+    "titles": [
+      [
+        "Being there is a gift.",
+        "अपनों को थोड़ा वक़्त दीजिए।",
+        "પોતાનાં લોકોને થોડો સમય આપો."
+      ],
+      [
+        "One call can make someone’s day.",
+        "एक फ़ोन भी खुशी दे सकता है।",
+        "એક ફોન પણ ખુશી આપી શકે."
+      ],
+      [
+        "Some talks can wait. Some shouldn’t.",
+        "कुछ बातें आज ही कर लें।",
+        "કેટલીક વાતો આજે જ કરી લઈએ."
+      ],
+      [
+        "A cup of tea for two?",
+        "आज चाय साथ पिएँ?",
+        "આજે ચા સાથે પીએ?"
+      ],
+      [
+        "Put the phone down for a moment.",
+        "थोड़ी देर फ़ोन दूर रखें।",
+        "થોડી વાર ફોન દૂર રાખીએ."
+      ],
+      [
+        "Listening is a way to show love.",
+        "सुनना भी प्यार है।",
+        "સાંભળવું પણ પ્રેમ છે."
+      ],
+      [
+        "A little time goes a long way.",
+        "दो पल भी बहुत होते हैं।",
+        "બે પળ પણ ઘણી છે."
+      ],
+      [
+        "Make time for the people you miss.",
+        "जिनकी याद आए, उनसे बात करें।",
+        "જે યાદ આવે એમની સાથે વાત કરીએ."
+      ]
     ],
-    examples: [
-      ["I need a minute.", "मुझे एक मिनट चाहिए।", "મને એક મિનિટ આપો."],
-      ["Let’s talk in ten minutes.", "दस मिनट बाद बात करें?", "દસ મિનિટ પછી વાત કરીએ?"],
-      ["I need a moment to think.", "मुझे थोड़ा सोचने दें।", "મને થોડું વિચારવા દો."],
-      ["Let’s talk when we’re calmer.", "थोड़ा शांत होकर बात करते हैं।", "થોડા શાંત થઈને વાત કરીએ."],
-      ["I’m upset. Can we pause?", "मुझे बुरा लगा है। थोड़ा रुकें?", "મને ખોટું લાગ્યું છે. થોડું થોભીએ?"],
-      ["Can I reply a little later?", "थोड़ी देर बाद जवाब दूँ?", "થોડી વાર પછી જવાબ આપું?"],
-      ["I need a short break.", "मुझे थोड़ा वक़्त चाहिए।", "મને થોડો સમય જોઈએ છે."],
-      ["Let’s start again in a minute.", "एक मिनट बाद फिर शुरू करें?", "એક મિનિટ પછી ફરી વાત કરીએ?"],
-      ["Can we take five minutes?", "पाँच मिनट का विराम लें?", "પાંચ મિનિટનો વિરામ લઈએ?"],
-      ["Let me calm down first.", "पहले मुझे शांत होने दें।", "પહેલાં મને શાંત થવા દો."],
-      ["I want to think this through.", "मुझे इस पर सोचना है।", "મારે આ વિશે વિચારવું છે."],
-      ["Let’s put this on hold for a moment.", "इस बात को थोड़ी देर यहीं रोकें।", "આ વાત થોડી વાર અહીં અટકાવીએ."],
+    "questions": [
+      [
+        "Who’s on my mind?",
+        "किसकी याद आ रही है?",
+        "કોની યાદ આવે છે?"
+      ],
+      [
+        "Who have I lost touch with?",
+        "किससे बहुत दिनों से बात नहीं हुई?",
+        "કોની સાથે ઘણા સમયથી વાત નથી થઈ?"
+      ],
+      [
+        "Do I listen without interrupting?",
+        "क्या मैं पूरी बात सुनता या सुनती हूँ?",
+        "શું હું આખી વાત સાંભળું છું?"
+      ],
+      [
+        "Who needs my time today?",
+        "आज किसे मेरे वक़्त की ज़रूरत है?",
+        "આજે કોને મારા સમયની જરૂર છે?"
+      ],
+      [
+        "When did we last laugh together?",
+        "आख़िरी बार साथ कब हँसे थे?",
+        "છેલ્લે સાથે ક્યારે હસ્યાં હતાં?"
+      ],
+      [
+        "Who can I call today?",
+        "आज किसे फ़ोन करूँ?",
+        "આજે કોને ફોન કરું?"
+      ],
+      [
+        "Do we eat together?",
+        "क्या हम साथ खाना खाते हैं?",
+        "શું આપણે સાથે જમીએ છીએ?"
+      ],
+      [
+        "What can we do together?",
+        "हम साथ क्या कर सकते हैं?",
+        "આપણે સાથે શું કરી શકીએ?"
+      ],
+      [
+        "Who would love a visit?",
+        "मेरे आने से किसे खुशी होगी?",
+        "મારા આવવાથી કોને આનંદ થશે?"
+      ],
+      [
+        "When did I last ask how they were?",
+        "मैंने उनका हाल कब पूछा था?",
+        "મેં છેલ્લે એમના ખબર ક્યારે પૂછ્યા?"
+      ],
+      [
+        "Do we talk without a reason?",
+        "क्या हम बिना काम के भी बात करते हैं?",
+        "શું આપણે કામ વગર પણ વાત કરીએ છીએ?"
+      ],
+      [
+        "What do I want to tell them?",
+        "मुझे उनसे क्या कहना है?",
+        "મારે એમને શું કહેવું છે?"
+      ],
+      [
+        "When can we meet?",
+        "हम कब मिल सकते हैं?",
+        "આપણે ક્યારે મળી શકીએ?"
+      ]
     ],
+    "closing": [
+      [
+        "Time together becomes a memory.",
+        "साथ बिताए पल ही यादें बनते हैं।",
+        "સાથે ગાળેલી પળો જ યાદો બને છે."
+      ],
+      [
+        "A simple hello can bring us closer.",
+        "एक नमस्ते से दूरी घट सकती है।",
+        "એક નમસ્તેથી અંતર ઘટી શકે."
+      ],
+      [
+        "It feels good to be heard.",
+        "अच्छा लगता है जब कोई सुनता है।",
+        "કોઈ સાંભળે ત્યારે સારું લાગે છે."
+      ],
+      [
+        "Small moments build closeness.",
+        "छोटी बातों में भी अपनापन है।",
+        "નાની વાતોમાં પણ પોતાપણું છે."
+      ],
+      [
+        "Love shows in the time we give.",
+        "वक़्त देना भी प्यार जताना है।",
+        "સમય આપવો એ પણ પ્રેમ છે."
+      ],
+      [
+        "You don’t need a special occasion.",
+        "मिलने के लिए बहाना नहीं चाहिए।",
+        "મળવા માટે બહાનું જરૂરી નથી."
+      ],
+      [
+        "A little attention can mean a lot.",
+        "थोड़ा सा ध्यान भी बहुत है।",
+        "થોડું ધ્યાન પણ ઘણું છે."
+      ],
+      [
+        "A conversation can start with you.",
+        "बात की शुरुआत आप भी कर सकते हैं।",
+        "વાતની શરૂઆત તમે પણ કરી શકો."
+      ],
+      [
+        "Sometimes company is enough.",
+        "कभी बस साथ होना काफ़ी है।",
+        "ક્યારેક બસ સાથે હોવું પૂરતું છે."
+      ],
+      [
+        "A kind word stays with us.",
+        "प्यार से कही बात याद रहती है।",
+        "પ્રેમથી કહેલી વાત યાદ રહે છે."
+      ],
+      [
+        "It’s good to make the first move.",
+        "पहले बात करने में कैसी झिझक?",
+        "પહેલા બોલવામાં શાની શરમ?"
+      ],
+      [
+        "Even an ordinary day can be special.",
+        "साथ से आम दिन भी ख़ास बनता है।",
+        "સાથે હોઈએ તો સામાન્ય દિવસ પણ ખાસ બને."
+      ]
+    ]
   },
-  { heading: ["Listening", "ध्यान से सुनें", "ધ્યાનથી સાંભળો"],
-    titles: [
-      ["Do you listen or wait to speak?", "सुनते हैं या बोलने की बारी का इंतज़ार करते हैं?", "સાંભળો છો કે બોલવાનો વારો જુઓ છો?"],
-      ["Sometimes a friend just needs an ear.", "कभी दोस्त को बस कोई सुनने वाला चाहिए।", "ક્યારેક મિત્રને બસ કોઈ સાંભળનાર જોઈએ."],
-      ["Let them finish their story.", "पहले उनकी बात पूरी होने दें।", "પહેલાં એમને વાત પૂરી કરવા દો."],
-      ["Do you jump in with advice?", "झट से सलाह दे देते हैं?", "તરત જ સલાહ આપી દો છો?"],
-      ["Your attention is a gift.", "किसी को पूरा ध्यान देकर सुनिए।", "કોઈની વાત પૂરા ધ્યાનથી સાંભળો."],
-      ["How well did you listen today?", "आज आपने किसकी बात ध्यान से सुनी?", "આજે કોની વાત ધ્યાનથી સાંભળી?"],
-      ["There may be more to the story.", "शायद कुछ कहना अभी बाकी है।", "કદાચ કંઈક કહેવાનું બાકી છે."],
-      ["Can you listen without interrupting?", "क्या आप बीच में बोल पड़ते हैं?", "વાતની વચ્ચે બોલી પડો છો?"],
+  {
+    "heading": [
+      "Little joys",
+      "छोटी खुशियाँ",
+      "નાની ખુશીઓ"
     ],
-    steps: [
-      ["Put your phone aside.", "फ़ोन एक तरफ़ रखें।", "ફોન બાજુ પર મૂકો."],
-      ["Let them speak at their own pace.", "उन्हें आराम से बोलने दें।", "એમને આરામથી બોલવા દો."],
-      ["Wait for them to finish.", "उनकी बात पूरी होने दें।", "એમને વાત પૂરી કરવા દો."],
-      ["Ask one question before giving advice.", "सलाह से पहले एक सवाल पूछें।", "સલાહ આપતાં પહેલાં એક સવાલ પૂછો."],
-      ["Make room for a little silence.", "कुछ पल की चुप्पी रहने दें।", "થોડી ક્ષણ મૌન રહેવા દો."],
-      ["Listen for what matters to them.", "सुनें कि उनके लिए क्या ज़रूरी है।", "એમના માટે શું અગત્યનું છે એ સાંભળો."],
-      ["Turn away from the screen.", "स्क्रीन से नज़र हटाएँ।", "સ્ક્રીન પરથી નજર હટાવો."],
-      ["Set your own story aside for a moment.", "अपना किस्सा बाद में सुनाएँ।", "તમારી વાત પછી કરજો."],
-      ["Be curious about their day.", "उनके दिन के बारे में जानें।", "એમનો દિવસ કેવો ગયો એ જાણો."],
-      ["Give them your full attention.", "अपना पूरा ध्यान उन्हें दें।", "તમારું પૂરું ધ્યાન એમને આપો."],
-      ["Notice the feeling behind the words.", "शब्दों के पीछे की भावना समझें।", "શબ્દો પાછળની લાગણી સમજો."],
-      ["Listen without judging.", "सही या गलत तय करने की जल्दी न करें।", "સાચું કે ખોટું નક્કી કરવાની ઉતાવળ ન કરો."],
+    "titles": [
+      [
+        "Joy can be simple.",
+        "खुशी छोटी सी भी होती है।",
+        "ખુશી નાની પણ હોય છે."
+      ],
+      [
+        "A little time for a hobby.",
+        "थोड़ा वक़्त अपने शौक के लिए।",
+        "થોડો સમય પોતાના શોખ માટે."
+      ],
+      [
+        "What made you smile today?",
+        "आज मुस्कान किसने दी?",
+        "આજે કોણે હસાવ્યા?"
+      ],
+      [
+        "Make room for laughter.",
+        "हँसने का वक़्त भी रखिए।",
+        "હસવા માટે પણ સમય રાખો."
+      ],
+      [
+        "A good day starts small.",
+        "एक छोटी खुशी से दिन बन जाता है।",
+        "નાની ખુશીથી દિવસ સુધરી જાય."
+      ],
+      [
+        "An evening just for you.",
+        "एक शाम अपने नाम।",
+        "એક સાંજ પોતાના નામે."
+      ],
+      [
+        "Enjoy the little things.",
+        "छोटी बातों का मज़ा लीजिए।",
+        "નાની વાતોનો આનંદ માણીએ."
+      ],
+      [
+        "Happiness can start today.",
+        "खुशी के लिए कल तक क्यों रुकें?",
+        "ખુશી માટે કાલ સુધી કેમ રોકાવું?"
+      ]
     ],
-    examples: [
-      ["What happened next?", "फिर क्या हुआ?", "પછી શું થયું?"],
-      ["How did that feel?", "आपको कैसा लगा?", "તમને કેવું લાગ્યું?"],
-      ["What was that like for you?", "आपका अनुभव कैसा रहा?", "તમારો અનુભવ કેવો રહ્યો?"],
-      ["What mattered most to you?", "आपके लिए सबसे ज़रूरी क्या था?", "તમારા માટે સૌથી અગત્યનું શું હતું?"],
-      ["Would you like to tell me more?", "कुछ और बताना चाहेंगे?", "બીજું કંઈ કહેવું છે?"],
-      ["What was on your mind then?", "उस वक़्त मन में क्या चल रहा था?", "એ વખતે મનમાં શું ચાલતું હતું?"],
-      ["How are you feeling now?", "अब आप कैसा महसूस कर रहे हैं?", "હવે તમને કેવું લાગે છે?"],
-      ["What would help you now?", "अभी किस चीज़ से मदद मिलेगी?", "હમણાં તમને શેનાથી મદદ મળશે?"],
-      ["What do you think about it?", "इस बारे में आप क्या सोचते हैं?", "એ વિશે તમે શું વિચારો છો?"],
-      ["What would you like me to know?", "आप मुझे क्या बताना चाहेंगे?", "તમે મને શું કહેવા માગો છો?"],
-      ["How can I support you?", "मैं आपका साथ कैसे दूँ?", "હું તમને કેવી રીતે સાથ આપું?"],
-      ["Where would you like to start?", "आप कहाँ से शुरू करना चाहेंगे?", "તમે ક્યાંથી શરૂઆત કરવા માગો છો?"],
+    "questions": [
+      [
+        "What brings me joy?",
+        "मुझे खुशी किससे मिलती है?",
+        "મને શેનાથી ખુશી મળે છે?"
+      ],
+      [
+        "Which song lifts my mood?",
+        "कौन सा गाना मन खुश कर देता है?",
+        "કયું ગીત મન ખુશ કરી દે છે?"
+      ],
+      [
+        "Which hobby do I miss?",
+        "कौन सा शौक पीछे छूट गया?",
+        "કયો શોખ પાછળ રહી ગયો?"
+      ],
+      [
+        "When did I last laugh out loud?",
+        "मैं आख़िरी बार खुलकर कब हँसा या हँसी?",
+        "છેલ્લે મન મૂકીને ક્યારે હસવાનું થયું?"
+      ],
+      [
+        "What made today special?",
+        "आज क्या अच्छा हुआ?",
+        "આજે શું સારું થયું?"
+      ],
+      [
+        "Who makes me laugh?",
+        "मुझे कौन हँसाता है?",
+        "મને કોણ હસાવે છે?"
+      ],
+      [
+        "Where do I love to go?",
+        "मुझे कहाँ जाना पसंद है?",
+        "મને ક્યાં જવું ગમે છે?"
+      ],
+      [
+        "What do I love doing just for fun?",
+        "मुझे क्या करने में मज़ा आता है?",
+        "મને શું કરવાની મજા આવે છે?"
+      ],
+      [
+        "Which memory makes me smile?",
+        "कौन सी याद चेहरे पर मुस्कान लाती है?",
+        "કઈ યાદ ચહેરા પર સ્મિત લાવે છે?"
+      ],
+      [
+        "What do I look forward to?",
+        "मुझे किस बात का इंतज़ार है?",
+        "મને શેની રાહ છે?"
+      ],
+      [
+        "What would I do with a free hour?",
+        "एक घंटा खाली मिले तो क्या करूँ?",
+        "એક કલાક મળે તો શું કરું?"
+      ],
+      [
+        "What was my favourite game as a child?",
+        "बचपन का पसंदीदा खेल कौन सा था?",
+        "બાળપણની મનપસંદ રમત કઈ હતી?"
+      ],
+      [
+        "What would I love to try?",
+        "कुछ नया करूँ तो क्या करूँ?",
+        "નવું શું અજમાવું?"
+      ]
     ],
+    "closing": [
+      [
+        "Little joys make a day memorable.",
+        "छोटी खुशियाँ दिन यादगार बनाती हैं।",
+        "નાની ખુશીઓ દિવસને યાદગાર બનાવે છે."
+      ],
+      [
+        "Your happiness matters too.",
+        "आपकी खुशी भी मायने रखती है।",
+        "તમારી ખુશી પણ મહત્વની છે."
+      ],
+      [
+        "There’s joy in doing what you love.",
+        "मनपसंद काम का मज़ा ही अलग है।",
+        "મનગમતા કામની મજા જ અલગ છે."
+      ]
+    ]
   },
-  { heading: ["Asking for help", "मदद माँगें", "મદદ માગો"],
-    titles: [
-      ["You can ask for help.", "मदद माँगना ठीक है।", "મદદ માગવામાં વાંધો નથી."],
-      ["Doing everything yourself?", "सारा काम अकेले कर रहे हैं?", "બધું કામ એકલા કરો છો?"],
-      ["Too much to do today?", "आज काम बहुत ज़्यादा है?", "આજે બહુ કામ છે?"],
-      ["Who could lend you a hand?", "कौन आपका हाथ बँटा सकता है?", "તમને કોણ મદદ કરી શકે?"],
-      ["It’s easier when you share the work.", "काम बाँटें तो बोझ हल्का हो।", "કામ વહેંચવાથી ભાર હળવો થાય."],
-      ["Is asking for help hard for you?", "मदद माँगने में झिझक होती है?", "મદદ માગતાં સંકોચ થાય છે?"],
-      ["They may not know you need help.", "बिना कहे उन्हें कैसे पता चलेगा?", "કહ્યા વગર એમને કેમ ખબર પડે?"],
-      ["Stuck on a task?", "किसी काम में अटक गए हैं?", "કોઈ કામમાં અટવાયા છો?"],
+  {
+    "heading": [
+      "Rest",
+      "सुकून",
+      "આરામ"
     ],
-    steps: [
-      ["Choose one small task to share.", "बाँटने के लिए एक छोटा काम चुनें।", "વહેંચવા માટે એક નાનું કામ પસંદ કરો."],
-      ["Say where you’re stuck.", "बताएँ कि कहाँ अटके हैं।", "ક્યાં અટવાયા છો એ જણાવો."],
-      ["Ask someone you trust.", "किसी भरोसेमंद व्यक्ति से पूछें।", "વિશ્વાસ હોય એવી વ્યક્તિને પૂછો."],
-      ["Give them a chance to say no.", "उन्हें मना करने की आज़ादी दें।", "એમને ના કહેવાની છૂટ આપો."],
-      ["Ask before you feel overwhelmed.", "काम बढ़ने से पहले मदद माँगें।", "કામ વધી જાય એ પહેલાં મદદ માગો."],
-      ["Explain what you need in one line.", "एक वाक्य में अपनी ज़रूरत बताएं।", "એક વાક્યમાં તમારી જરૂર જણાવો."],
-      ["Find a time that works for both of you.", "दोनों के लिए सही समय चुनें।", "બંનેને અનુકૂળ સમય પસંદ કરો."],
-      ["Ask directly instead of dropping hints.", "इशारों के बजाय सीधे पूछें।", "ઇશારા કરવાને બદલે સીધું પૂછો."],
-      ["Start with the hardest part.", "जो हिस्सा मुश्किल लग रहा है, उसे दिखाएँ।", "જે ભાગ અઘરો લાગે છે એ બતાવો."],
-      ["Tell them what you’ve tried.", "बताएँ कि अब तक क्या कोशिश की है।", "અત્યાર સુધી શું પ્રયત્ન કર્યો એ કહો."],
-      ["Choose a quiet moment to ask.", "फुर्सत देखकर बात करें।", "નિરાંતનો સમય જોઈને વાત કરો."],
-      ["Make a request, not a demand.", "आदेश देने के बजाय विनती करें।", "આદેશ આપવાને બદલે વિનંતી કરો."],
+    "titles": [
+      [
+        "You deserve a break.",
+        "थोड़ा आराम भी ज़रूरी है।",
+        "થોડો આરામ પણ જરૂરી છે."
+      ],
+      [
+        "Let the day slow down.",
+        "आज थोड़ा धीरे चलें।",
+        "આજે થોડી ધીમી ગતિએ ચાલીએ."
+      ],
+      [
+        "Take a breath.",
+        "ज़रा ठहरिए, गहरी साँस लीजिए।",
+        "જરા થોભો, ઊંડો શ્વાસ લો."
+      ],
+      [
+        "A quiet moment is yours.",
+        "दो पल सुकून के।",
+        "બે પળ શાંતિની."
+      ],
+      [
+        "Some things can wait.",
+        "कुछ काम कल भी हो सकते हैं।",
+        "કેટલાંક કામ કાલે પણ થઈ શકે."
+      ],
+      [
+        "Listen to your body.",
+        "शरीर की भी सुनिए।",
+        "શરીરની પણ સાંભળીએ."
+      ],
+      [
+        "Even a busy day needs a pause.",
+        "भागदौड़ के बीच थोड़ा ठहरिए।",
+        "દોડધામ વચ્ચે થોડું થોભીએ."
+      ],
+      [
+        "Time to switch off.",
+        "कुछ देर काम से छुट्टी।",
+        "થોડી વાર કામમાંથી રજા."
+      ]
     ],
-    examples: [
-      ["Can you help me with this?", "इस काम में मेरी मदद करेंगे?", "આ કામમાં મને મદદ કરશો?"],
-      ["Can we do this together?", "क्या हम इसे साथ कर सकते हैं?", "આપણે સાથે મળીને કરીએ?"],
-      ["Could you spare ten minutes?", "दस मिनट दे पाएँगे?", "દસ મિનિટ આપી શકશો?"],
-      ["Can you show me how to start?", "शुरू कैसे करूँ, दिखाएँगे?", "શરૂઆત કેવી રીતે કરું એ બતાવશો?"],
-      ["Could you check this with me?", "मेरे साथ इसे एक बार देखेंगे?", "મારી સાથે એક વાર આ જોઈ લેશો?"],
-      ["Can we split this task?", "क्या हम यह काम बाँट लें?", "આ કામ વહેંચી લઈએ?"],
-      ["Could you explain this part?", "यह हिस्सा समझा देंगे?", "આ ભાગ સમજાવશો?"],
-      ["Can you help me plan this?", "इसकी योजना बनाने में मदद करेंगे?", "આનું આયોજન કરવામાં મદદ કરશો?"],
-      ["Do you have time to look at this?", "इसे देखने का समय है आपके पास?", "આ જોવા માટે તમારી પાસે સમય છે?"],
-      ["Could you take this part?", "क्या यह हिस्सा आप सँभाल सकते हैं?", "આ ભાગ તમે સંભાળી શકશો?"],
-      ["Can you show me an example?", "एक उदाहरण दिखाएँगे?", "એક ઉદાહરણ બતાવશો?"],
-      ["Can we finish this together?", "इसे मिलकर पूरा करें?", "સાથે મળીને આ પૂરું કરીએ?"],
+    "questions": [
+      [
+        "How am I feeling?",
+        "अभी मेरा मन कैसा है?",
+        "અત્યારે મારું મન કેવું છે?"
+      ],
+      [
+        "Am I tired?",
+        "क्या मुझे थकान लग रही है?",
+        "શું મને થાક લાગ્યો છે?"
+      ],
+      [
+        "Did I sleep well?",
+        "क्या मेरी नींद पूरी हुई?",
+        "શું મારી ઊંઘ પૂરી થઈ?"
+      ],
+      [
+        "What can wait until tomorrow?",
+        "कौन सा काम कल हो सकता है?",
+        "કયું કામ કાલે થઈ શકે?"
+      ],
+      [
+        "When did I last take a break?",
+        "मैंने आख़िरी बार आराम कब किया?",
+        "છેલ્લે ક્યારે આરામ કર્યો?"
+      ],
+      [
+        "What helps me relax?",
+        "मुझे सुकून किससे मिलता है?",
+        "મને શેનાથી શાંતિ મળે છે?"
+      ],
+      [
+        "Can I put my phone away for a while?",
+        "क्या मैं थोड़ी देर फ़ोन दूर रखूँ?",
+        "થોડી વાર ફોન દૂર રાખું?"
+      ],
+      [
+        "What’s on my mind?",
+        "मन में क्या चल रहा है?",
+        "મનમાં શું ચાલી રહ્યું છે?"
+      ],
+      [
+        "Could I use some help?",
+        "क्या मुझे मदद चाहिए?",
+        "શું મને મદદ જોઈએ છે?"
+      ],
+      [
+        "Where do I feel at ease?",
+        "मुझे कहाँ शांति मिलती है?",
+        "મને ક્યાં શાંતિ મળે છે?"
+      ],
+      [
+        "Can I take a short walk?",
+        "क्या मैं थोड़ा टहल लूँ?",
+        "થોડું ચાલી આવું?"
+      ],
+      [
+        "What can I take off my list?",
+        "कौन सा काम छोड़ सकता या सकती हूँ?",
+        "કયું કામ છોડી શકું?"
+      ],
+      [
+        "When can I finish work today?",
+        "आज काम कब बंद करूँ?",
+        "આજે કામ ક્યારે પૂરું કરું?"
+      ]
     ],
-  },
+    "closing": [
+      [
+        "Rest is part of looking after yourself.",
+        "आराम करना भी अपना ख़याल रखना है।",
+        "આરામ કરવો એ પણ પોતાની કાળજી છે."
+      ],
+      [
+        "You can pause without feeling guilty.",
+        "थोड़ा रुकने में कोई बुराई नहीं है।",
+        "થોડું થોભવામાં કંઈ ખોટું નથી."
+      ],
+      [
+        "A few quiet minutes can help.",
+        "कुछ पल की शांति मन हल्का कर सकती है।",
+        "થોડી શાંતિથી મન હળવું થઈ શકે."
+      ]
+    ]
+  }
 ];
+
+function reflectionCard(topic, tr, title, first, offset) {
+  const questions = topic.questions;
+  const second = (first + offset + 1) % questions.length;
+  // Reversing the questions also changes the takeaway.
+  const closing = (Math.abs(second - first) - 1 + title + (first > second ? 1 : 0)) % topic.closing.length;
+  return {heading: topic.heading[tr], scene: topic.titles[title][tr],
+    practice: questions[first][tr], reflection: questions[second][tr], closing: topic.closing[closing][tr]};
+}
 
 const dailyPostLanguages = {
   en: {label: 'English', index: 0, font: '"Noto Sans", system-ui, sans-serif'},
@@ -199,8 +669,7 @@ function dailyPostEdition(now, language, refreshSet = 0) {
     const title = variant % 8;
     const step = (Math.floor(variant / 8) + title) % 12;
     const reply = (Math.floor(variant / 96) + step + title) % 12;
-    posts.push({id,layout,heading:topic.heading[tr],scene:topic.titles[title][tr],
-      practice:topic.steps[step][tr],reflection:'“' + topic.examples[reply][tr] + '”'});
+    posts.push({id,layout,...reflectionCard(topic,tr,title,step,reply)});
   }
   return {date, posts};
 }
@@ -327,7 +796,7 @@ function drawDailyPost(canvas, post, language, [logo, portraits], tile) {
   textBlock(post.heading, center, tagY + 8, 480, 46, 33, 700, navy);
   context.textAlign = circle ? 'center' : 'left';
   const headlineFont = split ? local('Georgia, serif', '"Noto Serif Devanagari", serif', '"Noto Serif Gujarati", serif') : typography;
-  textBlock(post.scene, circle ? 540 : 56, split ? 222 : 310, 968, circle ? 154 : 194, split ? 75 : 64, 700, ink, headlineFont);
+  textBlock(post.scene, circle ? 540 : 56, split ? 222 : 310, 968, circle ? 154 : 194, split ? 75 : 64, 800, '#a31127', headlineFont);
 
   const portraitWidth = circle ? 366 : 446;
   const portraitHeight = circle ? 366 : split ? 446 : 594;
@@ -366,8 +835,10 @@ function drawDailyPost(canvas, post, language, [logo, portraits], tile) {
 
   context.textAlign = 'left';
   const x = circle ? 104 : 548;
-  const y = circle ? 878 : 564;
-  textBlock(local('Try this today', 'आज ये आज़माएँ', 'આજે અજમાવો'), x, y, circle ? 860 : 476, 69, 41, 700, navy);
+  const y = circle ? 875 : 564;
+  if (!circle) panel(x-26,y-30,526,563,24,'#fff');
+  panel(x-12,y-4,362,71,12,'#ffdf55');
+  textBlock(local('Ask yourself', 'खुद से पूछिए', 'પોતાને પૂછો'), x, y, 340, 65, 41, 700, navy);
   let top = y + 80;
   for (const point of [post.practice, post.reflection]) {
     panel(x, top + 21, 13, 13, 7, '#8c7a5b');
@@ -375,24 +846,18 @@ function drawDailyPost(canvas, post, language, [logo, portraits], tile) {
   }
 
   context.textAlign = 'center';
-  if (split) {
-    panel(0, 1178, width, 172, 0, navy);
-    panel(0, 1178, width, 8, 0, gold);
-  } else panel(56, 1195, 968, 2, 1, '#d5cbb8');
-  textBlock(circle ? 'PAW 30 Workshop • Self-Awareness Journey' : split ? 'PAW 30 • Personality Awareness Workshop' : 'PAW 30 Workshop • Personality Awareness',
-    540, 1217, 964, 54, 38, 700, split ? '#fff' : ink, dailyPostLanguages.en.font);
-  textBlock('Coach For Life • Live the Life You Love', 540, 1277, 950, 49, 31, 500, split ? '#fff' : '#4b5563', dailyPostLanguages.en.font);
+  panel(0, 1178, width, 172, 0, navy);
+  panel(0, 1178, width, 8, 0, '#ffdf55');
+  textBlock(post.closing, 540, 1200, 980, 126, 48, 800, '#ffdf55');
 }
 
 // The PAW 30 collection stays available independently of the daily rotation.
 let showPaw30 = false;
 function paw30Posts(language) {
   const tr = dailyPostLanguages[language]?.index ?? 0;
-  return [[2, 3, 3, 0], [0, 1, 4, 0], [3, 6, 5, 1]].map(([subject,title,step,reply],layout) => {
-    const topic = postTopics[subject];
-    return {collection:'PAW30',layout,heading:topic.heading[tr],scene:topic.titles[title][tr],
-      practice:topic.steps[step][tr],reflection:'“' + topic.examples[reply][tr] + '”'};
-  });
+  return [0,1,2].map((subject,layout) => ({
+    collection:'PAW30',layout,...reflectionCard(postTopics[subject],tr,0,subject === 0 ? 1 : 0,0)
+  }));
 }
 
 let dailyPostsTimer;
@@ -439,7 +904,7 @@ function dailyPostsHome(refresh = false) {
     timeZone: dailyPostSettings.timeZone, dateStyle: 'full',
   }).format(new Date(date + 'T12:00:00Z'));
   const title = '<div class="daily-posts-heading"><div><h2>' + (showPaw30 ? 'PAW 30' : local('Today’s posts', 'आज की पोस्ट', 'આજની પોસ્ટ')) +
-    '</h2><p>' + local('Download a PAW invitation for WhatsApp or Instagram.', 'WhatsApp या Instagram के लिए PAW का निमंत्रण डाउनलोड करें।', 'WhatsApp અથવા Instagram માટે PAWનું આમંત્રણ ડાઉનલોડ કરો.') +
+    '</h2><p>' + local('Download a post for WhatsApp or Instagram.', 'WhatsApp या Instagram के लिए पोस्ट डाउनलोड करें।', 'WhatsApp અથવા Instagram માટે પોસ્ટ ડાઉનલોડ કરો.') +
     '</p></div><div class="daily-posts-options"><time datetime="' + date + '">' + esc(friendlyDate) + '</time>' +
     '<div class="daily-post-languages" role="group" aria-label="' + local('Post language', 'पोस्ट की भाषा', 'પોસ્ટની ભાષા') + '">' +
     Object.entries(dailyPostLanguages).map(([code, {label}]) =>
@@ -458,7 +923,7 @@ function dailyPostsHome(refresh = false) {
         local('Editorial Split','एडिटोरियल स्प्लिट','એડિટોરિયલ સ્પ્લિટ'),
         local('Modern Circular','आधुनिक वृत्त','આધુનિક વર્તુળ')
       ][post.layout] + '</div><canvas width="1080" height="1350" role="img" aria-label="' +
-      esc([post.scene, post.practice, post.reflection].join(' ')) + '"></canvas>' +
+      esc([post.scene, post.practice, post.reflection, post.closing].join(' ')) + '"></canvas>' +
       '<div class="daily-post-card-body"><h3>' + esc(post.scene) + '</h3>' +
       '<div class="daily-post-actions">' +
       '<button type="button" data-download disabled>' + local('Download PNG', 'PNG डाउनलोड करें', 'PNG ડાઉનલોડ કરો') + '</button>' +

@@ -82,7 +82,7 @@ test('feed artwork draws the official logo and each card’s portrait at 1080 ×
       assert.equal(images.length, 2);
       crops.add(images[1].geometry.slice(0, 2).join(','));
       assert.doesNotMatch(printed.join(" "), /રજિસ્ટર|https:|QR/);
-      for (const line of [post.scene, post.practice, post.reflection]) assert(printed.join(' ').includes(line));
+      for (const line of [post.scene, post.practice, post.reflection,post.closing]) assert(printed.join(' ').includes(line));
     }
     assert.equal(crops.size, 3);
   }
@@ -131,21 +131,25 @@ test('refresh changes each headline and its supporting copy in all three languag
   }
 });
 
-test('each card has a matching topic, action and example with three distinct topics per set',()=>{
+test('each card has a matching topic, two questions and a takeaway with three distinct topics per set',()=>{
  const topics=vm.runInContext('postTopics',context);
  for(const [i,language] of ['en','hi','gu'].entries()){
   for(const topic of topics){
    assert.equal(topic.titles.length,8);
-   assert.equal(topic.steps.length,12);
-   assert.equal(topic.examples.length,12);
+   assert.equal(topic.questions.length,13);
+   assert(topic.closing.length>=3);
   }
   const check=posts=>{
    assert.equal(new Set(posts.map(p=>p.heading)).size,3);
    for(const post of posts){
     const topic=topics.find(t=>t.heading[i]===post.heading);
     assert(topic.titles.some(row=>row[i]===post.scene));
-    assert(topic.steps.some(row=>row[i]===post.practice));
-    assert(topic.examples.some(row=>'“'+row[i]+'”'===post.reflection));
+    for(const question of [post.practice,post.reflection]){
+     assert(topic.questions.some(row=>row[i]===question));
+     assert.match(question,/\?$/);
+    }
+    assert.notEqual(post.practice,post.reflection);
+    assert(topic.closing.some(row=>row[i]===post.closing));
    }
   };
   check(vm.runInContext('paw30Posts',context)(language));
