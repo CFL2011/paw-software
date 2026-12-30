@@ -692,7 +692,7 @@ function selectDailyMedia(kind){
 function dailyReels(date){
   const day=Date.parse(date+'T00:00:00Z')/86400000;
   const first=((day%7+7)%7)*2;
-  return [first,first+1].map(id=>'/paw-reel-v1-'+id+'.mp4');
+  return [first,first+1].map(id=>'/paw-reel-v2-'+id+'.mp4');
 }
 
 
@@ -936,7 +936,7 @@ function dailyPostsHome() {
   if(dailyMedia==='video'){
     app.innerHTML=picker+'<section style="text-align:center"><h2>'+local('Today’s videos','आज के वीडियो','આજના વિડિયો')+'</h2><p>'+esc(friendlyDate)+' · '+schedule+'</p>'+
       '<div style="display:flex;justify-content:center;flex-wrap:wrap;gap:20px">'+dailyReels(date).map((src,i)=>
-      '<article class="card" style="width:min(100%,320px);box-sizing:border-box"><video controls playsinline preload="metadata" width="540" height="960" style="width:100%;height:auto;display:block;border-radius:12px" aria-label="'+choices[1]+' '+(i+1)+'" src="'+src+'#t=0.2"></video><p>'+local('Hindi · 11 seconds · Silent','हिन्दी · 11 सेकंड · बिना आवाज़','હિન્દી · 11 સેકન્ડ · અવાજ વગર')+'</p><a style="display:block;padding:12px;border-radius:9px;background:#185782;color:white;font-weight:bold" href="'+src+'" download="PAW-'+date+'-'+(i+1)+'.mp4">'+local('Download video','वीडियो डाउनलोड करें','વિડિયો ડાઉનલોડ કરો')+'</a></article>'
+      '<article class="card" style="width:min(100%,320px);box-sizing:border-box"><video controls playsinline preload="metadata" width="540" height="960" style="width:100%;height:auto;display:block;border-radius:12px" aria-label="'+choices[1]+' '+(i+1)+'" src="'+src+'#t=0.2"></video><p>'+local('Hindi · 11 seconds · Music','हिन्दी · 11 सेकंड · संगीत के साथ','હિન્દી · 11 સેકન્ડ · સંગીત સાથે')+'</p><a style="display:block;padding:12px;border-radius:9px;background:#185782;color:white;font-weight:bold" href="'+src+'" download="PAW-'+date+'-'+(i+1)+'.mp4">'+local('Download video','वीडियो डाउनलोड करें','વિડિયો ડાઉનલોડ કરો')+'</a></article>'
       ).join('')+'</div></section>';
     return;
   }

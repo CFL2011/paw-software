@@ -159,7 +159,7 @@ test('each card has a matching topic, two questions and a takeaway with three di
 
 test('daily video supports playback, seeking and invalid ranges',async()=>{
  const {default:worker}=await import('./worker/index.js');
- const get=range=>worker.fetch(new Request('https://paw.test/paw-reel-v1-0.mp4',{headers:range?{range}:{}}),{});
+ const get=range=>worker.fetch(new Request('https://paw.test/paw-reel-v2-0.mp4',{headers:range?{range}:{}}),{});
  const file=await get();
  assert.equal(file.headers.get('content-type'),'video/mp4');
  assert.equal((await get('bytes=99999999-')).status,416);

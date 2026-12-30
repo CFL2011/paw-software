@@ -197,7 +197,7 @@ async function receiveCflRegistration(req,env){
  return result.meta.changes?json({added:true},201):json({error:'Concurrent change, retry'},503);
 }
 export default {async fetch(req,env){const url=new URL(req.url);
- const reel=url.pathname.match(/^\/paw-reel-v1-(\d{1,2})\.mp4$/);
+ const reel=url.pathname.match(/^\/paw-reel-v2-(\d{1,2})\.mp4$/);
  if(reel && dailyVideo[Number(reel[1])] && ['GET','HEAD'].includes(req.method)){
   const bytes=Uint8Array.from(atob(dailyVideo[Number(reel[1])]),c=>c.charCodeAt(0));
   const headers={'Content-Type':'video/mp4','Cache-Control':'public, max-age=3600','Accept-Ranges':'bytes','Content-Length':String(bytes.length)};
