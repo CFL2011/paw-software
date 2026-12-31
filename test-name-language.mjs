@@ -4,16 +4,16 @@ const script=page.match(/<script>([\s\S]*?)<\/script>/)[1];
 const start=script.indexOf('const assignmentDemoPage=');
 const end=script.indexOf('document.documentElement.lang=lang;',start)+'document.documentElement.lang=lang;'.length;
 const init=script.slice(start,end);
-for(const [saved,expected] of [[null,'en'],['invalid','en'],['gu','en'],['hi','hi'],['en','en']]){
+for(const [saved,expected] of [[null,'en'],['invalid','en'],['gu','gu'],['hi','hi'],['en','en']]){
   const context={localStorage:{getItem(){return saved}},document:{documentElement:{}}};
   vm.runInNewContext(init,context);
   assert.equal(context.document.documentElement.lang,expected);
 }
-for(const [demoLanguage,expected] of [[null,'en'],['hi','hi'],['gu','en']]){
+for(const [demoLanguage,expected] of [[null,'gu'],['hi','hi'],['gu','gu']]){
   const context={URLSearchParams,location:{search:'?assignmentDemo=1'},document:{documentElement:{}},
     localStorage:{getItem(key){return key==='paw-language'?'gu':demoLanguage}}};
   vm.runInNewContext(init,context);
   assert.equal(context.document.documentElement.lang,expected);
-  assert.equal(vm.runInNewContext('shellLanguages.join(",")',context),'hi,en');
+  assert.equal(vm.runInNewContext('shellLanguages.join(",")',context),'hi,en,gu');
 }
 console.log('Passed: language preferences, assignment demo fallback, and canonical staff names.');

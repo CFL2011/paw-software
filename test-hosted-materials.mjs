@@ -8,7 +8,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import test from 'node:test';
 
-test('hosted Materials supports private, retryable uploads over 25 MiB and native downloads after restart', async () => {
+test('hosted Materials remains unavailable after restart, while assignment settings remain accessible', async () => {
   const host = 'paw.example.test', origin = 'https://' + host;
   const credentials = {email: 'owner@example.test', password: 'Synthetic owner password only 123'};
   const token = 'synthetic-setup-token-0123456789abcdef';
@@ -81,45 +81,14 @@ test('hosted Materials supports private, retryable uploads over 25 MiB and nativ
     await call('/api/owner-auth/login', credentials);
     await call(begin, file, 403, {Origin: 'https://other.example.test'});
 
-    const limit = 4 * 1024 ** 3;
-    const limits = (await call('/api/workshop-admin')).materialUpload;
-    assert.equal(limits.maxSize,limit);
-    await call(begin, {...file, name:'bad.txt', mime:'text/plain'}, 400);
-    await call(begin, {...file, size: limit + 1}, 400);
-    const boundary = await call(begin, {...file, size: limit});
-    await call(action(boundary, 'abort'), {});
-    assert.deepEqual(await list(), []);
-
-    const upload = await call(begin, {...file, mime:'application/octet-stream'});
-    assert.equal(upload.chunkSize,limits.chunkSize);
-    assert.ok(Number.isSafeInteger(upload.chunkSize) && upload.chunkSize > 0 && upload.chunkSize < file.size);
-    const bytes = Buffer.alloc(file.size, 'synthetic material payload');
-    bytes.write('PK\x03\x04');
-    const parts = [];
-    for (let offset = 0; offset < bytes.length; offset += upload.chunkSize) {
-      const chunk = bytes.subarray(offset, offset + upload.chunkSize);
-      const url = action(upload, 'part') + '&part=' + (parts.length + 1);
-      const part = await call(url, chunk);
-      if (!offset) {
-        assert.deepEqual(await call(url, chunk), part);
-        assert.deepEqual(await list(), []);
-      }
-      parts.push(part);
+    for(let pass=0;pass<2;pass++){
+      if(pass){await stop();await start()}
+      await call(begin,file,404);
+      await call('/api/workshop-file?batch=main&id=retired',undefined,404);
+      const config=await call('/api/workshop-admin');
+      assert(!('materialUpload' in config||'files' in config));
+      assert(Array.isArray(config.settings));
     }
-    const finish = () => call(action(upload, 'complete'), {parts});
-    assert.equal((await finish()).id, upload.id);
-    assert.equal((await finish()).id, upload.id);
-
-    await stop();
-    await start();
-    const files = await list();
-    assert.equal(files.length, 1);
-    assert.equal(files[0].id, upload.id);
-    assert.equal(files[0].size, file.size);
-    assert.equal(files[0].name, file.name);
-    const url = '/api/workshop-file?batch=main&id=' + encodeURIComponent(upload.id);
-    await call(url, undefined, 401, {Cookie: ''});
-    await call(url, undefined, 200, {}, bytes);
   } finally {
     await stop();
     rmSync(dir, {recursive: true, force: true});

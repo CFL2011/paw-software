@@ -22,6 +22,8 @@ await post('teamLock',{team:'during',locked:false});await post('import',duringRo
 head=await req(null,{},'head','head@test.in');
 assert.deepEqual(head.accessibleTeams,['during']);
 assert.equal(head.contacts.length,2);
+assert.equal((await req('allocate',{member:a.id,count:1,repeaters:false},'head','head@test.in')).status,403);
+assert.equal((await req('transfer',{from:a.id,to:b.id},'head','head@test.in')).status,403);
 assert.ok(head.users.every(user=>user.team==='during'||user.team==='both'));
 
 await post('allocate',{member:a.id,count:1,repeaters:false});

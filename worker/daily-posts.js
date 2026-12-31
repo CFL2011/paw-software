@@ -684,6 +684,7 @@ const dailyPostPortraitSetCount = dailyPostPortraitSheets.length * dailyPostPort
 let dailyPostPortraitState;
 let dailyMedia = '';
 function selectDailyMedia(kind){
+  if(typeof hubShell==='function')return go(kind==='photo'?'photos':kind==='video'?'videos':'dailyPosts');
   dailyMedia=kind;
   showPaw30=false;
   dailyPostsHome();

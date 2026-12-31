@@ -5,6 +5,7 @@ export function addTeamRoster(s, payload, uuid) {
  if(payload.reviewed!==true)bad('Review the names, roles, leaders and calling groups first.');
  if(payload.expectedMembers!==undefined&&(!Number.isInteger(payload.expectedMembers)||payload.expectedMembers<1||payload.rows.filter(r=>r.role==='member').length!==payload.expectedMembers||payload.rows.filter(r=>r.role==='leader').length!==1))bad('Fill all selected members before creating the team.');
  if(payload.expectedGroups!==undefined){const groups=payload.expectedGroups;if(!Array.isArray(groups)||!groups.length||groups.some(g=>!g||typeof g!=='object')||groups.length!==payload.rows.filter(r=>r.role==='leader').length||new Set(groups.map(g=>g.leaderRef)).size!==groups.length||groups.some(g=>!Number.isInteger(g.members)||g.members<1||!payload.rows.some(r=>r.role==='leader'&&r.ref===g.leaderRef)||payload.rows.filter(r=>r.role==='member'&&r.leader===g.leaderRef).length!==g.members)||groups.reduce((n,g)=>n+g.members,0)!==payload.rows.filter(r=>r.role==='member').length)bad('Fill every leader and all selected members before saving.');}
+ if(payload.headId&&!s.users.some(u=>u.id===payload.headId&&u.active&&u.role==='head'&&(u.team==='both'||u.team===payload.team)))bad('Select an active ICL Head for this team.');
  const norm=v=>String(v||'').trim().replace(/\s+/g,' '),key=v=>norm(v).toLowerCase();
  const pending=[],refs=new Map(),seen=new Set();
  for(const row of payload.rows){
@@ -19,6 +20,10 @@ export function addTeamRoster(s, payload, uuid) {
   if(matches.length>1)bad('More than one saved person matches this name. Review Team & roles: '+name);if(matches.some(u=>!u.active))bad('This person was removed. Open Removed teams / members and Restore first: '+name);
   const country=norm(row.country);if(country.length>100||(country&&((country==='India')!==(row.region==='india'))))bad('Check country and calling group: '+name);
   const old=matches[0],person={id:old?.id||uuid(),name,email,phone,country,role:row.role,team:payload.team,region:row.region,leader:'',active:true};
+  if(payload.headId&&person.role==='leader'){
+   if(old?.headId&&old.headId!==payload.headId)bad('This leader already has another ICL Head.');
+   person.headId=payload.headId;
+  }
   refs.set(ref,person);pending.push({row,old,person});
  }
  const emailKeys=new Map();
@@ -38,6 +43,6 @@ export function addTeamRoster(s, payload, uuid) {
    emailKeys.set(person.email,sameName);
   }
  }
- let added=0;for(const {old,person} of pending)if(!old){s.users.push(person);added++}
- return {added,skipped:pending.length-added};
+ let added=0,linked=0;for(const {old,person} of pending)if(!old){s.users.push(person);added++}else if(person.headId&&!old.headId){old.headId=person.headId;linked++}
+ return {added,...(linked?{linked}:{}),skipped:pending.length-added};
 }

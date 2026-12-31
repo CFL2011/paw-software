@@ -26,7 +26,10 @@ assert.equal((await call('/api/assignment-photo-review',{uid:'member',body:{...r
 assert.equal((await call('/api/assignment-photo-review',{uid:'owner',body:{...reviewPayload,checked:[]}})).status,400);
 assert.equal((await call('/api/assignment-photo-review',{uid:'owner',body:{...reviewPayload,checked:['q1']}})).status,200);
 assert.equal((await call('/api/participant-submit',{token,body:photoPayload})).status,200);const qlink=await call('/api/participant-link',{uid:'other',body:{contactId:'q'}}),qtoken=new URL(qlink.data.url).hash.slice(5);assert.equal((await call('/api/participant-submit',{token:qtoken,body:{assignment:3,language:'en',answers:{},files:[photo]}})).status,400);assert.equal((await call('/api/participant-file?id='+photo,{token:qtoken})).status,404);assert.equal((await call('/api/submission-file?id='+photo,{uid:'member'})).status,200);assert.equal((await call('/api/submission-file?id='+photo,{uid:'other'})).status,404);
-const material=new FormData();material.append('file',new File(['private pdf'],'સેશન.pdf',{type:'application/pdf'}));r=await call('/api/workshop-upload',{uid:'owner',form:material});assert.equal(r.status,200);const mid=r.data.id;assert.equal((await call('/api/workshop-file?id='+mid,{uid:'head'})).status,403);const materialDownload=await call('/api/workshop-file?id='+mid,{uid:'owner'});assert.equal(materialDownload.status,200);assert.equal(materialDownload.headers.get('Content-Disposition'),"attachment; filename*=UTF-8''"+encodeURIComponent('સેશન.pdf'));assert.equal(new TextDecoder().decode(materialDownload.data),'private pdf');
+const material=new FormData();material.append('file',new File(['private pdf'],'સેશન.pdf',{type:'application/pdf'}));r=await call('/api/workshop-upload',{uid:'owner',form:material});assert.equal(r.status,404);
+for(const uid of ['owner','head','member'])assert.equal((await call('/api/workshop-file?id=retired',{uid})).status,404);
+const retiredConfig=(await call('/api/workshop-admin',{uid:'owner'})).data;
+assert(!('files' in retiredConfig||'materialUpload' in retiredConfig));
 const hindi=await call('/api/participant-state',{token});
 assert.deepEqual(hindi.data.assignments.slice(1).map(a=>a.content.hi.questions.length),[5,6,6]);
 assert.equal((await call('/api/participant-submit',{token,body:{assignment:2,language:'hi',answers:{q1:'केवल एक जवाब'}}})).status,400);
@@ -56,7 +59,7 @@ const revisedRecord=(await call('/api/submissions?contact=p',{uid:'owner'})).dat
 assert.equal(revisedRecord.submissions.find(a=>a.assignment===4).answers.q1,'नया जवाब');
 assert.equal(revisedRecord.history.find(a=>a.assignment===4).answers.q1,'मेरा जवाब');
 await call('/api/participant-link',{uid:'member',body:{contactId:'p'}});assert.equal((await call('/api/participant-state',{token})).status,401);
-console.log('Passed: private Workshop files, participant-only links, four assignment schedules/session gates, complete profile choices, typed/photo answers, wrong-participant denial and automatic Done in the assigned member sheet.');
+console.log('Passed: retired Materials endpoints, participant-only links, four assignment schedules/session gates, complete profile choices, typed/photo answers, wrong-participant denial and automatic Done in the assigned member sheet.');
 // Certificate setup is owner-only; templates/signatures are private persisted files.
 assert.equal((await call('/api/certificate-setup',{uid:'member'})).status,403);
 assert.equal((await call('/api/certificate-setup',{uid:'head'})).status,403);
@@ -69,7 +72,7 @@ assert.equal((await call('/api/certificate-setup',{uid:'owner',body:config})).st
 r=await call('/api/certificate-setup',{uid:'owner'});assert.equal(r.data.facilitators[0].signature,certId);assert.equal(r.data.setup.templates.participant,certId);assert.deepEqual(r.data.setup.facilitatorIds,['fac1']);
 assert.equal((await call('/api/certificate-setup',{uid:'owner',body:{...config,setup:{...config.setup,facilitatorIds:['missing']}}})).status,400);
 assert.equal((await call('/api/certificate-setup',{uid:'owner',body:{...config,facilitators:Array(6).fill(config.facilitators[0])}})).status,400);
-assert.equal((await call('/api/certificate-setup',{uid:'owner',body:{...config,setup:{...config.setup,templates:{participant:mid}}}})).status,400);
+assert.equal((await call('/api/certificate-setup',{uid:'owner',body:{...config,setup:{...config.setup,templates:{participant:photo}}}})).status,400);
 console.log('Passed: certificate setup persistence, five-facilitator limit, signatory validation and owner-only image upload/download.');
 
 const multipartObjects = new Map();
@@ -111,26 +114,7 @@ const postUpload = (query,body,uid='owner') => worker.fetch(new Request('https:/
   body:body instanceof Uint8Array?body:JSON.stringify(body),
 }),env);
 const bigFile = {name:'Workshop.pptx',mime:'application/vnd.openxmlformats-officedocument.presentationml.presentation',size:32*1024*1024+1};
-assert.equal((await postUpload({action:'start'},bigFile,'head')).status,403);
-assert.equal((await postUpload({action:'start'},{...bigFile,size:4*1024**3+1})).status,400);
-const started = await postUpload({action:'start'},bigFile);
-assert.equal(started.status,200);
-const {id:bigId,uploadId,chunkSize} = await started.json();
-const parts = [];
-for (let offset=0;offset<bigFile.size;offset+=chunkSize) {
-  const result = await postUpload({action:'part',id:bigId,uploadId,part:parts.length+1},
-    new Uint8Array(Math.min(chunkSize,bigFile.size-offset)));
-  assert.equal(result.status,200);
-  parts.push(await result.json());
-}
-for (let attempt=0;attempt<2;attempt++) {
-  const complete = await postUpload({action:'complete',id:bigId,uploadId},{parts});
-  assert.equal(complete.status,200);
-  assert.deepEqual(await complete.json(),{id:bigId,name:bigFile.name,size:bigFile.size});
-}
-assert.deepEqual({...db.prepare('SELECT name,size FROM workshop_files WHERE id=?').get(bigId)},
-  {name:bigFile.name,size:bigFile.size});
-console.log('Passed: 32 MB multipart Workshop file, owner-only entry, size limit and idempotent completion.');
+assert.equal((await postUpload({action:'start'},bigFile,'head')).status,403);assert.equal((await postUpload({action:'start'},bigFile)).status,404);
 
 const smallObjectGet=env.FILES.get;
 env.FILES.get=async (key,...args)=>{

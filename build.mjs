@@ -4,6 +4,7 @@ import { spreadsheetAssets } from './worker/spreadsheet-assets.js';
 
 const readWorker = name => readFileSync('worker/' + name + '.js', 'utf8');
 const page = readWorker('page').replace('export const page=', 'const page=')
+  .replace("import {navigation} from './navigation.js';", () => readWorker('navigation').replace('export const','const'))
   .replace("import {teamUI} from './team-ui.js';", () => readWorker('team-ui').replace('export const', 'const').replace("import {personalityScoreCard} from './personality-result.js';", ''))
   .replace("import {dailyPostsUI} from './daily-posts.js';", () => readWorker('daily-posts').replace('export const', 'const'));
 
